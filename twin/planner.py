@@ -254,6 +254,7 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
         seed = 0
         orders = (None, "reverse")
     partial = None
+    empty_grasp = None
     placements = 0
     try:
         for order in orders:
@@ -270,13 +271,16 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
                 if run(env, arm) and arm.last is not None and arm.last.success:
                     return arm.actions
             except _EmptyGrasp:
-                return arm.actions
+                if len(orders) == 1:
+                    return arm.actions
+                if empty_grasp is None:
+                    empty_grasp = arm.actions
             except _StopPlan:
                 pass
             if arm.placements > placements:
                 placements = arm.placements
                 partial = arm.actions[:arm.placement_prefix]
-        return partial
+        return partial if partial is not None else empty_grasp
     except _StopPlan:
         return None
     finally:

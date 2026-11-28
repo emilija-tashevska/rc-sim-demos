@@ -37,8 +37,10 @@ actions = plan_in_twin(
   fixture plan succeeds but the twin verifies one seated part, the returned plan can stop
   after that placement and retreat. The input states describe table poses, not already
   seated parts; do not blindly re-stream from a partially completed fixture scene.
-- `None` means no safe plan was found. If the twin detects an empty grasp, it
-  returns only the prefix through the 12 zero-delta close steps, with no lift or transfer.
+- `None` means no safe plan was found. If an empty grasp stops the simulation, the twin
+  may try a different goal order offline and return a verified placement instead. If it
+  returns the empty-grasp attempt, the actions end at the 12 zero-delta close steps, with no
+  lift or transfer after that closure.
   The policy must also check **live** gripper proprio after those steps before sending a lift.
   If opening is at or below `EMPTY_GRIPPER`, discard the remainder, re-perceive and replan.
 
