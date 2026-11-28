@@ -39,7 +39,7 @@ PAD_DROP = 0.131          # gripperframe -> bottom of the closed pads
 PAD_CLEAR = 0.0008        # pads this far above the table when grasping a washer
 LOOK_Z = 0.15
 CARRY_Z = 0.15
-RELEASE_GAP = 0.003       # washer bottom this far above the block top when we let go
+RELEASE_GAP = 0.001       # washer bottom this far above the block top when we let go
 OVER_TIP = 0.008          # washer bottom this far below a standing bolt's tip when we let go
 BOLT_LOOK_DIST = 0.22     # camera -> bolt tip
 SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's intended view)
@@ -47,6 +47,7 @@ MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixtu
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
 MAX_TRIES = 5
+MAX_FIXES, FIX_TOL = 2, 0.0035
 SEARCH_PIXELS = ((460, 255), (180, 255))     # survey-image pixels hidden by the gripper fingers             # parts looked at close up before giving up on finding the washer
 CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
 ON_BOLT = re.compile(r"\bwashers?\b.*\b(onto|on to|on top of|over|on|down)\s+(?:the\s+|a\s+)?(?:standing\s+|upright\s+)?(bolt|screw)")
@@ -130,10 +131,10 @@ def _blobs(rgb, joints, uv0, min_area=150, fill=True):
     return blob, max(cnts, key=cv2.contourArea)
 
 
-def measure_ring(rgb, joints, xy_guess):
+def measure_ring(rgb, joints, xy_guess, z0=TABLE_Z):
     """Centre (base xy) and size of a washer lying flat near xy_guess, from a close-up. None if not found."""
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
-    uv0, _ = geom.project(T, f, np.array([[xy_guess[0], xy_guess[1], TABLE_Z]]))
+    uv0, _ = geom.project(T, f, np.array([[xy_guess[0], xy_guess[1], z0]]))
     got = _blobs(rgb, joints, uv0[0])
     if got is None:
         return None
@@ -143,8 +144,8 @@ def measure_ring(rgb, joints, xy_guess):
     (_c, (w_, h_), _a) = cv2.minAreaRect(cnt)
     aspect = max(w_, h_) / max(min(w_, h_), 1.0)
     ys, xs = np.where(blob)
-    c = geom.to_plane(T, f, np.array([[xs.mean(), ys.mean()]], float), TABLE_Z + 0.002)[0, :2]
-    ring = geom.to_plane(T, f, cnt.reshape(-1, 2).astype(float), TABLE_Z + 0.002)[:, :2]
+    c = geom.to_plane(T, f, np.array([[xs.mean(), ys.mean()]], float), z0 + 0.002)[0, :2]
+    ring = geom.to_plane(T, f, cnt.reshape(-1, 2).astype(float), z0 + 0.002)[:, :2]
     od = 2.0 * math.sqrt(abs(cv2.contourArea(ring.astype(np.float32))) / math.pi)
     size = min(WASHERS, key=lambda s: abs(WASHERS[s][0] - od))
     return {"xy": [float(c[0]), float(c[1])], "od": od, "size": size, "hole": hole, "aspect": aspect,
@@ -209,22 +210,23 @@ def grasp_z(size: int) -> float:
     return TABLE_Z + PAD_DROP + max(PAD_CLEAR, thick - 0.003)
 
 
-def plan_pick(q0, xy, size: int):
+def plan_pick(q0, xy, size: int, base_z: float = TABLE_Z):
     yaw = tool_yaw(q0)
     R = ik.rot_topdown(yaw)
-    z = grasp_z(size)
-    a = motion.move_to(q0, [xy[0], xy[1], LOOK_Z], R)
+    z = grasp_z(size) + base_z - TABLE_Z
+    a = motion.move_to(q0, [xy[0], xy[1], max(LOOK_Z, z + 0.05)], R)
     if a is None:
         return None
     b = motion.cart_path(a[-1], [xy[0], xy[1], z], R)
     if b is None:
         return None
     out = _steps(a, 1.0) + _steps(b, 1.0)
-    out += _hold(out, SETTLE) + _hold(out, CLOSE_STEPS, 0.0)
+    g = 0.0
+    out += _hold(out, SETTLE) + _hold(out, CLOSE_STEPS, g)
     c = motion.cart_path(out[-1][0], [xy[0], xy[1], z + 0.03], R)
     if c is None:
         return None
-    return out + _steps(c, 0.0) + _hold(out + _steps(c, 0.0), 3)
+    return out + _steps(c, g) + _hold(out + _steps(c, g), 3)
 
 
 def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003):
@@ -238,15 +240,18 @@ def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003):
     up = motion.cart_path(np.asarray(q0, float), [p[0], p[1], CARRY_Z], R)
     if up is None:
         return None
-    out += _steps(up, 0.0)
+    g = 0.0
+    out += _steps(up, g)
     for target, step in (([xy[0], xy[1], CARRY_Z], None), ([xy[0], xy[1], z_rel + 0.03], None),
                          ([xy[0], xy[1], z_rel], slow)):
         seg = (motion.move_to(out[-1][0], target, R) if step is None and target[2] == CARRY_Z and size > 20
                else motion.cart_path(out[-1][0], target, R, **({"step": step} if step else {})))
         if seg is None:
             return None
-        out += _steps(seg, 0.0)
-    out += _hold(out, SETTLE) + _hold(out, OPEN_STEPS, 1.0)
+        out += _steps(seg, g)
+    out += _hold(out, SETTLE)
+    out += [(out[-1][0], g + (1.0 - g) * (i + 1) / OPEN_STEPS) for i in range(OPEN_STEPS)]   # slow open: no drag
+    out += _hold(out, SETTLE)
     r = motion.cart_path(out[-1][0], [xy[0], xy[1], CARRY_Z], R)
     if r is not None:
         out += _steps(r, 1.0)
@@ -281,6 +286,7 @@ class _State:
         self.goal, self.washer, self.bolt, self.bolt_xy, self.look_q, self.size = None, None, None, None, None, 33
         self.alts, self.tried = [], []
         self.seat_xy, self.searched = {}, 0
+        self.fixes, self.placed_at = 0, None
 
 
 def _state(policy) -> _State:
@@ -497,6 +503,7 @@ def _check_and_place(policy, obs, joints):
     else:
         sx, sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
         xy, bottom = st.seat_xy.get(seat, [sx, sy]), top_z + RELEASE_GAP
+    st.placed_at = list(xy)
     steps = plan_place(policy._last_q(), xy, bottom, st.size)
     policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); place at {[round(v, 4) for v in xy]} "
                 f"bottom {bottom:.3f}: {None if steps is None else len(steps)} steps")
@@ -507,6 +514,53 @@ def _check_and_place(policy, obs, joints):
 
 
 def _finish(policy, obs, joints):
+    st = _state(policy)
+    seat = st.goal.get("seat")
+    if seat is not None and st.fixes < MAX_FIXES and st.placed_at is not None:
+        sx, sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
+        p, R = look_target(st.placed_at, tool_yaw(policy._last_q()), top_z, dist=SEAT_LOOK_DIST, pixel=SEAT_PIXEL)
+        a = motion.move_to(policy._last_q(), p, R)
+        steps = None if a is None else _steps(a, 1.0)
+        if _safe(steps):
+            steps += _hold(steps, 6)
+            _queue(policy, steps)
+            st.look_q, st.waits = steps[-1][0], 0
+            policy.skill = _verify
+            return
+    _done_placing(policy)
+
+
+def _verify(policy, obs, joints):
+    """Close-up of the placed washer: if it landed more than FIX_TOL off the bore, pick it up and place it again
+    (the release shift does not repeat, so the same target is used)."""
+    st = _state(policy)
+    st.waits += 1
+    if np.abs(np.asarray(joints) - st.look_q).max() > (0.002 if st.waits < 12 else 0.01):
+        policy._hold(3); return
+    seat = st.goal["seat"]
+    _sx, _sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
+    m = measure_ring(_rgb(obs), joints, st.placed_at, z0=top_z)
+    tgt = st.placed_at
+    seen = m is not None and m["off"] < 0.03 and abs(m["od"] - WASHERS[st.size][0]) < 0.008   # bore shows through
+    err = None if not seen else (m["xy"][0] - tgt[0], m["xy"][1] - tgt[1])
+    policy._say(f"washer: placed check {None if m is None else [round(v, 4) for v in m['xy']]} vs {[round(v, 4) for v in tgt]}"
+                f" err {None if err is None else round(1000 * math.hypot(*err), 1)} mm"
+                f" (od {None if m is None else round(m['od'], 4)}, off {None if m is None else round(m['off'], 4)})")
+    if err is None and st.attempts < MAX_ATTEMPTS:
+        policy._say(f"washer: not over {seat} after the place; surveying again")   # dropped on the carry
+        st.placed_at = None
+        return _to_survey(policy)
+    if err is None or math.hypot(*err) < FIX_TOL:
+        return _done_placing(policy)
+    st.fixes += 1
+    steps = plan_pick(policy._last_q(), m["xy"], st.size, base_z=top_z)
+    if not _safe(steps):
+        return _done_placing(policy)
+    _queue(policy, steps)
+    policy.skill = _check_and_place
+
+
+def _done_placing(policy):
     if getattr(policy, "n_goals", None):
         policy.placed += 1
         _to_survey(policy)
