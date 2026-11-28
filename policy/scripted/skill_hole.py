@@ -271,7 +271,7 @@ def _ry(t: float) -> np.ndarray:
     return np.array([[c, 0.0, s_], [0.0, 1.0, 0.0], [-s_, 0.0, c]])
 
 
-def plan_insert(q0, info: dict, fixture):
+def plan_insert(q0, info: dict, fixture, dpsis=DPSI_DEG):
     """From a closed grasp (gripper at q0, just lifted): carry, re-orient head-up, insert into the bore, release,
     retreat. Returns waypoints or None."""
     bore = info["bore"]; b = BOLTS[bore]
@@ -292,7 +292,7 @@ def plan_insert(q0, info: dict, fixture):
     if up is None:
         return None
     q = up[-1] if up else q
-    for dpsi in DPSI_DEG:
+    for dpsi in dpsis:
         psi = fyaw + math.radians(dpsi)
         a = np.array([math.cos(psi), math.sin(psi), 0.0])      # approach (horizontal)
         x = np.array([0.0, 0.0, info["sigma"]])                # head (along sigma * x) points up
@@ -489,6 +489,12 @@ class HoleRun:
         if g is None:
             self._back_to_survey("no grasp plan"); self._count_try(); return
         path, self.info = g
+        from . import twin_check
+        cands = twin_check.insert_candidates(None, det, self.bore, self.p.fixture, grasp=(path, dict(self.info)))
+        order = twin_check.rank(self.p, [(f"dpsi {d}", plan) for d, plan in cands],
+                                twin_check.scene(self.p, {"seat": self.bore, "kind": "bolt"}, det), self.say)
+        first = [int(lbl.split()[1]) for lbl in order]
+        self.info["dpsis"] = tuple(first) + tuple(d for d in DPSI_DEG if d not in first)
         self._count_try()
         self.push(path)
         self.state = "check"
@@ -530,7 +536,7 @@ class HoleRun:
                 self._release_and_survey(f"the head in the grip fits {new}, not the goal's {was}; looking again")
                 return
             self.say(f"the head in the grip is a {info['bore'][-3:]} head, not {was[-3:]}: going to {info['bore']}")
-        ins = plan_insert(self.p._last_q(), info, self.p.fixture)
+        ins = plan_insert(self.p._last_q(), info, self.p.fixture, info.get("dpsis", DPSI_DEG))
         if ins is None:
             self._release_and_survey("insert plan failed"); return
         from . import perception

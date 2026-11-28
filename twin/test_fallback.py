@@ -132,3 +132,36 @@ class TwinFallbackTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TwinCheckTest(unittest.TestCase):
+    def test_rank_puts_the_seated_candidate_first(self):
+        from unittest.mock import patch
+        from policy.scripted import twin_check
+        verdicts = iter([{"seated": False, "seconds": 0.3, "collisions": ["fixture"], "protective_stop": None},
+                         {"seated": True, "seconds": 0.3, "collisions": [], "protective_stop": None}])
+        with patch.object(twin_check, "check", lambda plan, scn: next(verdicts)):
+            order = twin_check.rank(None, [("a", []), ("b", []), ("c", [])], {"parts": []}, say=lambda m: None)
+        self.assertEqual(order, ["b", "a", "c"])
+
+    def test_check_replays_a_hole_skill_plan_in_under_3s(self):
+        import numpy as np
+        from twin.check import check
+        from twin.check_eval import _bolt_det, candidates
+        from twin.rcdemo.arm import Arm
+        from twin.validate import SURVEY_Q, _pack_env, _perceive
+        env = _pack_env("h01_m16_to_bore"); env.render = False
+        try:
+            env.reset(0)
+            arm = Arm(env); arm.joint_move(np.array(SURVEY_Q)); arm.hold(20)
+            fixture, parts = _perceive(env, np.random.default_rng(0), False)
+            goal = env.task.goals[0]
+            plans = candidates(env.target.copy(), _bolt_det(env, goal.part), goal.seat, fixture)
+            scene = dict(fixture=fixture, q=env.target.copy(), gripper=1.0, parts=parts,
+                         goals=[("bolt_m16x50", goal.seat)])
+            v = check(plans[0][1], scene)
+        finally:
+            env.close()
+        self.assertTrue(v["ok"] and v["complete"] and v["seated"])
+        self.assertLess(v["seconds"], 3.0)
+        self.assertIn("bolt_m16x50", v["final_pose"])
