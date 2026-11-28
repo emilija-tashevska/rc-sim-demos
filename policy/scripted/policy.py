@@ -21,7 +21,7 @@ from PIL import Image
 
 from rc_sdk.policy import Policy
 
-from . import geom, ik, motion, perception, planner, skill_hole, skill_pocket
+from . import geom, ik, motion, perception, planner, skill_hole, skill_pocket, skill_standing
 
 try:
     from twin import EMPTY_GRIPPER, plan_in_twin
@@ -400,9 +400,12 @@ class ScriptedTray(Policy):
                     if self._next_look():
                         self.phase = "measure"; return
             goals = planner.plan_goals(text, dets, self.fixture, evidence=self.evidence)
+            goals = skill_standing.relink(self, goals, dets)
             if self.n_goals is None:
                 self.n_goals = len(goals)
             self._say(f"plan ({self.placed}/{self.n_goals} placed): {planner.describe(goals)}")
+            if goals and self.placed < self.n_goals and skill_standing.prestep(self, goals[0], obs, joints):
+                return                            # an upright bolt: close-ups, knock it flat, then back here
             if goals and self.placed < self.n_goals and goals[0]["seat"] != "tray":
                 self._plan_seat(goals[0], obs, joints, text, goals); return
             if goals and self.placed < self.n_goals:
