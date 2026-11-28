@@ -175,6 +175,7 @@ def _sweep_leaning_bolt(env, arm: Arm, name: str, up: np.ndarray, low: np.ndarra
         return False
     contact = up - 0.020 * axis
     contact[:2] -= 0.004 * inward
+    inward_3d = np.array([*inward, 0.0])
     tangent = np.array([-inward[1], inward[0]])
     p0, r0 = arm.fk(arm.target)
     arm.hold(20, gripper=0.02)
@@ -182,26 +183,27 @@ def _sweep_leaning_bolt(env, arm: Arm, name: str, up: np.ndarray, low: np.ndarra
     pads = [arm.m.geom(f"gripper/{side}_pad1").id for side in ("left", "right")]
     pad_offset = grip[:3, :3].T @ (env.data.geom_xpos[pads].mean(axis=0) - grip[:3, 3])
     directions = sorted((tangent, -tangent), key=lambda d: np.linalg.norm(p0[:2] - (contact[:2] - 0.06 * d)))
-    for direction in directions:
-        yaw = _yaw_choice(math.atan2(direction[1], direction[0]), math.atan2(r0[1, 1], r0[0, 1]))
-        rot = rot_topdown(yaw)
-        start = contact - rot @ pad_offset - np.array([*(0.06 * direction), 0.0])
-        end = start + np.array([*(0.13 * direction), 0.0])
-        high = start + np.array([0.0, 0.0, 0.15])
-        q = arm.ik(high, rot, arm.target)
-        if q is None:
-            continue
-        approach = arm.cart_waypoints(start, rot, q_start=q, check=True, speed=0.25, clearance=0.002)
-        if approach is None:
-            continue
-        sweep = arm.cart_waypoints(end, rot, q_start=approach[-1], check=True, speed=0.13, clearance=0.002)
-        if sweep is None or not arm.cart_move(high, rot, speed=0.45, check=True):
-            continue
-        for waypoint in (*approach, *sweep):
-            arm.joint_move(waypoint, per_step=0.045)
-        retreat = arm.cart_move(end + np.array([0.0, 0.0, 0.16]), rot, speed=0.25)
-        arm.hold(20, gripper=1.0)
-        return retreat and abs(env.bolt_points(name)["axis"][2]) < 0.5
+    for extra_standoff in (0.0, 0.001, 0.002):
+        for direction in directions:
+            yaw = _yaw_choice(math.atan2(direction[1], direction[0]), math.atan2(r0[1, 1], r0[0, 1]))
+            rot = rot_topdown(yaw)
+            start = contact - extra_standoff * inward_3d - rot @ pad_offset - np.array([*(0.06 * direction), 0.0])
+            end = start + np.array([*(0.13 * direction), 0.0])
+            high = start + np.array([0.0, 0.0, 0.15])
+            q = arm.ik(high, rot, arm.target)
+            if q is None:
+                continue
+            approach = arm.cart_waypoints(start, rot, q_start=q, check=True, speed=0.25, clearance=0.002)
+            if approach is None:
+                continue
+            sweep = arm.cart_waypoints(end, rot, q_start=approach[-1], check=True, speed=0.13, clearance=0.002)
+            if sweep is None or not arm.cart_move(high, rot, speed=0.45, check=True):
+                continue
+            for waypoint in (*approach, *sweep):
+                arm.joint_move(waypoint, per_step=0.045)
+            retreat = arm.cart_move(end + np.array([0.0, 0.0, 0.16]), rot, speed=0.25)
+            arm.hold(20, gripper=1.0)
+            return retreat and abs(env.bolt_points(name)["axis"][2]) < 0.5
     arm.hold(10, gripper=1.0)
     return False
 

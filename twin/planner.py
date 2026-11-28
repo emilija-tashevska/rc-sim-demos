@@ -11,7 +11,7 @@ from .rc_engine.tasks import make_env
 from .rc_engine.tasks.fixture import FixturePose, lean_face, seats_for
 from .rc_engine.tasks.tabletop import (
     KIT, SEATS, TASKS, Decoy, FIXTURE_SPEC, Goal, LEAN_OVER_DEG, Spawn, TableTask, TabletopEnv, TaskPart,
-    lean_pose, tip_over_angle,
+    _LEAN_GAP, lean_pose, tip_over_angle,
 )
 from .rcdemo import fixture as fixture_planner, tray
 from .rcdemo.arm import Arm, NJ
@@ -84,11 +84,20 @@ def _leaning_pose(part, fixture, spec, xy, yaw):
     u = float((xy - face) @ along)
     if not lo <= u <= hi:
         return None
-    theta = tip_over_angle(part) + math.radians(sum(LEAN_OVER_DEG) / 2)
-    pos, quat = lean_pose(part, fixture, spec, u, theta)
-    if np.linalg.norm(pos[:2] - xy) <= 0.025:
-        return pos, quat
-    return None
+    tipping_angle = tip_over_angle(part)
+    low, high = (tipping_angle + math.radians(deg) for deg in LEAN_OVER_DEG)
+    nominal, _ = lean_pose(part, fixture, spec, u, (low + high) / 2)
+    if np.linalg.norm(nominal[:2] - xy) > 0.025:
+        return None
+    observed_depth = float((xy - face) @ inward)
+    for _ in range(16):
+        theta = (low + high) / 2
+        pos, quat = lean_pose(part, fixture, spec, u, theta)
+        if (pos[:2] - face) @ inward + _LEAN_GAP > observed_depth:
+            low = theta
+        else:
+            high = theta
+    return pos, quat
 
 
 def _initialise(env, seed, fixture, detections, obstacles, q, gripper):

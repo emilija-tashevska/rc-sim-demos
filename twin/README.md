@@ -25,8 +25,9 @@ actions = plan_in_twin(
   (up to four). A standing bolt is initialized head-down. An unknown bolt state defaults to
   lying unless its detection fits the engine's leaning geometry near the fixture. For a
   bolt leaning against the fixture face, the planner tries to sweep it flat along the face
-  and grasp across its ends with partially closed fingers. This uses the existing state
-  and fixture-relative pose; no pitch estimate is required for that recovery.
+  and grasp across its ends with partially closed fingers. It estimates the lean angle
+  from the bolt centre's offset from the fixture face and the known bolt dimensions;
+  perception does not need to supply pitch.
 - For `bolt_and_nut_to_fixture`, pass `bolt_m16x50` (target `bore_m16`), `nut_m30`
   (target `hex_m30`), the larger decoy bolt if detected, and up to three `clutter` detections. The
   decoy can be `bolt_m30x100` or `bolt_m24x70` (the decoy in the official public pack).
