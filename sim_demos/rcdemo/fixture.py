@@ -10,6 +10,7 @@ from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
 GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its bearing face (0..1)
+LAY_TILT = math.radians(65)
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
 FIX_CARRY_Z = 0.32  # gripperframe height for transfers over the fixture block (top at ~0.115)
 
@@ -46,11 +47,13 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     if zmin is None:
         return False
     ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
+    if arm.gripper < 1.0:
+        arm.hold(8, gripper=1.0)
     ok = ok and arm.cart_move(np.array([*xy, zmin + TABLE_PAD_CLEAR]), rot, speed=0.3)
     if not ok:
         return False
     arm.hold(12, gripper=0.0)
-    return arm.cart_move(np.array([*xy, FIX_CARRY_Z]), rot, speed=0.3)
+    return arm.cart_move(np.array([*xy, FIX_CARRY_Z]), rot, speed=0.3) and name in env._contact_parts()
 
 
 def topple(env, arm: Arm, name: str, height: float) -> bool:
@@ -82,6 +85,65 @@ def topple(env, arm: Arm, name: str, height: float) -> bool:
         arm.hold(15, gripper=1.0)
         return ok
     return False
+
+
+def lay_down(env, arm: Arm, name: str) -> bool:
+    """Lay a standing/leaning bolt flat: grasp its upper end top-down, lift, tilt it LAY_TILT about the axis the
+    fingers hold rigidly, lower until its low end is ~1 cm above the table and let go."""
+    pts = env.bolt_points(name)
+    up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
+    d = (low - up) / np.linalg.norm(low - up)
+    _, r0 = arm.fk(arm.target)
+    head0 = math.atan2(r0[1, 1], r0[0, 1])
+    pad_z = float(up[2]) - 0.015
+    gxy = (up + d * (0.015 / max(-d[2], 0.3)))[:2]  # the shank's xy at pad height (it may lean)
+    best = None
+    for yaw in np.linspace(0, math.pi, 8, endpoint=False):  # open fingers can hit the nearby fixture block
+        r = rot_topdown(_yaw_choice(head0 + yaw, head0))
+        zm = lowest_tip_z(arm, gxy, r)
+        if zm is not None and (best is None or zm < best[0] - 1e-3):
+            best = (zm, r)
+    if best is None:
+        return False
+    zmin, rot = best
+    z = max(pad_z + PAD_OFFSET, zmin + TABLE_PAD_CLEAR)
+    ok = arm.cart_move(np.array([*gxy, CARRY_Z]), rot, speed=0.8)
+    ok = ok and arm.cart_move(np.array([*gxy, z]), rot, speed=0.3)
+    if not ok:
+        return False
+    arm.hold(12, gripper=0.0)
+    if not arm.cart_move(np.array([*gxy, z + 0.08]), rot, speed=0.3) or name not in env._contact_parts():
+        return False
+    pb, Rbm = env.part_pose(name)
+    G = _grip_pose(arm)
+    T_gb = np.linalg.inv(G) @ _pose(Rbm, pb)
+    ends_local = [np.linalg.inv(_pose(Rbm, pb)) @ np.array([*e, 1.0]) for e in (pts["tip"], pts["head"])]
+    for sign in (1.0, -1.0):
+        R_t = _axis_R(G[:3, 0], sign * LAY_TILT) @ G[:3, :3]
+        Gt = _pose(R_t, G[:3, 3])
+        Tb = Gt @ T_gb
+        lowest = min(float((Tb @ e)[2]) for e in ends_local)
+        Gt[2, 3] += 0.012 - lowest
+        q = arm.ik(Gt[:3, 3], Gt[:3, :3], arm.target, iters=400)
+        if q is None or arm.collisions(q):
+            continue
+        mid = Gt.copy()
+        mid[2, 3] += 0.06
+        if not (arm.cart_move(mid[:3, 3], mid[:3, :3], speed=0.4, turn=0.6)
+                and arm.cart_move(Gt[:3, 3], Gt[:3, :3], speed=0.1)):
+            return False
+        arm.hold(10, gripper=1.0)
+        ok = arm.cart_move(mid[:3, 3], mid[:3, :3], speed=0.3)
+        ok = ok and arm.cart_move(np.array([*Gt[:2, 3], CARRY_Z]), rot, speed=0.5, turn=0.8)
+        arm.hold(15)
+        return ok
+    return False
+
+
+def _axis_R(axis: np.ndarray, ang: float) -> np.ndarray:
+    a = axis / np.linalg.norm(axis)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(ang) * K + (1 - math.cos(ang)) * K @ K
 
 
 def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
@@ -124,8 +186,7 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     pts = env.bolt_points(name)
     axis = pts["axis"]
     if abs(axis[2]) > 0.5:
-        top = max(float(pts["tip"][2]), float(pts["head"][2]))
-        if not topple(env, arm, name, top):
+        if not lay_down(env, arm, name):
             return False
         pts = env.bolt_points(name)
         axis = pts["axis"]
@@ -187,5 +248,5 @@ def run(env, arm: Arm) -> bool:
     goals = {g.part: g.seat for g in env.task.goals}
     bolt = next(n for n in goals if env.task.part(n).part.shape == "bolt")
     nut = next(n for n in goals if env.task.part(n).part.shape == "nut")
-    ok = place_bolt(env, arm, bolt, goals[bolt])
-    return place_nut(env, arm, nut, goals[nut]) and ok
+    ok = place_nut(env, arm, nut, goals[nut])  # the nut first: a failed bolt attempt cannot disturb it then
+    return place_bolt(env, arm, bolt, goals[bolt]) and ok
