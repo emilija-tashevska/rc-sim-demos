@@ -1,7 +1,7 @@
 import unittest
 
 from twin.rc_engine.tasks import tabletop
-from twin.validate_random import MATCHES, _scene
+from twin.validate_random import MATCHES, _scene, _trial
 
 
 class RandomSceneTest(unittest.TestCase):
@@ -19,3 +19,10 @@ class RandomSceneTest(unittest.TestCase):
             placements.update(seat for _, seat in goals)
         self.assertEqual(counts, {1, 2, 3})
         self.assertEqual(placements, set(MATCHES.values()))
+
+    def test_m24_releases_into_bore_in_varied_fixture_pose(self):
+        goals, met, status, peak, _, _, _ = _trial(24, tabletop)
+        self.assertIn(("bolt_m24x70", "bore_m24"), goals)
+        self.assertEqual(met, [True, True])
+        self.assertEqual(status, "success")
+        self.assertLessEqual(peak, 0.45)

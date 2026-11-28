@@ -84,7 +84,8 @@ def _lying_bolt_grasp(arm: Arm, part, pts) -> tuple[np.ndarray, np.ndarray]:
         tilt = math.copysign(M30_PICK_TILT, -float(rot[:, 0] @ axis))
         rot = _axis_R(rot[:, 1], tilt) @ rot
     com = pts["centre"] + axis * float(part.com[0])
-    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
+    toward_head = 0.55 if part.part_id == "bolt_m24x70" else GRASP_TOWARD_HEAD
+    grasp = com + (pts["under_head"] - com) * toward_head
     return rot, grasp[:2]
 
 
