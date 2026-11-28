@@ -197,6 +197,22 @@ class TwinTest(unittest.TestCase):
         self.assertTrue(actions)
         self.assertEqual(_replay(env, actions)[0], "success")
 
+    def test_m30_bolt_replays_into_its_bore(self):
+        part = TaskPart("bolt", KIT["bolt_m30x100"], Spawn((0.60, -0.41), (0., 0.), 0., 0.))
+        task = TableTask("large_bore", "Insert the bolt.", (part,), (Goal("bolt", "bore_m30"),))
+        env = TabletopEnv(task)
+        self.addCleanup(env.close)
+        env.reset(0, {"profile": "nominal"})
+        arm = Arm(env)
+        arm.joint_move(np.array(SURVEY_Q))
+        arm.hold(20)
+        pose, detections = _perceive(env, np.random.default_rng(0), noisy=False)
+        obs = arm.last.obs
+        actions = plan_in_twin(task.task_id, pose, detections, obs.joint_pos, obs.gripper,
+                               goals=[("bolt_m30x100", "bore_m30")])
+        self.assertTrue(actions)
+        self.assertEqual(_replay(env, actions)[0], "success")
+
     def test_explicit_goals_replay_bore_pocket_and_tray_with_decoy(self):
         entries = [("bolt_m24x70", (0.66, -0.31)), ("nut_m36", (0.79, -0.24)),
                    ("washer_m33", (0.45, -0.31)), ("nut_m24", (0.88, -0.46))]

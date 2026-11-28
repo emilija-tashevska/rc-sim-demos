@@ -58,8 +58,8 @@ are obstacles/decoys; `clutter` without a known kind uses a generic part. When a
 appears more than once, goals consume detections of that kind in input order. The returned
 actions may complete only a subset of the goals. This does not implement stacked goals,
 different fixture geometry, or instructions about which of two same-kind parts to choose.
-The planner accepts `bolt_m30x100` → `bore_m30`, but standalone M30 bore replays did not
-complete in the nominal scenes tested; do not rely on that placement yet.
+M30 bore insertion uses a tilted pick to keep the wrist and pads clear of the fixture.
+It has been verified for lying M30 bolts in nominal standalone scenes.
 
 For a flat nut, replay with exact fixture/XY and a yaw error applied only to the detection
 seated all three nut sizes at both −14° and +14°, and at +20°, in one nominal scene per size.

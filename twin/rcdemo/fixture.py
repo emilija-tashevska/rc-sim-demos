@@ -11,6 +11,7 @@ from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
 GRASP_TOWARD_HEAD = 0.35  # grasp point from the bolt's centre of mass toward its bearing face (0..1)
+M30_PICK_TILT = math.radians(15)
 LAY_TILT = math.radians(65)
 LAY_PRECLOSE = 0.3  # gripper command while reaching a standing bolt (1 = fully open, 140 mm)
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
@@ -45,8 +46,7 @@ def _yaw_R(yaw: float) -> np.ndarray:
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
 
 
-def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
-    rot = rot_topdown(yaw)
+def _pick(env, arm: Arm, name: str, rot: np.ndarray, xy: np.ndarray) -> bool:
     zmin = lowest_tip_z(arm, xy, rot)
     if zmin is None:
         return False
@@ -66,6 +66,21 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     if arm.v3:
         carry_z = max(carry_z, arm.required_transfer_z(rot, name))
     return arm.cart_move(np.array([*xy, carry_z]), rot, speed=0.3) and name in env._contact_parts()
+
+
+def _lying_bolt_grasp(arm: Arm, part, pts) -> tuple[np.ndarray, np.ndarray]:
+    axis = pts["axis"]
+    _, r0 = arm.fk(arm.target)
+    head0 = math.atan2(r0[1, 1], r0[0, 1])
+    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
+    rot = rot_topdown(yaw)
+    if part.part_id == "bolt_m30x100":
+        # Point the wrist toward the tip so it stays higher when the bolt turns head-up.
+        tilt = math.copysign(M30_PICK_TILT, -float(rot[:, 0] @ axis))
+        rot = _axis_R(rot[:, 1], tilt) @ rot
+    com = pts["centre"] + axis * float(part.com[0])
+    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
+    return rot, grasp[:2]
 
 
 def grasp_reachable(env, arm: Arm, name: str) -> bool:
@@ -100,17 +115,11 @@ def grasp_reachable(env, arm: Arm, name: str) -> bool:
                 return True
         return False
 
-    axis = pts["axis"]
-    _, r0 = arm.fk(arm.target)
-    head0 = math.atan2(r0[1, 1], r0[0, 1])
-    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
-    com = pts["centre"] + axis * float(part.com[0])
-    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
-    rot = rot_topdown(yaw)
-    zmin = lowest_tip_z(arm, grasp[:2], rot)
+    rot, grasp_xy = _lying_bolt_grasp(arm, part, pts)
+    zmin = lowest_tip_z(arm, grasp_xy, rot)
     if zmin is None:
         return False
-    q = arm.ik(np.array([*grasp[:2], zmin + TABLE_PAD_CLEAR]), rot, arm.target, iters=400)
+    q = arm.ik(np.array([*grasp_xy, zmin + TABLE_PAD_CLEAR]), rot, arm.target, iters=400)
     return (q is not None and not arm.collisions(q)
             and arm.gripper_reaches_part_surface(name))
 
@@ -239,7 +248,7 @@ def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
     head0 = math.atan2(r0[1, 1], r0[0, 1])
     body_yaw = math.atan2(R[1, 0], R[0, 0])  # flats face body ±x: close the fingers along it
     yaw = _yaw_choice(body_yaw, head0)
-    if not _pick_topdown(env, arm, name, yaw, p[:2]):
+    if not _pick(env, arm, name, rot_topdown(yaw), p[:2]):
         return False
     # Rigid in hand: carry so that the nut's pose matches the seated pose, up to the hex's 60° symmetry.
     arm.hold(3)
@@ -282,12 +291,8 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         axis = pts["axis"]
         if abs(axis[2]) > 0.5:
             return False
-    _, r0 = arm.fk(arm.target)
-    head0 = math.atan2(r0[1, 1], r0[0, 1])
-    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
-    com = pts["centre"] + axis * float(env.task.part(name).part.com[0])
-    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
-    if not _pick_topdown(env, arm, name, yaw, grasp[:2]) or name not in env._contact_parts():
+    rot, grasp_xy = _lying_bolt_grasp(arm, env.task.part(name).part, pts)
+    if not _pick(env, arm, name, rot, grasp_xy):
         return False
     pb, Rb0 = env.part_pose(name)
     T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rb0, pb)
