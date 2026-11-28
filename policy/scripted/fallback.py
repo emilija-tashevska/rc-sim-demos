@@ -284,7 +284,8 @@ def next_goal(p, goal, goals=()):
         return None
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
         tries = p.fb.setdefault("attempts", {})
-        nxt["attempt"] = tries.get(nxt["seat"], 0)
+        from . import twin_check
+        nxt["attempt"] = twin_check.choose_attempt(p, nxt, tries.get(nxt["seat"], 0))
         tries[nxt["seat"]] = nxt["attempt"] + 1
     return nxt
 
