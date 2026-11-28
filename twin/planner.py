@@ -106,7 +106,10 @@ def _initialise(env, seed, fixture, detections, obstacles, q, gripper):
         adr = env.part_qpos[tp.name]
         env._set_part(d, tp.name, m.qpos0[adr:adr + 3], m.qpos0[adr + 3:adr + 7])
     for tp, detection in (*zip(env.task.parts, detections), *zip(clutter, obstacles)):
-        xy, yaw, state = detection
+        xy, yaw, state = detection[:3]
+        if state == "seated":
+            env._set_part(d, tp.name, *env.seated_pose(Goal(tp.name, detection[3])))
+            continue
         if state == "unknown" and tp.part.shape == "bolt":
             leaning = _leaning_pose(tp.part, fixture, spec, xy, yaw)
             if leaning is not None:
@@ -143,7 +146,7 @@ def _initialise(env, seed, fixture, detections, obstacles, q, gripper):
 def _goal_task(entries, goals) -> TableTask:
     available = {}
     task_parts = []
-    for index, (kind, (xy, yaw, _)) in enumerate(entries):
+    for index, (kind, (xy, yaw, *_)) in enumerate(entries):
         name = f"part_{index}"
         available.setdefault(kind, []).append(name)
         part = KIT["nut_m24" if kind == "clutter" else kind]
@@ -151,7 +154,13 @@ def _goal_task(entries, goals) -> TableTask:
 
     placements = []
     occupied = set()
+    seated = {pose[3] for _, pose in entries if pose[2] == "seated"}
+    for (kind, pose), name in zip(entries, [f"part_{i}" for i in range(len(entries))]):
+        if pose[2] == "seated":
+            available[kind].remove(name)
     for kind, seat in goals:
+        if seat in seated:
+            raise ValueError("goal seat already holds a part")
         if not available.get(kind) or kind == "clutter":
             raise ValueError("missing goal part")
         if seat not in SEATS or (seat != "tray" and
@@ -202,9 +211,13 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
                 return None
             kind, state = part["kind"], part["state"]
             xy, yaw = _numbers(part["xy"], 2), float(part["yaw"])
-            if not np.isfinite(yaw) or state not in {"lying", "standing", "unknown"}:
+            if not np.isfinite(yaw) or state not in {"lying", "standing", "unknown", "seated"}:
                 return None
             pose = (xy, yaw, state)
+            if state == "seated":
+                if goals is None or part.get("seat") != _MATCHING_SEATS.get(kind):
+                    return None
+                pose = (xy, yaw, state, part["seat"])
             if goals is not None:
                 if kind == "clutter" or (kind in kinds and kinds[kind].shape in {"bolt", "nut", "washer"}):
                     entries.append((kind, pose))
@@ -283,3 +296,8 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
         return partial if partial is not None else empty_grasp
     finally:
         env.close()
+
+
+def seat_positions(fixture_pose) -> dict[str, tuple[float, float]]:
+    """Base-frame xy of every seat (bores, hex pockets, tray centre) for a fixture at (x, y, yaw)."""
+    return {sid: seat.xy for sid, seat in seats_for(FIXTURE_SPEC, FixturePose(*_numbers(fixture_pose, 3))).items()}

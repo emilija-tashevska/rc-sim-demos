@@ -3,6 +3,7 @@ import subprocess
 import sys
 import unittest
 from time import monotonic
+import unittest.mock
 from unittest.mock import patch
 
 import mujoco
@@ -26,21 +27,34 @@ class PolicyDispatchTest(unittest.TestCase):
         obs = {"instruction": instruction, "proprio": {"joint_pos": policy.cmd, "gripper": 1.0}, "images": {"wrist": ""}}
         return policy, obs
 
-    def test_tray_landmark_does_not_override_fixture_destination(self):
-        policy, obs = self.survey(
-            "Insert the bolt nearer the tray into the hole that matches its size, "
-            "then seat the nut in the hex pocket that matches its size."
-        )
-        with patch.object(policy, "_plan_fixture") as fixture:
+    def run_survey(self, instruction, goals):
+        policy, obs = self.survey(instruction)
+        with patch.object(scripted, "_rgb"), patch.object(scripted.perception, "detect_parts", return_value=[]), \
+                patch.object(scripted.planner, "plan_goals", return_value=goals), \
+                patch.object(policy, "_plan_fixture") as fixture, patch.object(policy, "_plan_pick", return_value=True):
             policy._step(obs)
-        fixture.assert_called_once_with(obs, policy.cmd)
+        return policy, obs, fixture
+
+    def test_seat_without_skill_hands_the_planner_goals_to_the_twin(self):
+        goals = [{"part": {"xy": [0.7, -0.2]}, "seat": "bore_m24", "kind": "bolt", "size": 24},
+                 {"part": {"xy": [0.8, -0.1]}, "seat": "hex_m36", "kind": "nut", "size": 36}]
+        with patch.dict(scripted.ScriptedTray.SEAT_SKILLS, clear=True):
+            policy, obs, fixture = self.run_survey("Insert the bolt nearer the tray into the hole that matches its "
+                                                   "size, then seat the nut in the hex pocket that matches its size.", goals)
+        fixture.assert_called_once_with(obs, policy.cmd, goals)
+
+    def test_registered_seat_skill_runs_instead_of_the_twin(self):
+        skill = unittest.mock.Mock()
+        goals = [{"part": {"xy": [0.8, -0.1]}, "seat": "hex_m30", "kind": "nut", "size": 30}]
+        with patch.dict(scripted.ScriptedTray.SEAT_SKILLS, {"hex_m30": skill}):
+            policy, obs, fixture = self.run_survey("Seat the nut in its hex pocket.", goals)
+        skill.assert_called_once()
+        fixture.assert_not_called()
 
     def test_tray_destination_still_uses_tray_policy(self):
-        policy, obs = self.survey("Place the bolt in the tray.")
-        with patch.object(scripted, "_rgb"), patch.object(scripted.perception, "detect_parts", return_value=[{}]), \
-                patch.object(scripted, "choose_target", return_value={}), patch.object(policy, "_plan_pick", return_value=True):
-            policy._step(obs)
+        policy, _, fixture = self.run_survey("Place the bolt in the tray.", [{"part": {"xy": [0.7, -0.2]}, "seat": "tray", "kind": "bolt", "size": 30}])
         self.assertEqual(policy.phase, "check")
+        fixture.assert_not_called()
 
     def test_manifest_policy_loads_without_mujoco(self):
         subprocess.run(
@@ -60,6 +74,7 @@ assert module.plan_in_twin is None
         subprocess.run(
             [sys.executable, "-c", """
 from pathlib import Path
+import unittest.mock
 from unittest.mock import patch
 
 read_text = Path.read_text
