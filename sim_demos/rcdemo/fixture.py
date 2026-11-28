@@ -11,6 +11,7 @@ from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
 GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its bearing face (0..1)
 LAY_TILT = math.radians(65)
+LAY_PRECLOSE = 0.3  # gripper command while reaching a standing bolt (1 = fully open, 140 mm)
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
 FIX_CARRY_Z = 0.32  # gripperframe height for transfers over the fixture block (top at ~0.115)
 
@@ -97,8 +98,12 @@ def lay_down(env, arm: Arm, name: str) -> bool:
     head0 = math.atan2(r0[1, 1], r0[0, 1])
     pad_z = float(up[2]) - 0.015
     gxy = (up + d * (0.015 / max(-d[2], 0.3)))[:2]  # the shank's xy at pad height (it may lean)
+    # Such bolts usually lean on the fixture block: pre-close the fingers so they fit beside it.
+    if not arm.cart_move(np.array([*gxy, CARRY_Z]), rot_topdown(head0), speed=0.8):
+        return False
+    arm.hold(12, gripper=LAY_PRECLOSE)
     best = None
-    for yaw in np.linspace(0, math.pi, 8, endpoint=False):  # open fingers can hit the nearby fixture block
+    for yaw in np.linspace(0, math.pi, 8, endpoint=False):
         r = rot_topdown(_yaw_choice(head0 + yaw, head0))
         zm = lowest_tip_z(arm, gxy, r)
         if zm is not None and (best is None or zm < best[0] - 1e-3):
@@ -117,7 +122,8 @@ def lay_down(env, arm: Arm, name: str) -> bool:
     pb, Rbm = env.part_pose(name)
     G = _grip_pose(arm)
     T_gb = np.linalg.inv(G) @ _pose(Rbm, pb)
-    ends_local = [np.linalg.inv(_pose(Rbm, pb)) @ np.array([*e, 1.0]) for e in (pts["tip"], pts["head"])]
+    now = env.bolt_points(name)
+    ends_local = [np.linalg.inv(_pose(Rbm, pb)) @ np.array([*now[k], 1.0]) for k in ("tip", "head")]
     for sign in (1.0, -1.0):
         R_t = _axis_R(G[:3, 0], sign * LAY_TILT) @ G[:3, :3]
         Gt = _pose(R_t, G[:3, 3])
