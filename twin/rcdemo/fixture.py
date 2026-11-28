@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from . import tray
 from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
@@ -336,17 +337,19 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
 
 
 def run(env, arm: Arm) -> bool:
-    goals = {g.part: g.seat for g in env.task.goals}
-    bolt = next(n for n in goals if env.task.part(n).part.shape == "bolt")
-    nut = next(n for n in goals if env.task.part(n).part.shape == "nut")
     home = arm.target.copy()
-    placements = [(place_bolt, bolt), (place_nut, nut)]
-    if arm.order == "nut_first":
-        placements.reverse()
-    for place, name in placements:
-        if not place(env, arm, name, goals[name]):
+    goals = reversed(env.task.goals) if arm.order == "reverse" else env.task.goals
+    for goal in goals:
+        seat = env.seats[goal.seat]
+        if seat.kind == "tray":
+            ok = tray.run(env, arm, goal.part)
+        else:
+            place = place_bolt if seat.kind == "hole_vertical" else place_nut
+            ok = place(env, arm, goal.part, goal.seat)
+            if ok:
+                arm.joint_move(home)
+                arm.hold(5)
+        if not ok:
             return False
-        arm.joint_move(home)
-        arm.hold(5)
         arm.checkpoint_placement()
     return True

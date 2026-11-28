@@ -42,6 +42,21 @@ actions = plan_in_twin(
   The policy must also check **live** gripper proprio after those steps before sending a lift.
   If opening is at or below `EMPTY_GRIPPER`, discard the remainder, re-perceive and replan.
 
+To plan on the stock fixture for an arbitrary task ID, pass the goals explicitly:
+
+```python
+actions = plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, goals=[
+    ("bolt_m24x70", "bore_m24"), ("nut_m36", "hex_m36"), ("washer_m33", "tray"),
+])
+```
+
+This supports the M16/M24/M30 bolts in their matching bores, the M24/M30/M36 nuts in
+their matching pockets, and kit bolts, nuts or washers in the tray. Unassigned detections
+are obstacles/decoys; `clutter` without a known kind uses a generic part. When a kind
+appears more than once, goals consume detections of that kind in input order. The returned
+actions may complete only a subset of the goals. This does not implement stacked goals,
+different fixture geometry, or instructions about which of two same-kind parts to choose.
+
 Run `python -m unittest discover -s twin` for the headless checks. For an open-loop benchmark at
 the policy's survey pose, with fixture noise and 1–2 cm bolt XY error:
 
