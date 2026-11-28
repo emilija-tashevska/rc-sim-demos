@@ -24,7 +24,6 @@ import fnmatch
 import hashlib
 import io
 import json
-import multiprocessing as mp
 import os
 import subprocess
 import sys
@@ -104,6 +103,10 @@ def _make_env(task: str, pack: Path):
     return TabletopEnv(TableTask.from_pack(entry, pack))
 
 
+def episode_name(job: dict) -> str:
+    return f"{job['task']}__s{job['seed']}" + ("" if job["profile"] in ("eval", "public") else f"__{job['profile']}")
+
+
 def run_episode(job: dict, repo: str, engine: str, pack: str, out: str, enforce_budget: bool = False,
                 full_render: bool = False) -> dict:
     """Run one (task, seed) in this process. `engine` holds the render-capable `rc_engine` package."""
@@ -112,7 +115,7 @@ def run_episode(job: dict, repo: str, engine: str, pack: str, out: str, enforce_
     for p in (str(repo_p / "rc_sdk"), str(repo_p), engine):
         if p not in sys.path:
             sys.path.insert(0, p)
-    name = f"{job['task']}__s{job['seed']}" + ("" if job["profile"] in ("eval", "public") else f"__{job['profile']}")
+    name = episode_name(job)
     jdir = out_p / "journals"
     jdir.mkdir(parents=True, exist_ok=True)
     rec = {**job, "success": False, "score": 0.0, "doneness": 0.0, "quality": 0.0, "steps": 0, "calls": 0,
@@ -260,16 +263,25 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, default=REPO, help="policy checkout (manifest.json at its root)")
     ap.add_argument("--ref", default="", help="git ref of this repo to evaluate (checked out as a worktree)")
     ap.add_argument("--engine-dir", default="", help="dir holding a render-capable rc_engine (e.g. <pack>/engine)")
-    ap.add_argument("--pack", type=Path, default=SUITE)
+    ap.add_argument("--pack", type=Path, default=None, help="default: eval/hidden_suite of the evaluated checkout")
     ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "rc_scripted_eval")
+    ap.add_argument("--resume", action="store_true", help="reuse finished episodes already in --out")
     ap.add_argument("--full-render", action="store_true", help="render every substep (slow; as the judged engine)")
     ap.add_argument("--enforce-act-budget", action="store_true", help="end an episode after 90 s of policy time")
+    ap.add_argument("--one", default="", help=argparse.SUPPRESS)  # internal: run one episode spec (JSON)
     args = ap.parse_args()
+    if args.one:
+        spec = json.loads(args.one)
+        run_episode(spec["job"], spec["repo"], spec["engine"], spec["pack"], spec["out"],
+                    spec["enforce_budget"], spec["full_render"])
+        return
     args.cache.mkdir(parents=True, exist_ok=True)
     repo = checkout(args.ref, args.cache) if args.ref else args.repo.resolve()
     engine = Path(args.engine_dir).resolve() if args.engine_dir else default_engine(repo, args.cache)
+    if args.pack is None:
+        args.pack = repo / "eval" / "hidden_suite" if (repo / "eval" / "hidden_suite").is_dir() else SUITE
     jobs = build_jobs(args.tasks, parse_seeds(args.seeds), args.pack.resolve(), args.profile)
     out = args.out or REPO / "eval" / "runs" / time.strftime("%Y%m%d-%H%M%S")
     meta = {"repo": str(repo), "commit": git_desc(repo), "engine": str(engine), "jobs": len(jobs),
@@ -278,12 +290,39 @@ def main() -> None:
     os.environ.setdefault("LP_NUM_THREADS", str(max(1, (os.cpu_count() or 2) // max(1, args.workers))))
     t0 = time.monotonic()
     results = []
-    ctx = mp.get_context("spawn")
-    with ctx.Pool(args.workers, maxtasksperchild=1) as pool:
-        futs = [pool.apply_async(run_episode, (j, str(repo), str(engine), str(args.pack.resolve()), str(out),
-                                               args.enforce_act_budget, args.full_render)) for j in jobs]
-        for f in futs:
-            r = f.get()
+    if args.resume:
+        todo = []
+        for j in jobs:
+            f = out / "journals" / f"{episode_name(j)}.result.json"
+            r = json.loads(f.read_text()) if f.exists() else None
+            if r and not r.get("error") and r.get("profile") == j["profile"]:
+                results.append(r)
+            else:
+                todo.append(j)
+        print(f"[eval] resume: {len(results)} done, {len(todo)} to run", flush=True)
+        jobs = todo
+    # One OS process per episode, no multiprocessing.Pool: Pool semaphores live in /dev/shm, which a VM
+    # sleep wipes (the pool then hangs); results come back through the journals/*.result.json files.
+    out.mkdir(parents=True, exist_ok=True)
+    errlog = open(out / "workers.err", "a")
+    pending, procs = list(jobs), {}
+    while pending or procs:
+        while pending and len(procs) < args.workers:
+            j = pending.pop(0)
+            spec = {"job": j, "repo": str(repo), "engine": str(engine), "pack": str(args.pack.resolve()),
+                    "out": str(out), "enforce_budget": args.enforce_act_budget, "full_render": args.full_render}
+            procs[subprocess.Popen([sys.executable, str(HERE), "--one", json.dumps(spec)],
+                                   stdout=subprocess.DEVNULL, stderr=errlog)] = j
+        time.sleep(0.5)
+        for proc, j in list(procs.items()):
+            if proc.poll() is None:
+                continue
+            del procs[proc]
+            f = out / "journals" / f"{episode_name(j)}.result.json"
+            r = json.loads(f.read_text()) if f.exists() else {
+                **j, "success": False, "score": 0.0, "doneness": 0.0, "quality": 0.0, "steps": 0, "calls": 0,
+                "protective_stop": None, "act_s": 0.0, "over_act_budget": False, "wall_s": 0.0,
+                "error": f"worker exited with code {proc.returncode}"}
             results.append(r)
             print(f"[eval] {r['task']} s{r['seed']}: {'OK ' if r['success'] else 'no '} {r['score']:.1f} pts "
                   f"done {r['doneness']:.2f} steps {r['steps']} wall {r['wall_s']}s"
