@@ -1,0 +1,35 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] wrist mount correction: 0.0 deg
+[step 0000] [scripted] fixture at (0.620, -0.023) yaw -72.5 deg (fit 0.979, 10.0s)
+[step 0000] [scripted] goal seats changed: {'tray': 0.4}
+[step 0021] [scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': None, 'dest': 'tray'}]
+[step 0021] [scripted] plan (0/1 placed): bolt M24 @(0.511,-0.519) -> tray
+[step 0021] [scripted] hole skill: bolt 343 mm from the fixture: checking for a standing bolt (pads closed 50 mm up)
+[step 0088] [scripted] hole skill: nothing 50 mm up (gripper 0.073): the bolt lies
+[step 0122] [scripted] hole skill: close-up found: [0.513, -0.51] len 0.087 head 115 deg (survey 112)
+[step 0122] [scripted] hole skill: bolt [0.513, -0.51] -> standing in the tray; head 115 deg; tip grasp plan ok
+[step 0193] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 0
+[step 0193] [scripted] hole skill: on the shank; probing toward the tip
+[step 0228] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 1
+[step 0228] [scripted] hole skill: on the shank; probing toward the tip
+[step 0263] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 2
+[step 0263] [scripted] hole skill: on the shank; probing toward the tip
+[step 0298] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 3
+[step 0298] [scripted] hole skill: on the shank; probing toward the tip
+[step 0298] [scripted] safety layer refused a step; holding
+[step 0311] [scripted] re-planning from the survey pose after the refused step
+[step 0357] [scripted] plan (0/1 placed): bolt M24 @(0.506,-0.520) -> tray
+[step 0357] [scripted] hole skill: bolt 345 mm from the fixture: checking for a standing bolt (pads closed 50 mm up)
+[step 0424] [scripted] hole skill: nothing 50 mm up (gripper 0.073): the bolt lies
+[step 0458] [scripted] hole skill: close-up found: [0.51, -0.514] len 0.088 head 116 deg (survey 115)
+[step 0458] [scripted] hole skill: bolt [0.51, -0.514] -> standing in the tray; head 116 deg; tip grasp plan ok
+[step 0529] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 0
+[step 0529] [scripted] hole skill: on the shank; probing toward the tip
+[step 0564] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 1
+[step 0564] [scripted] hole skill: on the shank; probing toward the tip
+[step 0599] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 2
+[step 0599] [scripted] hole skill: on the shank; probing toward the tip
+[step 0634] [scripted] hole skill: gripper 0.073 (~0 mm) at the tip end: nothing, probes 3
+[step 0634] [scripted] hole skill: tip at [0.529, -0.552]: grasping 18 mm from it
+[step 0634] [scripted] hole skill: bolt [0.51, -0.514] -> standing in the tray; head 116 deg; tip grasp plan ok
+[step 0697] [scripted] hole skill: gripper 0.215 (~24 mm) at the tip end: M24 shank, probes 0

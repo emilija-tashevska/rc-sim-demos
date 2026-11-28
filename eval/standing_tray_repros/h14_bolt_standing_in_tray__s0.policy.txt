@@ -1,0 +1,20 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] wrist mount correction: 0.0 deg
+[step 0000] [scripted] fixture at (0.545, 0.019) yaw -68.5 deg (fit 0.960, 8.1s)
+[step 0000] [scripted] goal seats changed: {'tray': 0.6}
+[step 0021] [scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': None, 'dest': 'tray'}]
+[step 0021] [scripted] plan (0/1 placed): bolt M30 @(0.642,-0.488) -> tray
+[step 0021] [scripted] hole skill: bolt 382 mm from the fixture: checking for a standing bolt (pads closed 60 mm up)
+[step 0115] [scripted] hole skill: nothing 60 mm up (gripper 0.073): the bolt lies
+[step 0148] [scripted] hole skill: close-up found: [0.651, -0.482] len 0.135 head -160 deg (survey -159)
+[step 0148] [scripted] hole skill: bolt [0.651, -0.482] -> standing in the tray; head -160 deg; tip grasp plan ok
+[step 0221] [scripted] hole skill: gripper 0.255 (~28 mm) at the tip end: M30 shank, probes 0
+[step 0221] [scripted] hole skill: on the shank; probing toward the tip
+[step 0256] [scripted] hole skill: gripper 0.255 (~28 mm) at the tip end: M30 shank, probes 1
+[step 0256] [scripted] hole skill: on the shank; probing toward the tip
+[step 0291] [scripted] hole skill: gripper 0.255 (~28 mm) at the tip end: M30 shank, probes 2
+[step 0291] [scripted] hole skill: on the shank; probing toward the tip
+[step 0326] [scripted] hole skill: gripper 0.073 (~0 mm) at the tip end: nothing, probes 3
+[step 0326] [scripted] hole skill: tip at [0.71, -0.461]: grasping 18 mm from it
+[step 0326] [scripted] hole skill: bolt [0.654, -0.481] -> standing in the tray; head -160 deg; tip grasp plan ok
+[step 0388] [scripted] hole skill: gripper 0.255 (~28 mm) at the tip end: M30 shank, probes 0

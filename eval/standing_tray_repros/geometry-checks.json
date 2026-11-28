@@ -1,0 +1,1469 @@
+[
+  {
+    "task": "h14_bolt_standing_in_tray",
+    "seed": 0,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5156858020933235,
+      0.08828976564820604,
+      0.003970395252389798
+    ],
+    "head_face_center_above_tray_floor_mm": -0.02960474761020196,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.6369126531370691,
+      0.13727799373651114,
+      0.12777334335978913
+    ],
+    "gripper_geoms": [
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 123,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 133,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u06_m16_standing_in_tray",
+    "seed": 0,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5172743883600868,
+      0.08666081534849832,
+      0.10585578860070907
+    ],
+    "head_face_center_above_tray_floor_mm": 101.85578860070906,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.6367250143070327,
+      0.13449737768126385,
+      0.12655813536364197
+    ],
+    "gripper_geoms": [
+      {
+        "id": 109,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 123,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u06_m16_standing_in_tray",
+    "seed": 1,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5850059982853303,
+      0.05717367315572217,
+      0.10634462125073411
+    ],
+    "head_face_center_above_tray_floor_mm": 102.34462125073411,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.4745089720498181,
+      -0.016044958336134563,
+      0.13332692473731167
+    ],
+    "gripper_geoms": [
+      {
+        "id": 109,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 123,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u06_m16_standing_in_tray",
+    "seed": 2,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.6029804020710694,
+      0.04933953472207568,
+      0.10797787350291425
+    ],
+    "head_face_center_above_tray_floor_mm": 103.97787350291425,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.4916494936155606,
+      -0.0215142094391619,
+      0.13311025188224782
+    ],
+    "gripper_geoms": [
+      {
+        "id": 109,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 123,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u06_m16_standing_in_tray",
+    "seed": 3,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5975633159304219,
+      0.04272606524893194,
+      0.1068460202856197
+    ],
+    "head_face_center_above_tray_floor_mm": 102.84602028561969,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.6859470418427338,
+      -0.05085119680226986,
+      0.1343559226895726
+    ],
+    "gripper_geoms": [
+      {
+        "id": 109,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 123,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u07_m24_standing_in_tray",
+    "seed": 0,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.4849554184552959,
+      -0.30166862950306433,
+      0.01912452663208221
+    ],
+    "head_face_center_above_tray_floor_mm": 15.124526632082208,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.7498983081432822,
+      0.00021793396039801563,
+      0.5864849851247522
+    ],
+    "gripper_geoms": [
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 123,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 133,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u07_m24_standing_in_tray",
+    "seed": 1,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5864969417399465,
+      0.05644539291749997,
+      0.0841508308834491
+    ],
+    "head_face_center_above_tray_floor_mm": 80.1508308834491,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.4753006887518358,
+      -0.015914570350891527,
+      0.13341897725038365
+    ],
+    "gripper_geoms": [
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 123,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 133,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u07_m24_standing_in_tray",
+    "seed": 2,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.6046058803272951,
+      0.04868008090266066,
+      0.08385675052129095
+    ],
+    "head_face_center_above_tray_floor_mm": 79.85675052129095,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.4923143664691809,
+      -0.02136825357316465,
+      0.13321087903896675
+    ],
+    "gripper_geoms": [
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 123,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 133,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  },
+  {
+    "task": "u07_m24_standing_in_tray",
+    "seed": 3,
+    "final_goals_verified": true,
+    "head_outer_face_center_world": [
+      0.5976803442313597,
+      0.041611142129046735,
+      0.07486053433646084
+    ],
+    "head_face_center_above_tray_floor_mm": 70.86053433646083,
+    "tray_floor_world_z": 0.004,
+    "gripperframe_world": [
+      0.6862569719776118,
+      -0.051227056478891,
+      0.13432374346049017
+    ],
+    "gripper_geoms": [
+      {
+        "id": 110,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 111,
+        "body": "gripper/base_mount",
+        "name": "",
+        "mesh": "gripper/base_mount"
+      },
+      {
+        "id": 112,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 113,
+        "body": "gripper/base",
+        "name": "",
+        "mesh": "gripper/base"
+      },
+      {
+        "id": 114,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 115,
+        "body": "gripper/right_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 116,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 117,
+        "body": "gripper/right_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 118,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 119,
+        "body": "gripper/right_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 120,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 121,
+        "body": "gripper/right_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 122,
+        "body": "gripper/right_follower",
+        "name": "gripper/right_pad1",
+        "mesh": null
+      },
+      {
+        "id": 123,
+        "body": "gripper/right_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      },
+      {
+        "id": 124,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 125,
+        "body": "gripper/left_driver",
+        "name": "",
+        "mesh": "gripper/driver"
+      },
+      {
+        "id": 126,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 127,
+        "body": "gripper/left_coupler",
+        "name": "",
+        "mesh": "gripper/coupler"
+      },
+      {
+        "id": 128,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 129,
+        "body": "gripper/left_spring_link",
+        "name": "",
+        "mesh": "gripper/spring_link"
+      },
+      {
+        "id": 130,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 131,
+        "body": "gripper/left_follower",
+        "name": "",
+        "mesh": "gripper/follower"
+      },
+      {
+        "id": 132,
+        "body": "gripper/left_follower",
+        "name": "gripper/left_pad1",
+        "mesh": null
+      },
+      {
+        "id": 133,
+        "body": "gripper/left_pad",
+        "name": "",
+        "mesh": "gripper/pad"
+      }
+    ]
+  }
+]
