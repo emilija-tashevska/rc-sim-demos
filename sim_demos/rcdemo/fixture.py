@@ -51,11 +51,65 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
     if arm.gripper < 1.0:
         arm.hold(8, gripper=1.0)
+    ok = ok and arm.recovery_miss(xy, zmin + TABLE_PAD_CLEAR, rot)
     ok = ok and arm.cart_move(np.array([*xy, zmin + TABLE_PAD_CLEAR]), rot, speed=0.3)
     if not ok:
         return False
     arm.hold(12, gripper=0.0)
-    return arm.cart_move(np.array([*xy, FIX_CARRY_Z]), rot, speed=0.3) and name in env._contact_parts()
+    if name not in env._contact_parts():
+        return False
+    arm.held_part = name
+    carry_z = FIX_CARRY_Z
+    if arm.v3:
+        carry_z = max(carry_z, arm.required_transfer_z(rot, name))
+    return arm.cart_move(np.array([*xy, carry_z]), rot, speed=0.3) and name in env._contact_parts()
+
+
+def grasp_reachable(env, arm: Arm, name: str) -> bool:
+    part = env.task.part(name).part
+    p, R = env.part_pose(name)
+    if part.shape == "nut":
+        _, r0 = arm.fk(arm.target)
+        head0 = math.atan2(r0[1, 1], r0[0, 1])
+        yaw = _yaw_choice(math.atan2(R[1, 0], R[0, 0]), head0)
+        rot = rot_topdown(yaw)
+        zmin = lowest_tip_z(arm, p[:2], rot)
+        if zmin is None:
+            return False
+        q = arm.ik(np.array([*p[:2], zmin + TABLE_PAD_CLEAR]), rot, arm.target)
+        return (q is not None and not arm.collisions(q)
+                and arm.gripper_reaches_part_surface(name))
+
+    pts = env.bolt_points(name)
+    if abs(pts["axis"][2]) > 0.5:
+        up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
+        d = (low - up) / np.linalg.norm(low - up)
+        gxy = (up + d * (0.015 / max(-d[2], 0.3)))[:2]
+        pad_z = float(up[2]) - 0.015
+        _, r0 = arm.fk(arm.target)
+        head0 = math.atan2(r0[1, 1], r0[0, 1])
+        for yaw0 in np.linspace(0, math.pi, 8, endpoint=False):
+            rot = rot_topdown(_yaw_choice(head0 + yaw0, head0))
+            zmin = lowest_tip_z(arm, gxy, rot)
+            q = (arm.ik(np.array([*gxy, max(pad_z + PAD_OFFSET, zmin + TABLE_PAD_CLEAR)]),
+                        rot, arm.target, iters=400) if zmin is not None else None)
+            if q is not None and not arm.collisions(q) and arm.gripper_reaches_part_surface(name):
+                return True
+        return False
+
+    axis = pts["axis"]
+    _, r0 = arm.fk(arm.target)
+    head0 = math.atan2(r0[1, 1], r0[0, 1])
+    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
+    com = pts["centre"] + axis * float(part.com[0])
+    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
+    rot = rot_topdown(yaw)
+    zmin = lowest_tip_z(arm, grasp[:2], rot)
+    if zmin is None:
+        return False
+    q = arm.ik(np.array([*grasp[:2], zmin + TABLE_PAD_CLEAR]), rot, arm.target, iters=400)
+    return (q is not None and not arm.collisions(q)
+            and arm.gripper_reaches_part_surface(name))
 
 
 def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None,
@@ -122,12 +176,14 @@ def lay_down(env, arm: Arm, name: str) -> bool:
     zmin, rot = best
     z = max(pad_z + PAD_OFFSET, zmin + TABLE_PAD_CLEAR)
     ok = arm.cart_move(np.array([*gxy, CARRY_Z]), rot, speed=0.8)
+    ok = ok and arm.recovery_miss(gxy, z, rot)
     ok = ok and arm.cart_move(np.array([*gxy, z]), rot, speed=0.3)
     if not ok:
         return False
     arm.hold(12, gripper=0.0)
     if not arm.cart_move(np.array([*gxy, z + 0.08]), rot, speed=0.3) or name not in env._contact_parts():
         return False
+    arm.held_part = name
     pb, Rbm = env.part_pose(name)
     G = _grip_pose(arm)
     T_gb = np.linalg.inv(G) @ _pose(Rbm, pb)
@@ -148,6 +204,7 @@ def lay_down(env, arm: Arm, name: str) -> bool:
                 and arm.cart_move(Gt[:3, 3], Gt[:3, :3], speed=0.1)):
             return False
         arm.hold(10, gripper=1.0)
+        arm.held_part = None
         ok = arm.cart_move(mid[:3, 3], mid[:3, :3], speed=0.3)
         ok = ok and arm.cart_move(np.array([*Gt[:2, 3], CARRY_Z]), rot, speed=0.5, turn=0.8)
         arm.hold(15)
@@ -189,11 +246,14 @@ def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
     d = (want - cur + math.pi / 6) % (math.pi / 3) - math.pi / 6
     Rb = _yaw_R(d) @ Rn
     Rb = _rot_between(Rb[:, 2] * np.sign(Rb[2, 2]), np.array([0, 0, 1.0])) @ Rb  # level it
-    for z_bottom, speed in ((seat.top_z + 0.10, 0.8), (seat.top_z + 0.012, 0.25), (seat.top_z + 0.004, 0.05)):
+    for index, (z_bottom, speed) in enumerate(
+            ((seat.top_z + 0.10, 0.8), (seat.top_z + 0.012, 0.25), (seat.top_z + 0.004, 0.05))):
         Tg = _pose(Rb, np.array([seat.xy[0], seat.xy[1], z_bottom + 0.5 * part.thickness])) @ np.linalg.inv(T_gb)
-        if not arm.cart_move(Tg[:3, 3], Tg[:3, :3], speed=speed):
+        move = arm.cart_transfer if arm.v3 and index == 0 else arm.cart_move
+        if not move(Tg[:3, 3], Tg[:3, :3], speed=speed):
             return False
     arm.hold(10, gripper=1.0)
+    arm.held_part = None
     g = _grip_pose(arm)
     return arm.cart_move(g[:3, 3] + np.array([0, 0, 0.12]), g[:3, :3], speed=0.3)
 
@@ -248,8 +308,31 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     poses = best[1]
     high = poses[0].copy()
     high[2, 3] = max(high[2, 3], FIX_CARRY_Z)
-    if not arm.cart_move(high[:3, 3], high[:3, :3], speed=0.5, turn=0.5):
+    move = arm.cart_transfer if arm.v3 else arm.cart_move
+    if not move(high[:3, 3], high[:3, :3], speed=0.5, turn=0.5):
         return False
+    seat_tcp_xy = high[:2, 3].copy()
+    if arm.v3:
+        for _ in range(2):
+            arm.hold(3)
+            pb, Rbm = env.part_pose(name)
+            T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rbm, pb)
+            Rt = _rot_between(Rbm[:, 0], np.array([0, 0, 1.0])) @ Rbm
+            tip = env.bolt_points(name)["tip"]
+            if np.linalg.norm(tip[:2] - seat.xy) <= 0.001:
+                seat_tcp_xy = arm.fk(arm.target)[0][:2]
+                break
+            tip_z = max(float(tip[2]), seat.top_z + 0.10)
+            for _ in range(2):
+                pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - Rt @ tip_local[:3]
+                aligned = _pose(Rt, pos) @ np.linalg.inv(T_gb)
+                required_z = arm.required_transfer_z(Rt, name, 0.10)
+                if aligned[2, 3] >= required_z:
+                    break
+                tip_z += required_z - aligned[2, 3]
+            if not arm.cart_transfer(aligned[:3, 3], aligned[:3, :3], speed=0.3, turn=0.5):
+                return False
+            seat_tcp_xy = aligned[:2, 3].copy()
     # The bolt can pivot in the fingers while the tool turns: re-measure it (planning only) before each stage.
     for tip_z, speed in ((seat.top_z + 0.06, 0.4), (seat.top_z + 0.01, 0.15), (seat.top_z + 0.01, 0.1),
                          (seat.top_z - 0.012, 0.05)):
@@ -261,10 +344,15 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         Rt = _rot_between(Rbm[:, 0], np.array([0, 0, 1.0])) @ Rbm
         pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - Rt @ tip_local[:3]
         T = _pose(Rt, pos) @ np.linalg.inv(T_gb)
+        if arm.v3:
+            T[:2, 3] = seat_tcp_xy
         if not arm.cart_move(T[:3, 3], T[:3, :3], speed=speed, turn=0.5):
             return False
     arm.hold(10, gripper=1.0)
+    arm.held_part = None
     g = _grip_pose(arm)
+    if arm.v3:
+        return arm.cart_move(g[:3, 3] + np.array([0, 0, 0.15]), g[:3, :3], speed=0.3)
     back = g[:3, 3] - g[:3, 2] * 0.08 + np.array([0, 0, 0.03])
     ok = arm.cart_move(back, g[:3, :3], speed=0.2)
     return ok and arm.cart_move(back + np.array([0, 0, 0.15]), g[:3, :3], speed=0.3)
@@ -275,7 +363,19 @@ def run(env, arm: Arm) -> bool:
     bolt = next(n for n in goals if env.task.part(n).part.shape == "bolt")
     nut = next(n for n in goals if env.task.part(n).part.shape == "nut")
     home = arm.target.copy()
-    if not place_bolt(env, arm, bolt, goals[bolt]):
-        return False
-    arm.joint_move(home)  # the nut planner assumes the home branch of the IK
-    return place_nut(env, arm, nut, goals[nut])
+    if arm.v3 and arm.order == "nut_first":
+        if not place_nut(env, arm, nut, goals[nut]):
+            return False
+        arm.joint_move(home)
+        if not place_bolt(env, arm, bolt, goals[bolt]):
+            return False
+    else:
+        if not place_bolt(env, arm, bolt, goals[bolt]):
+            return False
+        arm.joint_move(home)
+        if not place_nut(env, arm, nut, goals[nut]):
+            return False
+    if arm.v3:
+        arm.joint_move(home)
+        arm.hold(5)
+    return True
