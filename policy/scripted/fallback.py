@@ -255,7 +255,8 @@ def _review(p, obs, joints) -> None:
         fb["final"] = True; p.phase = "done"; return
     text = (obs.get("instruction") or "").lower()
     left = plan_goals(text, dets, p.fixture, evidence=p.evidence)
-    left = [g for g in left if g["seat"] not in ok]
+    full = ok - {"tray"}                             # the tray holds several parts; the planner drops the ones in it
+    left = [g for g in left if g["seat"] not in full]
     if n and not left:
         p._say("check: the planner sees no part left to place; not retrying")   # never fall to word matching
     elif step <= RETRY_UNTIL and fb["rounds"] < MAX_ROUNDS:
@@ -272,21 +273,32 @@ def _review(p, obs, joints) -> None:
         p.phase = "survey"; return
     fb["partial"] = True                             # out of time: carry what is left for partial credit
     goal = getattr(p, "fb_goal", None)
-    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in ok else None)
+    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in full else None)
 
 
-def next_goal(p, goal, goals=()):
+CANDIDATES = 3              # untried attempt numbers offered to choose_attempt per hand-off
+
+
+def choose_attempt(p, goal, obs, candidates) -> int:
+    """Which attempt number the seat skill runs next for this goal; candidates are untried attempt numbers, lowest
+    first. Default: the lowest. A ranker (e.g. the twin) may replace this function and return any candidate."""
+    return candidates[0]
+
+
+def next_goal(p, goal, goals=(), obs=None):
     """The planner's first goal the fallback has not given up on (the planner keeps listing a part left where it was)."""
-    gave_up = (p.fb or {}).get("abandoned", set()) | (p.fb or {}).get("seated", set())
+    gave_up = (p.fb or {}).get("abandoned", set()) | ((p.fb or {}).get("seated", set()) - {"tray"})
     nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up), None)
     if nxt is None:
         p.phase = "done"
         return None
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
-        tries = p.fb.setdefault("attempts", {})
-        from . import twin_check
-        nxt["attempt"] = twin_check.choose_attempt(p, nxt, tries.get(nxt["seat"], 0))
-        tries[nxt["seat"]] = nxt["attempt"] + 1
+        tried = p.fb.setdefault("attempts", {}).setdefault(nxt["seat"], set())
+        free = (a for a in range(len(tried) + CANDIDATES) if a not in tried)
+        cands = [next(free) for _ in range(CANDIDATES)]
+        a = choose_attempt(p, nxt, obs, cands)
+        nxt["attempt"] = a if a in cands else cands[0]
+        tried.add(nxt["attempt"])
     return nxt
 
 
@@ -366,3 +378,9 @@ def step(p, obs, joints) -> None:
         if fb.pop("to_planner", False):
             p.phase = "survey"; return
         engage(p, obs, joints, fb.get("goal") or getattr(p, "fb_goal", None))
+
+
+try:                        # S5: the twin ranks the retry candidates (policy/scripted/twin_check.py)
+    from .twin_check import choose_attempt  # noqa: F811
+except Exception:
+    pass

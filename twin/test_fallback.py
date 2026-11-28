@@ -165,3 +165,21 @@ class TwinCheckTest(unittest.TestCase):
         self.assertTrue(v["ok"] and v["complete"] and v["seated"])
         self.assertLess(v["seconds"], 3.0)
         self.assertIn("bolt_m16x50", v["final_pose"])
+
+
+class ChooseAttemptTest(unittest.TestCase):
+    def test_retry_runs_the_variant_the_twin_seats(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from policy.scripted import fallback, twin_check
+        self.assertIs(fallback.choose_attempt, twin_check.choose_attempt)
+        p = SimpleNamespace(fixture=(0.75, 0.0, 0.0), gripper=1.0, _last_q=lambda: [0.0] * 6, _say=lambda m: None)
+        goal = {"seat": "hex_m30", "part": {"xy": [0.6, -0.2]}, "kind": "nut"}
+        seats = {1: False, 2: True, 3: True}
+        with patch.object(twin_check, "check", lambda plan, scn: {
+                "seated": seats[plan], "seconds": 0.1, "collisions": [], "protective_stop": None}), \
+             patch.object(twin_check, "scene", lambda *a: {}), \
+             patch.dict(twin_check.PLANNERS, {"hex_m30": lambda q, f, g, c: [(a, a) for a in c]}):
+            self.assertEqual(twin_check.choose_attempt(p, goal, None, [0, 1, 2]), 0)    # first attempt: unchanged
+            self.assertEqual(twin_check.choose_attempt(p, goal, None, [1, 2, 3]), 2)
+            self.assertEqual(twin_check.choose_attempt(p, {**goal, "seat": "bore_m16"}, None, [1, 2, 3]), 1)

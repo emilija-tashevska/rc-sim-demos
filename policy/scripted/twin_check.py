@@ -89,18 +89,16 @@ def pocket_plans(q0, fixture, goal: dict, attempts) -> list:
 PLANNERS = {"hex_m24": pocket_plans, "hex_m30": pocket_plans, "hex_m36": pocket_plans}
 
 
-def choose_attempt(p, goal: dict, default: int, n: int = len(POCKET_VARIANTS)) -> int:
-    """goal["attempt"] for the retry loop: on a retry (default > 0), simulate the untried variants of the seat's
-    skill from the perceived scene and take the first the twin seats; else S2's next attempt (`default`)."""
-    tried = p.fb.setdefault("twin_tried", {}).setdefault(goal["seat"], set()) if p.fb is not None else set()
-    todo = [a for a in range(n) if a not in tried] or [default]
-    choice = default if default == 0 else todo[0]
+def choose_attempt(p, goal: dict, obs, candidates) -> int:
+    """fallback.choose_attempt for the retry loop: candidates are the untried attempt numbers, lowest first. On a
+    retry (attempt 0 already tried), simulate each candidate's plan from the perceived scene and take the first the
+    twin seats; on the first attempt, or with no twin / no plans for the seat, the lowest candidate."""
     planner = PLANNERS.get(goal["seat"])
-    if default > 0 and check is not None and planner is not None and p.fixture is not None:
-        try:
-            scn = scene(p.fixture, p._last_q(), p.gripper, goal, goal["part"], getattr(p, "dets", None) or ())
-            choice = int(rank(planner(p._last_q(), p.fixture, goal, todo), scn, say=p._say)[0])
-        except Exception as e:                    # the twin must never stop the policy
-            p._say(f"twin check failed: {e!r}")
-    tried.add(choice)
-    return choice
+    if candidates[0] == 0 or check is None or planner is None or p.fixture is None:
+        return candidates[0]
+    try:
+        scn = scene(p.fixture, p._last_q(), p.gripper, goal, goal["part"], getattr(p, "dets", None) or ())
+        return int(rank(planner(p._last_q(), p.fixture, goal, candidates), scn, say=p._say)[0])
+    except Exception as e:                    # the twin must never stop the policy
+        p._say(f"twin check failed: {e!r}")
+        return candidates[0]
