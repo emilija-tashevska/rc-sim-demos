@@ -13,6 +13,7 @@ GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its
 LAY_TILT = math.radians(65)
 LAY_PRECLOSE = 0.3  # gripper command while reaching a standing bolt (1 = fully open, 140 mm)
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
+NUT_TOPPLE_BELOW_TOP = -0.042  # closed fingers reach ~4 cm below the open-pad height: aim this 'above' an on-edge nut
 FIX_CARRY_Z = 0.32  # gripperframe height for transfers over the fixture block (top at ~0.115)
 
 
@@ -58,7 +59,7 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
 
 
 def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None,
-           prefer: np.ndarray | None = None) -> bool:
+           prefer: np.ndarray | None = None, axial: bool = False, below_top: float = TOPPLE_BELOW_TOP) -> bool:
     """Knock a standing bolt or an on-edge nut flat: closed fingers sweep through its top (at `at`, default its
     centre), preferably along `prefer` (default away from the fixture), along the first heading whose start pose
     is collision-free."""
@@ -72,8 +73,10 @@ def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None
     away = away / (np.linalg.norm(away) + 1e-9)
     _, r0 = arm.fk(arm.target)
     head0 = math.atan2(r0[1, 1], r0[0, 1])
-    z = max(height - TOPPLE_BELOW_TOP, 0.035) + PAD_OFFSET
+    z = max(height - below_top, 0.035) + PAD_OFFSET
     dirs = [np.array([math.cos(t), math.sin(t)]) for t in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+    if axial:  # an on-edge disc rolls unless pushed across its faces
+        dirs = [d for d in dirs if abs(float(d @ away)) > math.cos(math.radians(31))]
     dirs.sort(key=lambda d: -float(d @ away))
     for d in dirs:
         rot = rot_topdown(_yaw_choice(math.atan2(d[1], d[0]), head0))
@@ -163,7 +166,11 @@ def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
     part = next(t for t in env.task.parts if t.name == name).part
     p, R = env.part_pose(name)
     if abs(R[2, 2]) < math.cos(math.radians(20)):
-        if not topple(env, arm, name, float(p[2]) + 0.5 * part.across_flats):
+        block = np.mean([st.xy for k, st in env.seats.items() if k != "tray"], axis=0)
+        ax = R[:2, 2] / (np.linalg.norm(R[:2, 2]) + 1e-9)
+        ax = ax if float(ax @ (p[:2] - block)) >= 0 else -ax
+        if not topple(env, arm, name, float(p[2]) + 0.5 * part.across_flats, prefer=ax, axial=True,
+                      below_top=NUT_TOPPLE_BELOW_TOP):
             return False
         p, R = env.part_pose(name)
         if abs(R[2, 2]) < math.cos(math.radians(20)):
