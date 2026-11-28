@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from rcdemo.paraphrase import tray_instruction  # noqa: E402
+from rcdemo.paraphrase import fixture_instruction, tray_instruction  # noqa: E402
 from rcdemo.record import CAMERAS, Episode, decode_jpeg  # noqa: E402
 
 JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint",
@@ -36,9 +36,12 @@ FEATURES = {
 
 def instruction_for(ep: Episode, frac: float) -> tuple[str, str]:
     rng = random.Random(f"para:{ep.task_id}:{ep.seed}")
-    if frac > 0 and rng.random() < frac and ep.task_id == "bolt_to_tray":
+    if frac > 0 and rng.random() < frac:
         m = ep.meta
-        return tray_instruction(ep.seed, m["part_id"], m["shape"], m["part_xy"], m["tray_xy"]), "paraphrase"
+        if ep.task_id == "bolt_to_tray":
+            return tray_instruction(ep.seed, m["part_id"], m["shape"], m["part_xy"], m["tray_xy"]), "paraphrase"
+        if ep.task_id == "bolt_and_nut_to_fixture" and m.get("goals"):
+            return fixture_instruction(ep.seed, m["goals"]), "paraphrase"
     return ep.instruction, "engine"
 
 

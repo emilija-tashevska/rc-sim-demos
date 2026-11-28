@@ -32,3 +32,28 @@ def tray_instruction(seed: int, part_id: str, shape: str, part_xy, tray_xy) -> s
     names = [KIND.get(shape, "part"), f"{KIND.get(shape, 'part')} on the table", *SIZE.get(part_id, [])]
     tmpl = rng.choice(TRAY_TEMPLATES)
     return tmpl.format(p=rng.choice(names), where=where(np.asarray(part_xy), np.asarray(tray_xy)))
+
+
+FIX_SIZE = {
+    "bolt_m16x50": ["M16 bolt", "M16x50 bolt", "small bolt", "50 mm bolt", "short bolt"],
+    "nut_m30": ["M30 nut", "hex nut", "large nut", "nut"],
+}
+FIX_BOLT_SEAT = ["matching round hole", "M16 hole", "hole that fits it", "round bore on the fixture"]
+FIX_NUT_SEAT = ["matching hexagonal pocket", "hex pocket that fits it", "M30 pocket", "hexagonal recess on the fixture"]
+FIX_TEMPLATES = [
+    "Insert the {b} into the {bs} and seat the {n} in the {ns}.",
+    "Put the {n} in the {ns}, then the {b} in the {bs}.",
+    "Seat the {n} in the {ns} and insert the {b} into the {bs}; leave the other bolt alone.",
+    "Place the {b} in the {bs} and the {n} in the {ns}.",
+    "Fit the {n} into the {ns} and drop the {b} into the {bs}.",
+]
+
+
+def fixture_instruction(seed: int, goals: list[dict]) -> str:
+    """Paraphrase for bolt_and_nut_to_fixture; goals are [{"part_id": ..., ...}] for the bolt and the nut."""
+    rng = random.Random(f"{seed}:fixture")
+    bolt = next(g["part_id"] for g in goals if g["part_id"].startswith("bolt"))
+    nut = next(g["part_id"] for g in goals if g["part_id"].startswith("nut"))
+    return rng.choice(FIX_TEMPLATES).format(
+        b=rng.choice(FIX_SIZE.get(bolt, ["bolt"])), bs=rng.choice(FIX_BOLT_SEAT),
+        n=rng.choice(FIX_SIZE.get(nut, ["nut"])), ns=rng.choice(FIX_NUT_SEAT))
