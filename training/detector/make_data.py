@@ -21,7 +21,10 @@ import cv2
 import numpy as np
 from PIL import Image
 
-REPO = Path(__file__).resolve().parents[2]
+# Modal may import this entrypoint as /root/<name>.py instead of its repository path.
+_SOURCE = Path(__file__).resolve()
+REPO = (_SOURCE.parents[2] if len(_SOURCE.parents) > 2
+        and (_SOURCE.parents[2] / "policy").is_dir() else Path("/repo"))
 SURVEY_Q = np.array([-2.907, -1.663, -1.732, -1.318, 1.571, 0.627])
 ROOMS = ("workshop", "office", "industrial_bay", "real_cell")
 POSTURES = ("lying", "standing", "leaning")

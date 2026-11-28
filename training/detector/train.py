@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -18,7 +19,10 @@ import zipfile
 
 import modal
 
-REPO = Path(__file__).resolve().parents[2]
+# Modal may import this entrypoint as /root/<name>.py instead of its repository path.
+_SOURCE = Path(__file__).resolve()
+REPO = (_SOURCE.parents[2] if len(_SOURCE.parents) > 2
+        and (_SOURCE.parents[2] / "policy").is_dir() else Path("/repo"))
 APP_NAME = "digital-twin-detector"
 app = modal.App(APP_NAME)
 volume = modal.Volume.from_name("rc-detector-artifacts", create_if_missing=True)
@@ -80,7 +84,11 @@ def check_dataset(root):
 
 
 def pack_models(seg, pose, out, imgsz=(384, 640), backend="onnx", confidence=.25):
-    """Single deployment file with explicit task names and integrity checks."""
+    """Write an upload-ready folder; detector.pt contains both models and all metadata.
+
+    Upload the contents of ``out`` to the HF snapshot root, so the policy sees
+    /weights/detector.pt. No checkpoint paths or external model files are needed.
+    """
     from ultralytics import YOLO
     seg, pose, out = Path(seg), Path(pose), Path(out)
     repo = Path("/repo") if Path("/repo/twin").exists() else REPO
@@ -104,15 +112,16 @@ def pack_models(seg, pose, out, imgsz=(384, 640), backend="onnx", confidence=.25
             "imgsz": list(imgsz), "confidence": confidence, "catalogue": catalogue,
             "seg_names": snames, "pose_names": pnames,
             "sha256": {n: hashlib.sha256(p.read_bytes()).hexdigest() for n, p in files.items()}}
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as bundle:
+    out.mkdir(parents=True, exist_ok=True)
+    bundle_path = out / "detector.pt"
+    with zipfile.ZipFile(bundle_path, "w", compression=zipfile.ZIP_STORED) as bundle:
         bundle.writestr("metadata.json", json.dumps(meta))
         for name, path in files.items():
             bundle.write(path, name)
-    return out
+    return bundle_path
 
 
-@app.function(image=image, gpu="A10G", cpu=8, memory=32768, timeout=24 * 3600, volumes={"/artifacts": volume})
+@app.function(image=image, gpu=os.environ.get("DETECTOR_GPU", "A10G"), cpu=8, memory=32768, timeout=24 * 3600, volumes={"/artifacts": volume})
 def train_gpu(run: str, epochs: int, batch: int, pretrained: bool, resume: bool):
     volume.reload()
     from ultralytics import YOLO
@@ -153,7 +162,7 @@ def train_gpu(run: str, epochs: int, batch: int, pretrained: bool, resume: bool)
         done.write_text(json.dumps({"best": str(best), "epochs_requested": epochs}))
         checkpoints.append(best)
         volume.commit()
-    bundle = pack_models(*checkpoints, root / "detector.pt")
+    bundle = pack_models(*checkpoints, root / "weights")
     volume.commit()
     return str(bundle)
 
@@ -164,7 +173,7 @@ def evaluate_cpu(run: str):
     root = Path("/artifacts") / run
     try:
         subprocess.run([sys.executable, "/repo/training/detector/eval.py", "--data", str(root / "data"),
-                        "--weights", str(root / "detector.pt"), "--out", str(root / "evaluation"),
+                        "--weights", str(root / "weights/detector.pt"), "--out", str(root / "evaluation"),
                         "--latency-limit-ms", "100"], check=True)
     finally:
         volume.commit()  # preserve the report even when the CPU latency gate fails
@@ -187,10 +196,11 @@ def main(dataset: str = "", run: str = "detector-v1", epochs: int = 100,
                 upload.put_file(root / name, f"/{run}/data/{name}")
     path = train_gpu.remote(run, epochs, batch, pretrained, resume)
     print(evaluate_cpu.remote(run))
-    print(f"Weights: {path}; download: modal volume get rc-detector-artifacts {run}/detector.pt ./detector.pt")
+    print(f"Weights: {path}; upload this folder to the HF snapshot root:\n"
+          f"modal volume get rc-detector-artifacts {run}/weights ./detector-weights")
     if out:
         target = Path(out)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("wb") as f:
-            for chunk in volume.read_file(f"{run}/detector.pt"):
+        target.mkdir(parents=True, exist_ok=True)
+        with (target / "detector.pt").open("wb") as f:
+            for chunk in volume.read_file(f"{run}/weights/detector.pt"):
                 f.write(chunk)

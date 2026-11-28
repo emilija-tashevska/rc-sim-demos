@@ -49,8 +49,8 @@ separate deployment-like evaluation set.
 ```bash
 python -m pip install modal
 modal run training/detector/make_data.py --run detector-v1 --seeds 250
-modal run training/detector/train.py --run detector-v1 --epochs 100
-modal volume get rc-detector-artifacts detector-v1/detector.pt ./detector.pt
+DETECTOR_GPU=L40S modal run training/detector/train.py --run detector-v1 --epochs 30
+modal volume get rc-detector-artifacts detector-v1/weights ./detector-weights
 ```
 
 Generation fans out by seed, at most 16 CPU containers × 2 CPUs. Each seed gets all tasks and rooms;
@@ -61,7 +61,7 @@ partial dataset cannot silently look complete. Use `--seeds 1` for a remote smok
 requires nonempty train/val/test splits. The laptop should only render a small smoke set.
 
 Training consumes the same volume by default. Alternatively pass `--dataset /local/detector-data`
-to upload a complete dataset, or `--run another-name` to keep runs separate. Training uses one A10G,
+to upload a complete dataset, or `--run another-name` to keep runs separate. Training uses one GPU (`DETECTOR_GPU`, default `A10G`; e.g. `L40S`),
 Ultralytics **8.4.216** and torch **2.14.0**, with YOLO11n-seg (13 classes) followed by YOLO11n-pose
 (39 kind/posture classes, 2 keypoints). Generic Ultralytics COCO pretraining is the default; use
 `--no-pretrained` for random initialization. No organisers' or other teams' policy weights are used.
@@ -72,7 +72,11 @@ held-out CPU evaluation runs. A CPU p95 above 100 ms fails the deployment gate a
 
 The `.pt` deployment filename is a **ZIP bundle** with `segment.onnx`, `pose.onnx`, and
 `metadata.json` (class names, dimensions, hashes). It is not directly loadable with `YOLO('detector.pt')`.
-Put the single bundle at `/weights/detector.pt` in the Hugging Face weights snapshot. The optional
+`pack_models` writes an upload-ready `weights/` folder containing `detector.pt`. Upload the **contents**
+of that folder to the Hugging Face model repo root, so the snapshot contains `/weights/detector.pt`
+(no nested `weights/weights/` directory). Both ONNX graphs, names, physical dimensions and hashes
+are embedded; no other detector files are required. `--out ./detector-weights` downloads this folder
+after training and evaluation. The optional
 PyTorch packaging backend is for debugging; default policy inference uses onnxruntime directly,
 two CPU threads, and no torch/Ultralytics import. Models load lazily and are cached. RGB stays RGB
 through the direct ONNX path; the optional Ultralytics path explicitly converts numpy inputs to BGR.

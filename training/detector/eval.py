@@ -19,7 +19,10 @@ import numpy as np
 from PIL import Image
 from scipy.optimize import linear_sum_assignment
 
-REPO = Path(__file__).resolve().parents[2]
+# Modal may import this entrypoint as /root/<name>.py instead of its repository path.
+_SOURCE = Path(__file__).resolve()
+REPO = (_SOURCE.parents[2] if len(_SOURCE.parents) > 2
+        and (_SOURCE.parents[2] / "policy").is_dir() else Path("/repo"))
 sys.path.insert(0, str(REPO))
 
 
