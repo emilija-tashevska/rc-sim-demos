@@ -37,9 +37,9 @@ The sidecar `meta/sim_episodes.json` lists one row per episode:
 
 ## Run
 ```sh
-PACK=/path/to/reality-check-contestants        # newest pack; engine/ is the judging simulator
+PACK=/path/to/reality-check-practice           # newest pack (zip, PUBLISHED_FROM f864e36 or later); engine/ is the judging simulator
 export MUJOCO_GL=egl PYTHONPATH=$PACK/engine:sim_demos
-python sim_demos/generate.py --task bolt_to_tray --seeds 0:240 --workers 7 --out /data/raw-tray      # plan + record
+python sim_demos/generate.py --task bolt_to_tray --seeds 0:240 --workers 6 --out /data/raw-tray      # plan + record
 python sim_demos/build_dataset.py --raw /data/raw-tray --root /data/ds --repo-id ORG/NAME            # LeRobot dataset
 python sim_demos/sample_videos.py /data/samples /data/raw-tray/bolt_to_tray_000002.pkl              # 3-view mp4
 ```
