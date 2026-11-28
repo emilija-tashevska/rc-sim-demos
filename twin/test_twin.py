@@ -116,6 +116,31 @@ class TwinTest(unittest.TestCase):
         self.assertIsNone(plan_in_twin("bolt_to_tray", (0.61, 0.015, -1.63), [part, part], SURVEY_Q, 1.0))
         self.assertIsNone(plan_in_twin("bolt_to_tray", (0.61, 0.015, -1.63), [part], SURVEY_Q, float("nan")))
 
+    def test_deadline_returns_verified_fixture_prefix(self):
+        env = make_env("bolt_and_nut_to_fixture")
+        self.addCleanup(env.close)
+        env.reset(11)
+        arm = Arm(env)
+        arm.joint_move(np.array(SURVEY_Q))
+        arm.hold(20)
+        obs = arm.last.obs
+        pose, parts = _perceive(env, np.random.default_rng(11), noisy=False)
+        now = 0.0
+        checkpoint = _TwinArm.checkpoint_placement
+
+        def expire_after_placement(twin_arm):
+            nonlocal now
+            checkpoint(twin_arm)
+            if twin_arm.placements:
+                now = 8.0
+
+        with patch("twin.planner.monotonic", side_effect=lambda: now), patch.object(
+            _TwinArm, "checkpoint_placement", expire_after_placement
+        ):
+            actions = plan_in_twin(env.task.task_id, pose, parts, obs.joint_pos, obs.gripper)
+        self.assertTrue(actions)
+        self.assertEqual(_replay(env, actions)[0], "partial")
+
     def test_fixture_can_use_a_true_m30_decoy_model(self):
         env = make_env("bolt_and_nut_to_fixture", decoy_kind="bolt_m30x100")
         self.addCleanup(env.close)

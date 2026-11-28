@@ -18,7 +18,7 @@ from .rcdemo.arm import Arm, NJ
 
 EMPTY_GRIPPER = 0.09
 _MAX_ACTIONS = 1200
-_PLAN_SECONDS = 9.5
+_PLAN_SECONDS = 8.0
 _TRAY_VARIANTS = {"bolt_m30x100": 0, "washer_m33": 1}
 _FIXTURE_GOALS = {"bolt_m16x50", "nut_m30"}
 _FIXTURE_DECOYS = {"bolt_m24x70", "bolt_m30x100"}
@@ -53,15 +53,10 @@ class _TwinArm(Arm):
         if len(self.actions) >= _MAX_ACTIONS or monotonic() >= self.deadline:
             raise _StopPlan
 
-    def ik(self, *args, **kwargs):
-        self._check_budget()
-        return super().ik(*args, **kwargs)
-
     def _record(self, action, result) -> None:
         if self.env.protective_stop is not None or any(result.limits["speed_scaled"].values()):
             raise _StopPlan
         self.actions.append((action[:NJ].tolist(), float(action[NJ])))
-        self._check_budget()
 
     def close_on_part(self) -> None:
         self.hold(12, gripper=0.0)
@@ -203,6 +198,8 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
         if not 0.0 <= gripper <= 1.0:
             return None
         for part in parts:
+            if monotonic() >= deadline:
+                return None
             kind, state = part["kind"], part["state"]
             xy, yaw = _numbers(part["xy"], 2), float(part["yaw"])
             if not np.isfinite(yaw) or state not in {"lying", "standing", "unknown"}:
@@ -260,7 +257,10 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
         for order in orders:
             if monotonic() >= deadline:
                 break
-            _initialise(env, seed, fixture, poses, clutter, q, gripper)
+            try:
+                _initialise(env, seed, fixture, poses, clutter, q, gripper)
+            except _StopPlan:
+                break
             if env.protective_stop is not None:
                 break
             arm = _TwinArm(env, deadline, gripper)
@@ -281,7 +281,5 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
                 placements = arm.placements
                 partial = arm.actions[:arm.placement_prefix]
         return partial if partial is not None else empty_grasp
-    except _StopPlan:
-        return None
     finally:
         env.close()

@@ -38,7 +38,8 @@ actions = plan_in_twin(
   plans that violate the engine's joint/safety box or exceed 0.45 m/s simulated flange speed.
 - Fixture placement is more sensitive to perception error than a tray drop. If no full
   fixture plan succeeds but the twin verifies one seated part, the returned plan can stop
-  after that placement and retreat. The input states describe table poses, not already
+  after that placement and retreat. Planning stops starting work at an 8 s wall-clock
+  deadline and returns the best verified prefix available. The input states describe table poses, not already
   seated parts; do not blindly re-stream from a partially completed fixture scene.
 - `None` means no safe plan was found. If an empty grasp stops the simulation, the twin
   may try a different goal order offline and return a verified placement instead. If it
