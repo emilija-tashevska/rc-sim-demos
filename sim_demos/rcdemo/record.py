@@ -6,6 +6,7 @@ import io
 import math
 from dataclasses import dataclass, field
 
+import mujoco
 import numpy as np
 from PIL import Image
 
@@ -13,7 +14,8 @@ from rc_engine.arm_limits import SafetyBox, box_margin, joint_violation
 from rc_engine.embodiment import HOME_Q
 from rc_engine.schema import JointDelta
 
-from .arm import Arm
+from .arm import Arm, geom_bottom_z
+from .v3 import prepare_episode
 
 CAMERAS = ("left", "right", "wrist")
 JPEG_QUALITY = 90  # the engine's --jpeg-quality default; scoring and practice use it
@@ -45,22 +47,46 @@ class Episode:
     deltas: list[np.ndarray] = field(default_factory=list)  # the legal joint_delta actions actually sent
 
 
-def plan(env, seed: int, planner) -> tuple[list[np.ndarray], object]:
+class PlannedActions(list):
+    def __init__(self) -> None:
+        super().__init__()
+        self.transfer_steps: list[bool] = []
+        self.transfer_parts: list[str | None] = []
+        self.planner_success = True
+
+
+def plan(env, seed: int, planner, v3: bool = False) -> tuple[list[np.ndarray], object]:
     """Blind pass: returns the legal [6 deltas + gripper] actions and the final StepResult."""
     env.render = False
     env.reset(seed)
-    actions: list[np.ndarray] = []
-    arm = Arm(env, on_step=lambda a, r: actions.append(a))
-    planner(env, arm)
-    while not arm.done() and env.step_count < env.spec.episode_length:
-        arm.hold(1)
+    actions = PlannedActions()
+    arm = None
+
+    def capture_action(action, _result) -> None:
+        actions.append(action)
+        actions.transfer_steps.append(bool(arm._transfer_active))
+        actions.transfer_parts.append(arm.held_part if arm._transfer_active else None)
+
+    arm = Arm(env, on_step=capture_action, v3=v3)
+    meta, _ = prepare_episode(env, seed, arm, v3)
+    env._v3_meta = meta
+    planner_success = planner(env, arm)
+    if v3:
+        actions.planner_success = bool(planner_success)
+    if not v3:
+        while not arm.done() and env.step_count < env.spec.episode_length:
+            arm.hold(1)
     return actions, arm.last
 
 
-def record(env, seed: int, actions: list[np.ndarray]) -> tuple[Episode, object]:
+def record(env, seed, actions: list[np.ndarray], v3: bool = False) -> tuple[Episode, object]:
     """Rendered replay of a planned action sequence; records policy-visible observations only."""
     env.render = True
     obs = env.reset(seed)
+    arm = Arm(env, v3=v3)
+    meta, fresh_obs = prepare_episode(env, seed, arm, v3)
+    if fresh_obs is not None:
+        obs = fresh_obs
     ep = Episode(task_id=env.spec.task_id, seed=seed, instruction=env.spec.sentence(), meta={})
     result = None
     safety = SafetyBox(env.model)
@@ -90,16 +116,46 @@ def record(env, seed: int, actions: list[np.ndarray]) -> tuple[Episode, object]:
             metrics["joint_violation"] = [violation[0], float(violation[1])]
 
     sample_safety(env.data)
+    max_fixture_force = 0.0
+    fixture_geoms = arm.fixture_geoms
     check_box = env._check_box
 
     def capture_safety(data) -> None:
+        nonlocal max_fixture_force
         sample_safety(data)
+        for contact_id in range(data.ncon):
+            contact = data.contact[contact_id]
+            geom1, geom2 = int(contact.geom1), int(contact.geom2)
+            if ((geom1 in arm.robot_geoms and geom2 in fixture_geoms)
+                    or (geom2 in arm.robot_geoms and geom1 in fixture_geoms)):
+                force = np.zeros(6)
+                mujoco.mj_contactForce(env.model, data, contact_id, force)
+                max_fixture_force = max(max_fixture_force, float(abs(force[0])))
         check_box(data)
 
     env._check_box = capture_safety
+    min_transfer_clearance = math.inf
+    transfer_steps = getattr(actions, "transfer_steps", [])
+    transfer_parts = getattr(actions, "transfer_parts", [])
+    previous_tip = env.data.site_xpos[env.tip].copy()
     try:
-        for a in actions:
+        for i, a in enumerate(actions):
+            transfer = i < len(transfer_steps) and transfer_steps[i]
+            transfer_part = transfer_parts[i] if i < len(transfer_parts) else None
+            arm.held_part = transfer_part if transfer else None
             result = env.step(JointDelta(values=tuple(float(v) for v in a[:6]), gripper=float(a[6])))
+            current_tip = env.data.site_xpos[env.tip].copy()
+            if (transfer and transfer_part is not None
+                    and np.linalg.norm(current_tip[:2] - previous_tip[:2]) > 1e-5
+                    and arm._segment_over_fixture(previous_tip[:2], current_tip[:2])):
+                heights = [geom_bottom_z(env.model, env.data, geom) for geom in arm.gripper_geoms]
+                body = env.part_body[transfer_part]
+                heights.extend(geom_bottom_z(env.model, env.data, geom) for geom in range(env.model.ngeom)
+                               if int(env.model.geom_bodyid[geom]) == body
+                               and (env.model.geom_contype[geom] or env.model.geom_conaffinity[geom]))
+                if heights:
+                    min_transfer_clearance = min(min_transfer_clearance,
+                                                 min(heights) - arm.fixture_top_z)
             ep.state.append(np.array([*obs.joint_pos, obs.gripper], dtype=np.float32))
             ep.velocity.append(np.asarray(obs.joint_vel, dtype=np.float32))
             ep.action.append(np.array([*result.obs.joint_pos, a[6]], dtype=np.float32))
@@ -107,10 +163,15 @@ def record(env, seed: int, actions: list[np.ndarray]) -> tuple[Episode, object]:
             for cam in CAMERAS:
                 ep.images[cam].append(jpeg_roundtrip_bytes(obs.images[cam]))
             obs = result.obs
-            if result.done:
+            previous_tip = current_tip
+            if env.protective_stop is not None or (result.done and not v3):
                 break
     finally:
         env._check_box = check_box
-    ep.meta.update(metrics)
-    ep.meta["protective_stop"] = env.protective_stop
+    ep.meta = {**meta, **metrics, "protective_stop": env.protective_stop}
+    if v3:
+        ep.meta["max_fixture_force_N"] = max_fixture_force
+        ep.meta["min_transfer_clearance_m"] = (
+            None if math.isinf(min_transfer_clearance) else min_transfer_clearance
+        )
     return ep, result
