@@ -1,7 +1,7 @@
 """Render our own fastener dataset; no policy/model/expert data is used.
 
 python training/detector/make_data.py --out /tmp/detector-data
-MUJOCO_GL=egl on Linux; macOS uses GLFW. Default: 20,000 images.
+MUJOCO_GL=egl on Linux; macOS uses CGL (or MUJOCO_GL=glfw). Default: 20,000 images.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -61,7 +62,9 @@ def posture(kind: str, R: np.ndarray) -> str:
 
 
 def engine_at(path: Path, official: Path | None = None):
-    if not (path / "PUBLISHED_FROM").is_file() or "+render" not in (path / "PUBLISHED_FROM").read_text():
+    if path.exists() and not (path / "rc_engine/tasks/tabletop.py").is_file():
+        raise RuntimeError(f"Refusing to overwrite existing non-engine directory: {path}")
+    if not path.exists():
         cmd = [sys.executable, str(REPO / "training/scripts/build_eval_engine.py"), "--out", str(path)]
         if official:
             cmd += ["--official", str(official)]
@@ -166,7 +169,9 @@ def closeup(env, rng):
         if target[2] < -.2:
             continue
         T = geom.wrist_camera(SURVEY_Q).copy()
-        T[:3, 3] = target + [rng.uniform(-.025, .025), rng.uniform(-.025, .025), rng.uniform(.15, .30)]
+        height = rng.uniform(.15, .30)
+        optical = -T[:3, 2]
+        T[:3, 3] = target - optical * height / -optical[2] + [rng.uniform(-.015, .015), rng.uniform(-.015, .015), 0]
         camera_to_gripper = np.linalg.inv(geom.wrist_camera(SURVEY_Q)) @ geom.gripperframe(SURVEY_Q)
         grip = T @ camera_to_gripper
         q = ik.solve(grip[:3, 3], grip[:3, :3], SURVEY_Q)
@@ -297,13 +302,17 @@ def main(argv=None):
             config.update(kpt_shape=[2, 3], flip_idx=[0, 1])
         (out / f"{task}.yaml").write_text(json.dumps(config, indent=2))
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
-    config.update(classes=classes, pose_classes=pose_classes, format_version=1,
-                  source_commit=subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip())
+    commit = os.environ.get("RC_DETECTOR_SOURCE_COMMIT", "unknown")
+    if (REPO / ".git").exists():
+        commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
+    config.update(classes=classes, pose_classes=pose_classes, format_version=1, source_commit=commit)
     (out / "config.json").write_text(json.dumps(config, indent=2))
     counts, images = Counter(), 0
     with (out / "manifest.jsonl").open("w") as manifest:
         for task_index, (task, env) in enumerate(make_envs(args.tasks)):
             try:
+                if not env.render:
+                    raise RuntimeError("Engine has rendering stripped; use --engine pointing to a render-capable copy")
                 for seed in range(args.start_seed, args.start_seed + args.seeds):
                     split = split_for_seed(seed)
                     for room_index, room in enumerate(args.rooms):
@@ -341,3 +350,92 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+else:
+    # Optional dependency: plain `python make_data.py` requires no Modal installation.
+    try:
+        import modal
+    except ImportError:
+        app = None
+    else:
+        app = modal.App("digital-twin-detector-data")
+        data_volume = modal.Volume.from_name("rc-detector-artifacts", create_if_missing=True)
+        data_image = (
+            modal.Image.debian_slim(python_version="3.11")
+            .apt_install("git", "libegl1", "libgl1", "libgles2", "libegl-mesa0", "libgl1-mesa-dri")
+            .pip_install("mujoco==4.0.1", "numpy", "opencv-python-headless", "pillow", "scipy")
+            .env({"MUJOCO_GL": "egl", "PYTHONUNBUFFERED": "1", "LP_NUM_THREADS": "2"})
+            .add_local_dir(str(REPO / "twin"), "/repo/twin", copy=True)
+            .add_local_file(str(REPO / "training/scripts/build_eval_engine.py"), "/repo/training/scripts/build_eval_engine.py", copy=True)
+            # Clone/build once into the image; workers do not repeatedly fetch the asset repo.
+            .run_commands("python /repo/training/scripts/build_eval_engine.py --out /engine")
+            .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["**/__pycache__/**"])
+            .add_local_dir(str(REPO / "training/detector"), "/repo/training/detector", ignore=["**/__pycache__/**"])
+        )
+
+        @app.function(image=data_image, cpu=2, memory=8192, timeout=3600, max_containers=16,
+                      volumes={"/artifacts": data_volume})
+        def generate_seed(seed: int, run: str):
+            root = Path("/artifacts") / run / "shards" / f"seed{seed:06d}"
+            if not (root / "summary.json").is_file():
+                if root.exists():
+                    raise RuntimeError(f"Incomplete shard {root}; use a new run name or remove that shard before retrying")
+                subprocess.run([sys.executable, "/repo/training/detector/make_data.py", "--engine", "/engine",
+                                "--out", str(root), "--start-seed", str(seed), "--seeds", "1"], check=True)
+            data_volume.commit()
+            return seed
+
+        @app.function(image=data_image, cpu=2, memory=4096, timeout=3600, volumes={"/artifacts": data_volume})
+        def merge_shards(run: str, seeds: int):
+            data_volume.reload()
+            parent = Path("/artifacts") / run
+            out = parent / "data"
+            if (out / "summary.json").exists():
+                config = json.loads((out / "config.json").read_text())
+                if config["seeds"] != seeds:
+                    raise ValueError("Existing dataset has a different seed count; choose a new --run")
+                return str(out)
+            out.mkdir(parents=True, exist_ok=True)
+            records, counts = [], Counter()
+            for seed in range(seeds):
+                shard = parent / "shards" / f"seed{seed:06d}"
+                summary = json.loads((shard / "summary.json").read_text())
+                entries = [json.loads(line) for line in (shard / "manifest.jsonl").read_text().splitlines()]
+                if summary["images"] != len(entries):
+                    raise ValueError(f"Incomplete shard {seed}")
+                records.extend(entries)
+                counts.update(summary["objects"])
+                for entry in entries:
+                    stem = Path(entry["image"]).stem
+                    paths = [entry["image"], entry["truth"], entry["mask"],
+                             f"seg/labels/{entry['split']}/{stem}.txt", f"pose/labels/{entry['split']}/{stem}.txt"]
+                    for relative in paths:
+                        dst = out / relative
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(shard / relative, dst)
+            first = parent / "shards/seed000000"
+            config = json.loads((first / "config.json").read_text())
+            config.update(seeds=seeds, start_seed=0, out=str(out), backend="modal-seed-fanout")
+            (out / "config.json").write_text(json.dumps(config, indent=2))
+            for task in ("seg", "pose"):
+                spec = json.loads((first / f"{task}.yaml").read_text())
+                spec["path"] = str(out / task)
+                (out / f"{task}.yaml").write_text(json.dumps(spec, indent=2))
+                for split in ("train", "val", "test"):
+                    (out / "images" / split).mkdir(parents=True, exist_ok=True)
+                    link = out / task / "images" / split
+                    link.parent.mkdir(parents=True, exist_ok=True)
+                    if not link.is_symlink():
+                        link.symlink_to(Path("../../images") / split, target_is_directory=True)
+            (out / "manifest.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+            (out / "summary.json").write_text(json.dumps({"images": len(records), "objects": dict(counts)}, indent=2))
+            data_volume.commit()
+            return str(out)
+
+        @app.local_entrypoint()
+        def modal_main(run: str = "detector-v1", seeds: int = 250):
+            import re
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+", run) or seeds < 1:
+                raise ValueError("Use a simple --run name and a positive --seeds")
+            for seed in generate_seed.map(range(seeds), kwargs={"run": run}, order_outputs=False):
+                print(f"Completed seed {seed}", flush=True)
+            print(f"Dataset: {merge_shards.remote(run, seeds)}", flush=True)
