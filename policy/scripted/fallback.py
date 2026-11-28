@@ -255,7 +255,8 @@ def _review(p, obs, joints) -> None:
         fb["final"] = True; p.phase = "done"; return
     text = (obs.get("instruction") or "").lower()
     left = plan_goals(text, dets, p.fixture, evidence=p.evidence)
-    left = [g for g in left if g["seat"] not in ok]
+    full = ok - {"tray"}                             # the tray holds several parts; the planner drops the ones in it
+    left = [g for g in left if g["seat"] not in full]
     if n and not left:
         p._say("check: the planner sees no part left to place; not retrying")   # never fall to word matching
     elif step <= RETRY_UNTIL and fb["rounds"] < MAX_ROUNDS:
@@ -272,12 +273,12 @@ def _review(p, obs, joints) -> None:
         p.phase = "survey"; return
     fb["partial"] = True                             # out of time: carry what is left for partial credit
     goal = getattr(p, "fb_goal", None)
-    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in ok else None)
+    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in full else None)
 
 
 def next_goal(p, goal, goals=()):
     """The planner's first goal the fallback has not given up on (the planner keeps listing a part left where it was)."""
-    gave_up = (p.fb or {}).get("abandoned", set()) | (p.fb or {}).get("seated", set())
+    gave_up = (p.fb or {}).get("abandoned", set()) | ((p.fb or {}).get("seated", set()) - {"tray"})
     nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up), None)
     if nxt is None:
         p.phase = "done"
