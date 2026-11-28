@@ -1,0 +1,4484 @@
+{
+  "physics_dt_s": 0.005,
+  "notes": "Per-substep aggregate of recorded contacts above 0.01 N, independently replayed from each saved previous control state. Final joints match within 1e-10 rad and part positions within 1e-8 m. Per-contact magnitudes are not the TCP meter.",
+  "cases": {
+    "h16-s2-release": [
+      {
+        "step": 215,
+        "mean_tcp_force_n": 0.06140024149445371,
+        "final_parts": {
+          "washer": [
+            0.6261617488893423,
+            -0.0250883414705472,
+            0.12471227352394464
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.08595110429581906,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.5566931933215353,
+                "force_on_washer_world_n": [
+                  -0.07093877177143795,
+                  -5.784139082719508,
+                  0.12986782942858832
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.5564316351763299,
+                "force_on_washer_world_n": [
+                  0.06940710924438942,
+                  5.783505544036866,
+                  -0.04393270873680367
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.05663005301618921,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 2.2765465557726783,
+                "force_on_washer_world_n": [
+                  -0.06008761608124875,
+                  -8.66385308541176,
+                  0.1582424958657397
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 2.2770445684511644,
+                "force_on_washer_world_n": [
+                  0.060765573625665384,
+                  8.664817895481878,
+                  -0.10162472109744836
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.05929038069625032,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 2.349906220643467,
+                "force_on_washer_world_n": [
+                  -0.10985676080141606,
+                  -8.709473982908094,
+                  0.16019346959778705
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 2.3507917573833867,
+                "force_on_washer_world_n": [
+                  0.11029452180261982,
+                  8.709529922151727,
+                  -0.10090473138205892
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.06108422506844366,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.9669327711628366,
+                "force_on_washer_world_n": [
+                  -0.10280294283506916,
+                  -7.234332074782877,
+                  0.13884697988294
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.96671192221109,
+                "force_on_washer_world_n": [
+                  0.10305748002289018,
+                  7.2342421186515224,
+                  -0.07776335138129704
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.06198688055204247,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.6841475244208626,
+                "force_on_washer_world_n": [
+                  -0.08819816720912789,
+                  -6.193004266154504,
+                  0.12358022486020548
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.68394737744939,
+                "force_on_washer_world_n": [
+                  0.0883477413516188,
+                  6.1930021779468225,
+                  -0.06159352480456075
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.06302362018902537,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.444593358863236,
+                "force_on_washer_world_n": [
+                  -0.07605170115285073,
+                  -5.309956576975912,
+                  0.11079905472499488
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.4444605408252034,
+                "force_on_washer_world_n": [
+                  0.076171572397669,
+                  5.310005565231012,
+                  -0.04777556757325077
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.06422694641040648,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.1539915980345463,
+                "force_on_washer_world_n": [
+                  -0.06407924687865231,
+                  -4.2251628534757675,
+                  0.09514671261159463
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 1.1538872216845462,
+                "force_on_washer_world_n": [
+                  0.06417875695679665,
+                  4.225277169215362,
+                  -0.030919945023140855
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.06544860917214645,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.7554516230786922,
+                "force_on_washer_world_n": [
+                  -0.04963870504504385,
+                  -2.7276224666012836,
+                  0.0734207077780195
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.7553459877501112,
+                "force_on_washer_world_n": [
+                  0.04972079340220412,
+                  2.7277983120799516,
+                  -0.007972386314152886
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.06689303208282547,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.23585523753724863,
+                "force_on_washer_world_n": [
+                  -0.031399585405289566,
+                  -0.7718288330175319,
+                  0.045090722372710224
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.23572653263209156,
+                "force_on_washer_world_n": [
+                  0.03146003037834428,
+                  0.7719835679186942,
+                  0.021802103436561082
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.02946756346138869,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.011753031321749232,
+                "force_on_washer_world_n": [
+                  -0.0014238635354510516,
+                  -0.019321340077853306,
+                  0.013311401550094793
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.01122514019753498,
+                "force_on_washer_world_n": [
+                  0.0014125335685075814,
+                  0.018349898084520616,
+                  0.012856946722404825
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 216,
+        "mean_tcp_force_n": 0.0,
+        "final_parts": {
+          "washer": [
+            0.624707371005319,
+            -0.028237263573926457,
+            0.12009346339778845
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 0.5813559487374902,
+                "force_on_washer_world_n": [
+                  -0.11047209121178808,
+                  -0.2543252283464849,
+                  0.5317506640667486
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_81",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_81",
+                    "part_washer_hit_15"
+                  ],
+                  [
+                    "fixture_box_83",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ],
+                  [
+                    "fixture_box_89",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "part_washer_hit_0",
+                    "fixture_piece_71"
+                  ],
+                  [
+                    "part_washer_hit_0",
+                    "fixture_piece_73"
+                  ],
+                  [
+                    "part_washer_hit_14",
+                    "fixture_piece_69"
+                  ],
+                  [
+                    "part_washer_hit_15",
+                    "fixture_piece_69"
+                  ],
+                  [
+                    "part_washer_hit_15",
+                    "fixture_piece_71"
+                  ],
+                  [
+                    "part_washer_hit_15",
+                    "fixture_piece_73"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.06907748349119128,
+                "force_on_washer_world_n": [
+                  0.008381867290043268,
+                  0.03475691653183873,
+                  0.07240095564113293
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 5,
+                "max_contact_magnitude_n": 0.017075731821804455,
+                "force_on_washer_world_n": [
+                  0.010296121604561448,
+                  0.026473686123913216,
+                  0.06834819212719837
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_83",
+                    "part_washer_hit_15"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.014493244134453583,
+                "force_on_washer_world_n": [
+                  0.008135140833180841,
+                  0.01834429081422012,
+                  0.05024602415976525
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_83",
+                    "part_washer_hit_15"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 217,
+        "mean_tcp_force_n": 0.0,
+        "final_parts": {
+          "washer": [
+            0.62318938044995,
+            -0.031727810781086586,
+            0.1187497523687914
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.034933298276548924,
+                "force_on_washer_world_n": [
+                  0.0071893154121307305,
+                  0.017299509354460268,
+                  0.04221564535060818
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "part_washer_hit_0",
+                    "fixture_piece_73"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 5,
+                "max_contact_magnitude_n": 0.04255974822138679,
+                "force_on_washer_world_n": [
+                  0.021973875831024007,
+                  -0.009266772292178382,
+                  0.06309626398446935
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ],
+                  [
+                    "part_washer_hit_14",
+                    "fixture_piece_69"
+                  ],
+                  [
+                    "part_washer_hit_15",
+                    "fixture_piece_69"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.024761920236009368,
+                "force_on_washer_world_n": [
+                  0.006954581962384559,
+                  0.029347848762570287,
+                  0.07544059662816657
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 3,
+                "max_contact_magnitude_n": 0.01814918841537365,
+                "force_on_washer_world_n": [
+                  0.004075660517626662,
+                  0.018296986058222886,
+                  0.04688099443859331
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {
+              "fixture": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.01328268839816228,
+                "force_on_washer_world_n": [
+                  0.0021059219571317126,
+                  0.009635410762470733,
+                  0.02466664137006858
+                ],
+                "geom_pairs": [
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "fixture_box_85",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          }
+        ]
+      }
+    ],
+    "h16-s3-drop": [
+      {
+        "step": 160,
+        "mean_tcp_force_n": 0.014541696724941402,
+        "final_parts": {
+          "washer": [
+            0.49101572618499034,
+            -0.28348442631568194,
+            0.20470738687975037
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.014365270720011406,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.433655208733735,
+                "force_on_washer_world_n": [
+                  1.3307375641146362,
+                  -44.340368822275,
+                  -6.724683919637672
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.442354694309665,
+                "force_on_washer_world_n": [
+                  -1.3301641775129467,
+                  44.34079990270376,
+                  6.739031267836142
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.014589099267234102,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.435353885028543,
+                "force_on_washer_world_n": [
+                  1.3312503566558462,
+                  -44.342079366197204,
+                  -6.758651991127676
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.44393886250401,
+                "force_on_washer_world_n": [
+                  -1.330670687589605,
+                  44.34283321460306,
+                  6.7732100649626235
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.01462650445498595,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.436818129531278,
+                "force_on_washer_world_n": [
+                  1.3268085841018382,
+                  -44.34097301881984,
+                  -6.7921766397281385
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.444767455801568,
+                "force_on_washer_world_n": [
+                  -1.3262485134611912,
+                  44.34196042703308,
+                  6.806759025625845
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.014005831466029281,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.437772751062329,
+                "force_on_washer_world_n": [
+                  1.3158734866586257,
+                  -44.33839806326462,
+                  -6.825220197669321
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.445233293873864,
+                "force_on_washer_world_n": [
+                  -1.315838520852349,
+                  44.339629141013546,
+                  6.839171776075482
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.015460606714860528,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.437270728859182,
+                "force_on_washer_world_n": [
+                  1.301674377327838,
+                  -44.33514261518551,
+                  -6.858896513668958
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.446300013569399,
+                "force_on_washer_world_n": [
+                  -1.3005767782165796,
+                  44.336120679332495,
+                  6.8742870635846325
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.01477055661761069,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.4379362966795,
+                "force_on_washer_world_n": [
+                  1.282373764562408,
+                  -44.332153355273476,
+                  -6.893481106257399
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.446282486850211,
+                "force_on_washer_world_n": [
+                  -1.2820018434670855,
+                  44.333294067514785,
+                  6.9082028518426
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.014457440857637375,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.438408885553265,
+                "force_on_washer_world_n": [
+                  1.2628373230017038,
+                  -44.32932429419135,
+                  -6.927891418148188
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.446396903567467,
+                "force_on_washer_world_n": [
+                  -1.2627345060401236,
+                  44.3304121081015,
+                  6.942307509356326
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.014683904073759205,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.438628419440214,
+                "force_on_washer_world_n": [
+                  1.246152540480748,
+                  -44.32708926300922,
+                  -6.961986670547228
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.4469578398393885,
+                "force_on_washer_world_n": [
+                  -1.2459711198637646,
+                  44.32800885249492,
+                  6.976640628394337
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.014551692664726737,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.439143319558007,
+                "force_on_washer_world_n": [
+                  1.2339529260018873,
+                  -44.325668597690864,
+                  -6.995846706068348
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.4478288530575245,
+                "force_on_washer_world_n": [
+                  -1.2339664086062283,
+                  44.32645371715518,
+                  7.010377196942879
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.01390606041255874,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.439838680061658,
+                "force_on_washer_world_n": [
+                  1.2289138342646542,
+                  -44.32433826330336,
+                  -7.031898577508963
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.449293557241444,
+                "force_on_washer_world_n": [
+                  -1.2284787373352906,
+                  44.324898270257506,
+                  7.0457865434893066
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 161,
+        "mean_tcp_force_n": 0.01471188185533906,
+        "final_parts": {
+          "washer": [
+            0.4975258004772997,
+            -0.2643194322008457,
+            0.20456126968670094
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.015253722001495306,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.440919587466737,
+                "force_on_washer_world_n": [
+                  1.2305877869621513,
+                  -44.319989854446476,
+                  -7.06788643385032
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.450855599586238,
+                "force_on_washer_world_n": [
+                  -1.2303428560807852,
+                  44.320342547707874,
+                  7.083134110762743
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.01457135659588136,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.442784702087491,
+                "force_on_washer_world_n": [
+                  1.232198917922757,
+                  -44.31939831370895,
+                  -7.105514496179494
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.451933383228836,
+                "force_on_washer_world_n": [
+                  -1.2316654623677905,
+                  44.32011829167716,
+                  7.1200582745723535
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.014614123234351515,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.444540147661593,
+                "force_on_washer_world_n": [
+                  1.2287280499495838,
+                  -44.31795407957265,
+                  -7.142453688679992
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.452501795782951,
+                "force_on_washer_world_n": [
+                  -1.2282196694143397,
+                  44.3189094208979,
+                  7.157027688477317
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.014640934180968916,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.445852690970698,
+                "force_on_washer_world_n": [
+                  1.2192885337693533,
+                  -44.3167805506665,
+                  -7.179185997361241
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.4528961947227215,
+                "force_on_washer_world_n": [
+                  -1.2188253161771079,
+                  44.317862122435876,
+                  7.193779577650579
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.014657884339110238,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.446671410245208,
+                "force_on_washer_world_n": [
+                  1.2047182382437258,
+                  -44.31592305415183,
+                  -7.215681480482893
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.453229117564233,
+                "force_on_washer_world_n": [
+                  -1.204318444269962,
+                  44.317050629255384,
+                  7.230290461024435
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.013837730827161297,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.447102275102394,
+                "force_on_washer_world_n": [
+                  1.1865483772185033,
+                  -44.31524576761457,
+                  -7.251798755569395
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.453574498353092,
+                "force_on_washer_world_n": [
+                  -1.1859814015278498,
+                  44.31644046465004,
+                  7.265573153269643
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.015506606859330389,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.446737286116595,
+                "force_on_washer_world_n": [
+                  1.1663490497807318,
+                  -44.3134772875356,
+                  -7.289362634535169
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.4544601187471216,
+                "force_on_washer_world_n": [
+                  -1.166355497711216,
+                  44.31439805982086,
+                  7.304841878480295
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.014674091718260729,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.447133114451867,
+                "force_on_washer_world_n": [
+                  1.148826536934102,
+                  -44.31256836861677,
+                  -7.328245155714935
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.454849032596137,
+                "force_on_washer_world_n": [
+                  -1.1486785791329748,
+                  44.3134859256549,
+                  7.342889784946389
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.014679366462369394,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.447695802820863,
+                "force_on_washer_world_n": [
+                  1.1361119993463153,
+                  -44.31147909779137,
+                  -7.366584150947372
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.455539912855181,
+                "force_on_washer_world_n": [
+                  -1.13605460452015,
+                  44.31223176483514,
+                  7.381244096305105
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.01468300233446146,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.448666689567382,
+                "force_on_washer_world_n": [
+                  1.1306009488147613,
+                  -44.31062617069614,
+                  -7.4049163228346355
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.45664347767545,
+                "force_on_washer_world_n": [
+                  -1.1306303716293629,
+                  44.31118694527731,
+                  7.419588583182683
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 162,
+        "mean_tcp_force_n": 0.014612936876818614,
+        "final_parts": {
+          "washer": [
+            0.5041141244268548,
+            -0.24502828764968643,
+            0.20443404771852103
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.014311900441811076,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.44996418149706,
+                "force_on_washer_world_n": [
+                  1.1341443630867527,
+                  -44.30725512221685,
+                  -7.443037847018294
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.457992858449799,
+                "force_on_washer_world_n": [
+                  -1.1335830842186128,
+                  44.30763448444509,
+                  7.457333704620699
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.014559487830332207,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.451711425241541,
+                "force_on_washer_world_n": [
+                  1.136498361881814,
+                  -44.30727751074453,
+                  -7.48147946383234
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.459259952215847,
+                "force_on_washer_world_n": [
+                  -1.1359933681990229,
+                  44.30793545888511,
+                  7.496015308200873
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.014599672151970212,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.4534846497888125,
+                "force_on_washer_world_n": [
+                  1.1337730642634325,
+                  -44.30673923425431,
+                  -7.5197695938347175
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.459893290254224,
+                "force_on_washer_world_n": [
+                  -1.133294800658481,
+                  44.307645177819964,
+                  7.53433328008254
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.014632012014526437,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.454808546929287,
+                "force_on_washer_world_n": [
+                  1.1248259447240383,
+                  -44.306426648504136,
+                  -7.557913929810733
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.460278051331083,
+                "force_on_washer_world_n": [
+                  -1.1243908459373106,
+                  44.307467930339726,
+                  7.572502356620294
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.014652234997303008,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.4555912363658985,
+                "force_on_washer_world_n": [
+                  1.1104914364431389,
+                  -44.30630230623348,
+                  -7.595901531494066
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.460559234101019,
+                "force_on_washer_world_n": [
+                  -1.110117298809608,
+                  44.30739788295924,
+                  7.610507958952051
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.01406001965747656,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.455951029143119,
+                "force_on_washer_world_n": [
+                  1.0923970801255847,
+                  -44.306245392037425,
+                  -7.633502588405488
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.460838616747844,
+                "force_on_washer_world_n": [
+                  -1.0920949164966713,
+                  44.30739375126119,
+                  7.647512375020678
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.015360286247471773,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.455541709753769,
+                "force_on_washer_world_n": [
+                  1.0735905196926547,
+                  -44.305357761460684,
+                  -7.672543415977806
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.461572760726874,
+                "force_on_washer_world_n": [
+                  -1.0730430782387543,
+                  44.30624650390686,
+                  7.687868194551188
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.014597497989819488,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.456391008764326,
+                "force_on_washer_world_n": [
+                  1.055489305326952,
+                  -44.304885609439204,
+                  -7.711853245158135
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.461715980716431,
+                "force_on_washer_world_n": [
+                  -1.055692597509993,
+                  44.305852635136254,
+                  7.72641725838088
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.014685089244437642,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.456855547543869,
+                "force_on_washer_world_n": [
+                  1.0435893791538429,
+                  -44.30438751601108,
+                  -7.750559225008145
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.462631222739737,
+                "force_on_washer_world_n": [
+                  -1.0436341055111367,
+                  44.30513233983713,
+                  7.765225345256467
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.014671168193037747,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.457796427524017,
+                "force_on_washer_world_n": [
+                  1.039153107162344,
+                  -44.3039454586911,
+                  -7.789225966923251
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.46396075415314,
+                "force_on_washer_world_n": [
+                  -1.0391156025171961,
+                  44.30451083632133,
+                  7.803886189216423
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 163,
+        "mean_tcp_force_n": 0.014565557698541357,
+        "final_parts": {
+          "washer": [
+            0.5107555122369305,
+            -0.2256503275053033,
+            0.2043341906499049
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.014299046365361627,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.459152909724447,
+                "force_on_washer_world_n": [
+                  1.0436742727143604,
+                  -44.300639436887764,
+                  -7.827583628804502
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.465553807508218,
+                "force_on_washer_world_n": [
+                  -1.043110811093897,
+                  44.30099552881007,
+                  7.841867131053737
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.014551649834394978,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.460903446134948,
+                "force_on_washer_world_n": [
+                  1.0468304716398555,
+                  -44.30076936619172,
+                  -7.866339244712942
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.46707579498319,
+                "force_on_washer_world_n": [
+                  -1.0463437652231524,
+                  44.301379207850935,
+                  7.8808699612443975
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.014597174425553411,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.462740493647901,
+                "force_on_washer_world_n": [
+                  1.044750780391014,
+                  -44.30027767199425,
+                  -7.90498297694544
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.467821169237086,
+                "force_on_washer_world_n": [
+                  -1.0442941340841363,
+                  44.301144772065975,
+                  7.9195472178397
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.014630747312484671,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.464120294067377,
+                "force_on_washer_world_n": [
+                  1.0363183004028371,
+                  -44.300088183610114,
+                  -7.943540873488201
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.468245670940425,
+                "force_on_washer_world_n": [
+                  -1.0359018707096135,
+                  44.30109854541117,
+                  7.958130750878481
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.01465304473200685,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.464930097737093,
+                "force_on_washer_world_n": [
+                  1.0223996199237446,
+                  -44.30018340419069,
+                  -7.981994694053598
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.46852950072963,
+                "force_on_washer_world_n": [
+                  -1.0220420018208798,
+                  44.30125516691812,
+                  7.9966041140922846
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.014228718683416504,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.465291789164973,
+                "force_on_washer_world_n": [
+                  1.0046624156099353,
+                  -44.30040843545289,
+                  -8.020079439647336
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.468794293142146,
+                "force_on_washer_world_n": [
+                  -1.0045099004378328,
+                  44.30152230056627,
+                  8.034263673112816
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.015461608628190857,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.464956327556348,
+                "force_on_washer_world_n": [
+                  0.9867381976154914,
+                  -44.30003117938146,
+                  -8.059397036638524
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.469401185299406,
+                "force_on_washer_world_n": [
+                  -0.9860527932881336,
+                  44.30090950687754,
+                  8.074818453664498
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.01525962976372809,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.465995412681904,
+                "force_on_washer_world_n": [
+                  0.9701859404260971,
+                  -44.29969996703562,
+                  -8.099008913176903
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.469451434961618,
+                "force_on_washer_world_n": [
+                  -0.9697349409021626,
+                  44.300660453033124,
+                  8.114231605665553
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.014044534273470213,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.4670964300918365,
+                "force_on_washer_world_n": [
+                  0.9591592101369366,
+                  -44.299192523405225,
+                  -8.138530333980338
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.470448394517231,
+                "force_on_washer_world_n": [
+                  -0.9593996584472677,
+                  44.30006046564693,
+                  8.15254596110986
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.013929422966806347,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.468005047084449,
+                "force_on_washer_world_n": [
+                  0.9572122573215789,
+                  -44.298465699167956,
+                  -8.17659156403915
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.473066403722703,
+                "force_on_washer_world_n": [
+                  -0.9583027153418239,
+                  44.29893655455036,
+                  8.190470253483875
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 164,
+        "mean_tcp_force_n": 0.02847409767139312,
+        "final_parts": {
+          "washer": [
+            0.5159415394474964,
+            -0.20834020138120674,
+            0.20039679805441277
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.014848112070213587,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.470002840335819,
+                "force_on_washer_world_n": [
+                  0.9667747264416751,
+                  -44.29500073975121,
+                  -8.21261623187928
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.475426549434912,
+                "force_on_washer_world_n": [
+                  -0.9655743889248933,
+                  44.29534553784277,
+                  8.227411729037923
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.014547092801493975,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.472526696881245,
+                "force_on_washer_world_n": [
+                  0.972484261867533,
+                  -44.29518831507867,
+                  -8.250182547458769
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.477811245656717,
+                "force_on_washer_world_n": [
+                  -0.9720084634432298,
+                  44.295756486383205,
+                  8.264710751277665
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.014593311033373604,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.475116815197407,
+                "force_on_washer_world_n": [
+                  0.9730162086340037,
+                  -44.29474194886751,
+                  -8.287444589041328
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.47933539792737,
+                "force_on_washer_world_n": [
+                  -0.9725682506485598,
+                  44.29557572384549,
+                  8.302007173971424
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.014637214288171548,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.477198372643787,
+                "force_on_washer_world_n": [
+                  0.9671048494183938,
+                  -44.294643078312674,
+                  -8.324655479060512
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 16,
+                "max_contact_magnitude_n": 5.480458892036598,
+                "force_on_washer_world_n": [
+                  -0.9666892136059085,
+                  44.295627046498666,
+                  8.339253667153498
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.014021930833944516,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 17,
+                "max_contact_magnitude_n": 5.401872130397938,
+                "force_on_washer_world_n": [
+                  2.214471572383304,
+                  -43.348666533638216,
+                  -7.982707026729143
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 13,
+                "max_contact_magnitude_n": 6.518906337965397,
+                "force_on_washer_world_n": [
+                  -2.2146515915741722,
+                  43.34669289429425,
+                  7.996588196893896
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.015083618855282917,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 14,
+                "max_contact_magnitude_n": 5.135552276959578,
+                "force_on_washer_world_n": [
+                  4.151690159514947,
+                  -39.94547663150564,
+                  -6.96901676735068
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 10,
+                "max_contact_magnitude_n": 9.055076153294376,
+                "force_on_washer_world_n": [
+                  -4.150531152732246,
+                  39.93632635524154,
+                  6.9809517874738205
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.013522868254747267,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 12,
+                "max_contact_magnitude_n": 5.217347068185999,
+                "force_on_washer_world_n": [
+                  2.485761712906173,
+                  -37.52230541728966,
+                  -6.724613728978176
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 10,
+                "max_contact_magnitude_n": 9.93256292971081,
+                "force_on_washer_world_n": [
+                  -2.4836007612661684,
+                  37.52269103986326,
+                  6.711270208113144
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.015923173735931266,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 12,
+                "max_contact_magnitude_n": 5.04275968035195,
+                "force_on_washer_world_n": [
+                  4.865620815666376,
+                  -35.925593563510944,
+                  -5.32533092678568
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 9,
+                "max_contact_magnitude_n": 10.998714902108954,
+                "force_on_washer_world_n": [
+                  -4.867224067668034,
+                  35.923534094222745,
+                  5.341038747484134
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.020743191817880605,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 12,
+                "max_contact_magnitude_n": 4.993421943453669,
+                "force_on_washer_world_n": [
+                  5.074690309924858,
+                  -35.84230554295742,
+                  -5.332529822791394
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_13"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 10,
+                "max_contact_magnitude_n": 10.449482449803725,
+                "force_on_washer_world_n": [
+                  -5.074355169148561,
+                  35.84531842211379,
+                  5.353050306378349
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_6"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_7"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.14682046302289184,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 10,
+                "max_contact_magnitude_n": 4.540998492498633,
+                "force_on_washer_world_n": [
+                  2.6826413657393675,
+                  -20.607779558454883,
+                  -0.9409778377267102
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 6,
+                "max_contact_magnitude_n": 18.260316372373023,
+                "force_on_washer_world_n": [
+                  -2.775454835499085,
+                  20.55627215586934,
+                  0.8395436439244774
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_8"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "step": 165,
+        "mean_tcp_force_n": 0.02812980752155318,
+        "final_parts": {
+          "washer": [
+            0.5201275325058837,
+            -0.23525381105262264,
+            0.17027333346766027
+          ]
+        },
+        "samples": [
+          {
+            "sample": 0,
+            "tcp_force_n": 0.12593181824595553,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 5,
+                "max_contact_magnitude_n": 0.09436825201829173,
+                "force_on_washer_world_n": [
+                  0.053540912389314216,
+                  -0.23569589866251875,
+                  0.0841067498268859
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_1"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              },
+              "gripper/left_follower": {
+                "contact_count": 2,
+                "max_contact_magnitude_n": 0.12864971117509666,
+                "force_on_washer_world_n": [
+                  0.00862096051896334,
+                  0.135163603318235,
+                  -0.12755766461676382
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_5"
+                  ],
+                  [
+                    "gripper/left_pad1",
+                    "part_washer_hit_9"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 1,
+            "tcp_force_n": 0.15536625696957626,
+            "washer_contacts": {
+              "gripper/right_follower": {
+                "contact_count": 4,
+                "max_contact_magnitude_n": 0.06760125419273434,
+                "force_on_washer_world_n": [
+                  0.017503884988092272,
+                  -0.12791669293126046,
+                  0.08642689098069918
+                ],
+                "geom_pairs": [
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_0"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_14"
+                  ],
+                  [
+                    "gripper/right_pad1",
+                    "part_washer_hit_15"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 3,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 4,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 5,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 6,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 7,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 8,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          },
+          {
+            "sample": 9,
+            "tcp_force_n": 0.0,
+            "washer_contacts": {}
+          }
+        ]
+      }
+    ]
+  }
+}

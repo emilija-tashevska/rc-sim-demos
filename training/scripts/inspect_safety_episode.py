@@ -31,6 +31,9 @@ def restore(env, row):
     env.q_cmd = np.asarray(row["q_cmd"], float)
     env.step_count = row["step"]
     env.hold = row["hold"]
+    # Older journals support physics/pose replay, but do not retain the hold's score minimum.
+    env.hold_quality = row.get("hold_quality", 1.)
+    env.hold_quality_limit = row.get("hold_quality_limit")
     env._first_met = row["first_met"]
     env.protective_stop = row["protective_stop"]
 
@@ -56,7 +59,8 @@ def replay_step(env, before, action):
         env._safety.measure = original
     return dict(step=env.step_count, protective_stop=result.limits.get("protective_stop"),
                 mean_tcp_force_n=float(np.mean([r["tcp_force_n"] for r in samples])),
-                samples=samples, final_joints=env.data.qpos[:6].copy())
+                samples=samples, final_joints=env.data.qpos[:6].copy(),
+                final_parts={p.name: env.part_pose(p.name)[0] for p in env.task.parts})
 
 
 def main():
@@ -64,6 +68,7 @@ def main():
     ap.add_argument("episode", type=Path)
     ap.add_argument("--steps", default="")
     ap.add_argument("--replay-step", type=int)
+    ap.add_argument("--replay-range", help="inclusive START:STOP; independently replay each saved control step")
     ap.add_argument("--detect", action="store_true", help="repeat frozen-policy perception and body visibility")
     ap.add_argument("--local-steps", default="", help="comma-separated close-up steps for detect_parts(local=True)")
     ap.add_argument("--out", type=Path, required=True)
@@ -77,7 +82,8 @@ def main():
     import mujoco
     recipe_file = args.episode.parent / "recipe.json"
     recipe = json.loads(recipe_file.read_text()) if recipe_file.exists() else None
-    env = record.make_scene(meta["task"], recipe)
+    pack = args.episode / "policy-source/eval/hidden_suite" if meta.get("suite") else None
+    env = record.make_scene(meta["task"], recipe, pack)
     env.reset(meta["seed"], options=initial["options"])
     rows = {r["step"]: r for r in (json.loads(line) for line in (args.episode / "physics.jsonl").read_text().splitlines())}
     args.out.mkdir(parents=True, exist_ok=False)
@@ -101,6 +107,23 @@ def main():
                     counts = {name: int((np.isin(seg[:, :, 0], np.where(env.model.geom_bodyid == body)[0]) &
                                         (seg[:, :, 1] == mujoco.mjtObj.mjOBJ_GEOM)).sum())
                               for name, body in env.part_body.items()}
+                    masked = {name: int((np.isin(seg[:, :, 0], np.where(env.model.geom_bodyid == body)[0]) &
+                                        (seg[:, :, 1] == mujoco.mjtObj.mjOBJ_GEOM) & perception._robot_mask()).sum())
+                              for name, body in env.part_body.items()}
+                    cid = mujoco.mj_name2id(env.model, mujoco.mjtObj.mjOBJ_CAMERA, "wrist")
+                    rotation = env.data.cam_xmat[cid].reshape(3, 3)
+                    focal = 180 / np.tan(np.radians(env.model.cam_fovy[cid]) / 2)
+                    projections = {}
+                    for name, body_id in env.part_body.items():
+                        xyz = rotation.T @ (env.data.xpos[body_id] - env.data.cam_xpos[cid])
+                        if xyz[2] >= 0:
+                            continue
+                        uv = np.array([320 + focal * xyz[0] / -xyz[2], 180 - focal * xyz[1] / -xyz[2]])
+                        u, v = np.rint(uv).astype(int)
+                        gid, objtype = seg[v, u] if 0 <= v < 360 and 0 <= u < 640 else (-1, -1)
+                        surface = env.model.body(int(env.model.geom_bodyid[gid])).name if (
+                            objtype == mujoco.mjtObj.mjOBJ_GEOM and gid >= 0) else None
+                        projections[name] = dict(uv=uv, surface_at_center=surface)
                     center_bodies = []
                     for detection in dets:
                         u, v = np.rint(detection["uv"]).astype(int)
@@ -109,11 +132,15 @@ def main():
                             objtype == mujoco.mjtObj.mjOBJ_GEOM and gid >= 0) else None
                         center_bodies.append(body)
                     visibility.append(dict(step=step, visible_part_pixels=counts, detections=dets,
-                                           detection_center_bodies=center_bodies))
+                                           detection_center_bodies=center_bodies, part_center_projections=projections,
+                                           visible_pixels_excluded_by_robot_mask=masked))
         if args.detect:
             record.write_json(args.out / "visibility.json", visibility)
-        if args.replay_step is not None:
-            step = args.replay_step
+        replay_steps = [] if args.replay_step is None else [args.replay_step]
+        if args.replay_range:
+            start, stop = map(int, args.replay_range.split(":"))
+            replay_steps += list(range(start, stop + 1))
+        for step in dict.fromkeys(replay_steps):
             action = None
             for call in (json.loads(line) for line in (args.episode / "calls.jsonl").read_text().splitlines()):
                 actions = parse_action(call["response"].get("action", call["response"]))
@@ -124,12 +151,14 @@ def main():
                 raise ValueError("no recorded action for replay step")
             replay = replay_step(env, rows[step - 1], action)
             np.testing.assert_allclose(replay["final_joints"], rows[step]["joints"], atol=1e-10, rtol=0)
+            for name, position in replay["final_parts"].items():
+                np.testing.assert_allclose(position, rows[step]["parts"][name]["position"], atol=1e-8, rtol=0)
             observed = [json.loads(line)["measured"]["tcp_force_n"]
                         for line in (args.episode / "contacts.jsonl").read_text().splitlines()
                         if json.loads(line)["step"] == step]
             if observed:
                 np.testing.assert_allclose(replay["mean_tcp_force_n"], np.mean(observed), atol=1e-6, rtol=0)
-            record.write_json(args.out / "replay.json", replay)
+            record.write_json(args.out / (f"replay-step{step}.json" if args.replay_range else "replay.json"), replay)
             print(f"Step {step} reproduced: {replay['mean_tcp_force_n']:.6f} N; {replay['protective_stop']}")
     finally:
         env.close()

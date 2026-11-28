@@ -1,0 +1,110 @@
+[
+  {
+    "task": "h16_washer_over_bore",
+    "seed": 0,
+    "final_state_verified": true
+  },
+  {
+    "task": "h16_washer_over_bore",
+    "seed": 1,
+    "final_state_verified": true
+  },
+  {
+    "task": "h16_washer_over_bore",
+    "seed": 2,
+    "final_state_verified": true
+  },
+  {
+    "task": "h16_washer_over_bore",
+    "seed": 3,
+    "final_state_verified": true
+  },
+  {
+    "task": "h17_bolt_through_washer",
+    "seed": 0,
+    "final_state_verified": true,
+    "bare_bore_measures": [
+      {
+        "label": "bolt_m30x100 tilt",
+        "error": 0.004054608171226469,
+        "tolerance": 10.0
+      },
+      {
+        "label": "bolt_m30x100 position",
+        "error": 1.8982776143935378,
+        "tolerance": 3.000000000000002
+      },
+      {
+        "label": "bolt_m30x100 height",
+        "error": 4.975441094569211,
+        "tolerance": 3.0
+      }
+    ]
+  },
+  {
+    "task": "h17_bolt_through_washer",
+    "seed": 1,
+    "final_state_verified": true,
+    "bare_bore_measures": [
+      {
+        "label": "bolt_m24x70 tilt",
+        "error": 0.09282512090800261,
+        "tolerance": 10.0
+      },
+      {
+        "label": "bolt_m24x70 position",
+        "error": 0.147069255113441,
+        "tolerance": 3.0
+      },
+      {
+        "label": "bolt_m24x70 height",
+        "error": 0.05576847764500459,
+        "tolerance": 3.0
+      }
+    ]
+  },
+  {
+    "task": "h17_bolt_through_washer",
+    "seed": 2,
+    "final_state_verified": true,
+    "bare_bore_measures": [
+      {
+        "label": "bolt_m30x100 tilt",
+        "error": 0.046809394202739905,
+        "tolerance": 10.0
+      },
+      {
+        "label": "bolt_m30x100 position",
+        "error": 1.7499951073601685,
+        "tolerance": 3.000000000000002
+      },
+      {
+        "label": "bolt_m30x100 height",
+        "error": 0.012914307978409423,
+        "tolerance": 3.0
+      }
+    ]
+  },
+  {
+    "task": "h17_bolt_through_washer",
+    "seed": 3,
+    "final_state_verified": true,
+    "bare_bore_measures": [
+      {
+        "label": "bolt_m24x70 tilt",
+        "error": 0.0038761332950006297,
+        "tolerance": 10.0
+      },
+      {
+        "label": "bolt_m24x70 position",
+        "error": 1.0389069448230652,
+        "tolerance": 3.0
+      },
+      {
+        "label": "bolt_m24x70 height",
+        "error": 6.2014756092306085,
+        "tolerance": 3.0
+      }
+    ]
+  }
+]

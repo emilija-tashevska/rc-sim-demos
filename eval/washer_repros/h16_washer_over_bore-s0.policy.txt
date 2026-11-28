@@ -1,0 +1,9 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] fixture at (0.545, 0.019) yaw -68.5 deg (fit 0.960, 10.7s)
+[step 0000] [scripted] goal seats changed: {'bore_m30': 0.43}
+[step 0021] [scripted] fallback: named parts [{'kind': 'washer', 'size': None, 'qual': None, 'dest': 'hole'}]
+[step 0021] [scripted] plan (0/1 placed): washer M33 @(0.503,-0.442) -> bore_m30
+[step 0055] [scripted] washer: bore_m30 close-up [0.4768, -0.0167] (fixture fit [0.4709, -0.0179])
+[step 0055] [scripted] washer: at [0.503, -0.442] -> bore_m30; look 32 steps
+[step 0087] [scripted] washer: close-up {'xy': [0.5018666988832987, -0.4435554240878925], 'od': 0.0597, 'size': 33, 'hole': 0.3137, 'aspect': 1.0635, 'ring': True, 'off': 0.0017}
+[step 0142] [scripted] washer: holding M33 (gripper 0.44); place at [0.4768, -0.0167] bottom -0.069: 99 steps

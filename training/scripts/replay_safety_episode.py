@@ -86,6 +86,7 @@ def contacts(env, data):
                             body2=model.body(int(model.geom_bodyid[g2])).name,
                             distance_mm=float(contact.dist) * 1000, position_world=contact.pos.copy(),
                             force_norm_n=float(np.linalg.norm(world_on_second)),
+                            force_on_body2_world_n=world_on_second.copy(),
                             tcp_vector_n=on_tool, contributes_tcp=a != b))
     return records, net
 
@@ -113,6 +114,7 @@ def snapshot(env):
     return clean(dict(step=env.step_count, state_spec="mjSTATE_INTEGRATION", state_n=state.size,
                       state_z=base64.b64encode(zlib.compress(state.astype("<f8").tobytes())).decode(),
                       target=env.target.copy(), q_cmd=env.q_cmd.copy(), hold=env.hold,
+                      hold_quality=env.hold_quality, hold_quality_limit=env.hold_quality_limit,
                       first_met=env._first_met, parts={p.name: dict(position=env.part_pose(p.name)[0],
                       rotation=env.part_pose(p.name)[1]) for p in env.task.parts},
                       joints=env.data.qpos[:6].copy(), grip_q=float(env.data.qpos[env.grip_qadr]),
@@ -120,9 +122,15 @@ def snapshot(env):
                       protective_stop=env.protective_stop, goals=goals))
 
 
-def make_scene(task, recipe=None):
+def make_scene(task, recipe=None, pack=None):
     """Exact built-in seed by default; explicit approximate logged layout only with --scene."""
     from rc_engine.tasks import make_env
+    if pack is not None:
+        from rc_engine.tasks.tabletop import TableTask, TabletopEnv
+        from rc_engine.tasks.variation import load_eval_profile
+        load_eval_profile(pack)
+        entry = json.loads((pack / f"{task}.json").read_text())
+        return TabletopEnv(TableTask.from_pack(entry, pack))
     if recipe is None:
         return make_env(task)
     from rc_engine.tasks.tabletop import TabletopEnv, Start, lean_pose, tip_over_angle
@@ -180,16 +188,21 @@ def run(args):
     from rc_engine.arm_limits import SAFETY_LIMITS
 
     recipe = json.loads(args.scene.read_text()) if args.scene else None
-    env = make_scene(args.task, recipe)
+    pack = args.policy / "eval/hidden_suite" if args.suite else None
+    env = make_scene(args.task, recipe, pack)
     assert env.enforce_safety_stop
     env.configure_episode("three_view", None, None)
-    options = {"profile": "public"}
+    options = {"profile": args.profile}
     if args.room:
         options["room"] = args.room
     raw = env.reset(args.seed, options=options)
     ep = env.episode
     rec = dict(task=args.task, seed=args.seed, room=ep.room, policy_commit=args.commit,
-               success=False, score=0., steps=0, calls=0, act_s=0., protective_stop=None, error=None)
+               profile=args.profile, success=False, score=0., quality=0., doneness=0.,
+               steps=0, calls=0, act_s=0., protective_stop=None, error=None)
+    if pack is not None:
+        write_json(args.out / "task-pack.json", json.loads((pack / f"{args.task}.json").read_text()))
+        write_json(args.out / "eval-profile.json", json.loads((pack / "profiles/eval.json").read_text()))
     write_json(args.out / "initial.json", dict(snapshot=snapshot(env), instruction=ep.instruction,
                fixture=vars(ep.fixture), active_clutter=env.active_clutter,
                options=options, safety_limits=SAFETY_LIMITS, mujoco=mujoco.__version__))
@@ -246,6 +259,7 @@ def run(args):
                         result = env.step(action)
                         physics.write(json.dumps(snapshot(env)) + "\n")
                         rec.update(success=bool(result.success), score=float(result.score), steps=env.step_count,
+                                   quality=float(result.quality), doneness=float(result.doneness),
                                    protective_stop=env.protective_stop)
                         if result.done:
                             break
@@ -278,6 +292,8 @@ def main():
     ap.add_argument("--task", default="bolt_to_tray")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--room", default="")
+    ap.add_argument("--suite", action="store_true", help="load task pack and eval profile from the frozen policy revision")
+    ap.add_argument("--profile", choices=("public", "eval"), help="default eval for --suite, public otherwise")
     ap.add_argument("--scene", type=Path, help="explicit log-based approximate scene recipe; default exact engine seed")
     ap.add_argument("--control-only", action="store_true", help="record control states without substep contact tracing")
     ap.add_argument("--out", required=True, type=Path)
@@ -286,6 +302,9 @@ def main():
     ap.add_argument("--policy", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--commit", help=argparse.SUPPRESS)
     args = ap.parse_args()
+    args.profile = args.profile or ("eval" if args.suite else "public")
+    if args.suite and args.scene:
+        ap.error("--suite and --scene are mutually exclusive")
     if args.scene:
         recipe = json.loads(args.scene.read_text())
         args.task, args.seed = recipe["task"], recipe["visual_seed"]
@@ -295,9 +314,10 @@ def main():
     if args.worker:
         raise SystemExit(1 if run(args).get("error") else 0)
     args.out.mkdir(parents=True, exist_ok=False)
-    meta = dict(task=args.task, seed=args.seed, profile="public", room_override=args.room or None,
+    meta = dict(task=args.task, seed=args.seed, profile=args.profile, suite=args.suite, room_override=args.room or None,
                 engine=str(args.engine.resolve()), safety="enforce", act_budget=args.act_budget,
-                reconstruction="logged estimates" if args.scene else "exact built-in task and public seed",
+                reconstruction=("logged estimates" if args.scene else "exact frozen suite pack and seed"
+                                if args.suite else "exact built-in task and seed"),
                 engine_sha256=hashlib.sha256(b"".join(p.read_bytes() for p in sorted(
                     (args.engine / "rc_engine").rglob("*.py")))).hexdigest())
     write_json(args.out / "metadata.json", meta)
@@ -310,7 +330,10 @@ def main():
         freeze(args.repo, sha, dest / "policy-source")
         command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--policy", str((dest / "policy-source").resolve()),
                    "--commit", sha, "--engine", str(args.engine.resolve()), "--out", str(dest.resolve()),
-                   "--task", args.task, "--seed", str(args.seed), "--act-budget", str(args.act_budget)]
+                   "--task", args.task, "--seed", str(args.seed), "--act-budget", str(args.act_budget),
+                   "--profile", args.profile]
+        if args.suite:
+            command.append("--suite")
         if args.room:
             command += ["--room", args.room]
         if args.scene:
