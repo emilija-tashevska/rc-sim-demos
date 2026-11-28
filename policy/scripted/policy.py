@@ -400,6 +400,7 @@ class ScriptedTray(Policy):
                     if self._next_look():
                         self.phase = "measure"; return
             goals = planner.plan_goals(text, dets, self.fixture, evidence=self.evidence)
+            goals = skill_standing.relink(self, goals, dets)
             if self.n_goals is None:
                 self.n_goals = len(goals)
             self._say(f"plan ({self.placed}/{self.n_goals} placed): {planner.describe(goals)}")

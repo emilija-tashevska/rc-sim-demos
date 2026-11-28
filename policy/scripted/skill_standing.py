@@ -34,8 +34,10 @@ PAD_DROP = 0.131          # gripperframe -> bottom of the closed pads
 HOVER_Z = 0.15
 LEAD, FOLLOW = 0.08, 0.09  # sweep starts this far before the bolt and ends this far past it
 SWEEP_STEP = 0.004        # m per 20 Hz step while pushing (0.08 m/s)
+CLEAR_R = 0.10            # landing this far from every other part counts as clear
+RELINK_R = 0.20           # a knocked bolt lands within this of where it stood
 CHECKED_R = 0.04          # a survey footprint this near a checked lying bolt is not looked at again
-MAX_LOOKS, MAX_KNOCKS = 3, 2
+MAX_LOOKS, MAX_KNOCKS = 3, 1
 SETTLE = 6
 
 
@@ -103,13 +105,28 @@ def plan_looks(q0, xy, fixture):
     return out
 
 
-def plan_knock(q0, p, state: str, size: int, fixture):
+def knock_signs(p, size: int, fixture, avoid=()) -> list:
+    """Sweep directions along the face (+1 / -1), best first: away from other parts, else away from the fixture centre."""
+    _af, full = BOLTS.get(size, BOLTS[30])
+    _o, _n, along = _face(fixture)
+    p = np.asarray(p, float)[:2]
+    away = 1.0 if float((p - np.asarray(fixture[:2])) @ along) >= 0 else -1.0
+
+    def room(sg):
+        land = p + sg * along * full
+        return min([float(np.linalg.norm(land - np.asarray(a, float))) for a in avoid] + [CLEAR_R])
+
+    return sorted((away, -away), key=lambda sg: (-room(sg), sg != away))
+
+
+def plan_knock(q0, p, state: str, size: int, fixture, sgn=None):
     """Joint waypoints that sweep an upright bolt over: closed gripper, horizontal push away from the fixture centre,
     along the lean face. A leaning bolt is pushed at mid height just off the face, a standing one at its upper shank."""
     _af, full = BOLTS.get(size, BOLTS[30])
     o, n, along = _face(fixture)
     p = np.asarray(p, float)
-    sgn = 1.0 if float((p[:2] - np.asarray(fixture[:2])) @ along) >= 0 else -1.0
+    if sgn is None:
+        sgn = 1.0 if float((p[:2] - np.asarray(fixture[:2])) @ along) >= 0 else -1.0
     d = sgn * along
     if state == "leaning":
         off = max(float((p[:2] - o) @ n), 0.045)
@@ -143,6 +160,8 @@ class _State:
     def __init__(self, episode):
         self.episode, self.looks, self.knocks, self.checked = episode, 0, 0, []
         self.views, self.pending, self.xy, self.size, self.look_q = [], [], None, 30, None
+        self.avoid = []           # survey xy of the other parts
+        self.knocked = None       # (goal, placed count) of the bolt last knocked flat
 
 
 def _state(policy) -> _State:
@@ -150,6 +169,25 @@ def _state(policy) -> _State:
     if st is None or st.episode != policy.episode:
         st = policy._standing_state = _State(policy.episode)
     return st
+
+
+def _passes_safety(q0, steps) -> bool:
+    """True when the safety layer would accept every step (it clears the queue on a refusal)."""
+    try:
+        from ..safety import limit_step
+    except ImportError:  # pragma: no cover
+        from policy.safety import limit_step
+    q = np.asarray(q0, float)
+    for t, _ in steps:
+        while True:
+            delta = np.clip(np.asarray(t, float) - q, -0.05, 0.05)
+            d, ok = limit_step(q, delta)
+            if not ok:
+                return False
+            q = q + d
+            if np.abs(np.asarray(t, float) - q).max() < 1e-6 or not np.any(d):
+                break
+    return True
 
 
 def _queue(policy, steps) -> None:
@@ -165,6 +203,23 @@ def _to_survey(policy) -> None:
     policy.phase = "survey"
 
 
+def relink(policy, goals: list, dets: list) -> list:
+    """The goal images match a part by where it started, so a knocked bolt drops out of the plan: put it back."""
+    st = getattr(policy, "_standing_state", None)
+    if st is None or st.knocked is None or st.episode != policy.episode:
+        return goals
+    goal, placed = st.knocked
+    if policy.placed != placed or any(g.get("kind") == "bolt" for g in goals):
+        return goals
+    o = np.asarray(goal["part"]["xy"], float)
+    bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.03
+             and np.linalg.norm(np.asarray(d["xy"]) - o) < RELINK_R]
+    if not bolts:
+        return goals
+    d = min(bolts, key=lambda d: np.linalg.norm(np.asarray(d["xy"]) - o))
+    return [dict(goal, part=d)] + list(goals)
+
+
 def prestep(policy, goal: dict, obs, joints) -> bool:
     """For a bolt goal not yet checked: start the close-ups (True: the skill has taken over the episode)."""
     if goal.get("kind") != "bolt" or policy.fixture is None:
@@ -174,9 +229,13 @@ def prestep(policy, goal: dict, obs, joints) -> bool:
     if st.looks >= MAX_LOOKS or any(np.linalg.norm(xy - c) < CHECKED_R for c in st.checked):
         return False
     st.looks += 1
-    st.xy, st.size = xy, int(goal.get("size") or 30)
+    st.xy, st.size, st.goal = xy, int(goal.get("size") or 30), goal
     at_survey = np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() < 0.01
     st.views = [(np.asarray(joints, float).copy(), goal["part"])] if at_survey and "uv" in goal["part"] else []
+    if at_survey:
+        from .policy import _rgb
+        st.avoid = [d["xy"] for d in perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
+                    if np.linalg.norm(np.asarray(d["xy"]) - xy) > 0.04]
     st.pending = plan_looks(policy._last_q(), xy, policy.fixture)
     if not st.pending:
         st.checked.append(xy); return False
@@ -208,10 +267,16 @@ def _look(policy, obs, joints) -> None:
     if state == "lying" or st.knocks >= MAX_KNOCKS:
         st.checked.append(st.xy)
         _to_survey(policy); return
-    steps = plan_knock(policy._last_q(), p, state, st.size, policy.fixture)
+    steps = None
+    for sg in knock_signs(p, st.size, policy.fixture, st.avoid):
+        steps = plan_knock(policy._last_q(), p, state, st.size, policy.fixture, sg)
+        if steps is not None and _passes_safety(policy._last_q(), steps):
+            break
+        steps = None
     if steps is None:
-        policy._say("standing: no knock plan; handing over"); st.checked.append(st.xy)
+        policy._say("standing: no safe knock plan; handing over"); st.checked.append(st.xy)
         _to_survey(policy); return
     st.knocks += 1
+    st.knocked = (dict(st.goal), policy.placed)
     _queue(policy, steps)
     _to_survey(policy)
