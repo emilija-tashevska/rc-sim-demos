@@ -1,5 +1,20 @@
-"""Simulate before you act: a skill hands its candidate plans to the twin (twin.check) and runs the first one the
-twin seats. Without the twin (import failed) every call is a no-op and the skill keeps its own order."""
+"""Simulate before you act: helpers for a skill to ask the twin (twin.check) which of its candidate plans seats the
+part. Without the twin (import failed) `rank` keeps the skill's own order.
+
+How a skill would call it (e.g. skill_hole, choosing the approach heading of the insert):
+
+    from . import twin_check
+    scn = twin_check.scene(policy.fixture, policy._last_q(), policy.gripper, goal, det, dets=survey_dets)
+    cands = []
+    for dpsi in (40, 30, 50):                          # 2-3 candidate approaches / grasp points
+        ins = plan_insert(grasp_path[-1][0], dict(info), policy.fixture, dpsis=(dpsi,))
+        if ins:
+            cands.append((dpsi, grasp_path + ins))
+    best = twin_check.rank(cands, scn, say=policy._say)[0]   # the first one the twin seats, else the skill's first
+    # execute grasp_path, then (after the grip check) the insert for `best`
+
+(`plan_insert(..., dpsis=...)` is the one-argument change the skill needs; it loops over DPSI_DEG today.)
+"""
 from __future__ import annotations
 
 import math
@@ -13,55 +28,35 @@ except Exception:  # optional: the policy runs without the twin
     check = None
 
 MAX_CANDIDATES = 3
-BUDGET_S = 6.0          # all candidates of one decision together (each check is ~0.3-0.5 s)
+BUDGET_S = 6.0          # all candidates of one decision together (one check is ~0.3-0.8 s)
 
 
-def scene(policy, goal: dict, det: dict) -> dict | None:
-    """The perceived scene for twin.check: the goal's part at the skill's (close-up) detection, every other survey
-    detection as an obstacle, parts already seated in their seats."""
-    others = [d for d in (getattr(policy, "dets", None) or []) if math.dist(d["xy"], det["xy"]) > 0.03]
-    parts, goals = twin_fallback.twin_inputs([{**goal, "part": det}], [det] + others, policy.fixture)
+def scene(fixture, q, gripper, goal: dict, det: dict, dets=()) -> dict | None:
+    """The perceived scene for twin.check: the goal's part ({"seat", "kind"}) at the skill's (close-up) detection,
+    every other survey detection as an obstacle, parts already seated in their seats. None if nothing to place."""
+    others = [d for d in dets if math.dist(d["xy"], det["xy"]) > 0.03]
+    parts, goals = twin_fallback.twin_inputs([{**goal, "part": det}], [det] + others, fixture)
     if not goals:
         return None
-    parts[0] = {**parts[0], "state": "lying"} if parts[0]["state"] == "unknown" else parts[0]
-    return dict(fixture=policy.fixture, q=[float(v) for v in policy._last_q()], gripper=float(policy.gripper),
-                parts=parts, goals=goals)
+    if parts[0]["state"] == "unknown":      # the skill has already judged it lying (it declines leaning bolts)
+        parts[0] = {**parts[0], "state": "lying"}
+    return dict(fixture=tuple(fixture), q=[float(v) for v in q], gripper=float(gripper), parts=parts, goals=goals)
 
 
-def rank(policy, candidates, scn, say=print):
-    """candidates: [(label, plan)] in the skill's own order. Returns the labels reordered: the ones the twin seats
-    first (in the skill's order), then the rest. Logs every verdict as `twin check: <label> -> seated <bool>`."""
-    if check is None or scn is None or not candidates:
-        return [c[0] for c in candidates]
-    t0, good, bad = time.monotonic(), [], []
+def rank(candidates, scn, say=print) -> list:
+    """candidates: [(label, plan)] in the skill's own order, plan = [(q, gripper), ...] from the scene's q.
+    Returns the labels reordered: the first one the twin seats, then the rest in the skill's order. Stops at the
+    first seated verdict; logs each as `twin check: <label> -> seated <bool>`."""
+    labels = [c[0] for c in candidates]
+    if check is None or scn is None:
+        return labels
+    t0 = time.monotonic()
     for label, plan in candidates[:MAX_CANDIDATES]:
         if time.monotonic() - t0 > BUDGET_S:
-            bad.append(label); continue
+            break
         v = check(plan, scn)
         say(f"twin check: {label} -> seated {v['seated']} ({v['seconds']:.2f}s, collisions {v['collisions']}"
             f"{', protective stop' if v['protective_stop'] else ''})")
-        (good if v["seated"] else bad).append(label)
         if v["seated"]:
-            break
-    seen = set(good) | set(bad)
-    return good + bad + [c[0] for c in candidates if c[0] not in seen]
-
-
-def insert_candidates(q0, det, bore, fixture, grasp=None, n=MAX_CANDIDATES):
-    """Hole skill: [(dpsi, grasp + insert plan)] for the first `n` feasible approach headings."""
-    from . import skill_hole as sh
-    if grasp is None:
-        g = sh.plan_grasp(q0, det, bore)
-        if g is None:
-            return []
-        grasp = g
-    path, info = grasp
-    out, start = [], 0
-    while len(out) < n and start < len(sh.DPSI_DEG):
-        ins_info = dict(info)
-        ins = sh.plan_insert(path[-1][0], ins_info, fixture, dpsis=sh.DPSI_DEG[start:])
-        if ins is None:
-            break
-        out.append((ins_info["dpsi"], path + ins))
-        start = sh.DPSI_DEG.index(ins_info["dpsi"]) + 1
-    return out
+            return [label] + [x for x in labels if x != label]
+    return labels

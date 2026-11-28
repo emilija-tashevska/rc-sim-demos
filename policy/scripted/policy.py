@@ -383,7 +383,6 @@ class ScriptedTray(Policy):
                     self._say(f"survey: {len(dets)} parts, {len(bolts)} bolt candidates; measuring close up")
                     if self._next_look():
                         self.phase = "measure"; return
-            self.dets = dets
             goals = planner.plan_goals(text, dets, self.fixture, evidence=self.evidence)
             if self.n_goals is None:
                 self.n_goals = len(goals)

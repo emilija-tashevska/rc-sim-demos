@@ -21,9 +21,24 @@ def _bolt_det(env, name):
                 head_end=head.tolist(), tail_end=tip.tolist(), axis_yaw=hd, kind=part.part_id)
 
 
-def candidates(q0, det, bore, fixture):
-    from policy.scripted.twin_check import insert_candidates
-    return insert_candidates(q0, det, bore, fixture)
+def candidates(q0, det, bore, fixture, n=3):
+    """[(dpsi, grasp + insert plan)] for the hole skill's first `n` feasible approach headings."""
+    from unittest.mock import patch
+    from policy.scripted import skill_hole as sh
+    g = sh.plan_grasp(q0, det, bore)
+    if g is None:
+        return []
+    grasp, info = g
+    out, todo = [], list(sh.DPSI_DEG)
+    while len(out) < n and todo:
+        ins_info = dict(info)
+        with patch.object(sh, "DPSI_DEG", tuple(todo)):      # plan_insert tries DPSI_DEG in order
+            ins = sh.plan_insert(grasp[-1][0], ins_info, fixture)
+        if ins is None:
+            break
+        out.append((ins_info["dpsi"], grasp + ins))
+        todo = todo[todo.index(ins_info["dpsi"]) + 1:]
+    return out
 
 
 def execute(env, seed, plan):

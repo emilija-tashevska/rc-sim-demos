@@ -141,7 +141,7 @@ class TwinCheckTest(unittest.TestCase):
         verdicts = iter([{"seated": False, "seconds": 0.3, "collisions": ["fixture"], "protective_stop": None},
                          {"seated": True, "seconds": 0.3, "collisions": [], "protective_stop": None}])
         with patch.object(twin_check, "check", lambda plan, scn: next(verdicts)):
-            order = twin_check.rank(None, [("a", []), ("b", []), ("c", [])], {"parts": []}, say=lambda m: None)
+            order = twin_check.rank([("a", []), ("b", []), ("c", [])], {"parts": []}, say=lambda m: None)
         self.assertEqual(order, ["b", "a", "c"])
 
     def test_check_replays_a_hole_skill_plan_in_under_3s(self):
