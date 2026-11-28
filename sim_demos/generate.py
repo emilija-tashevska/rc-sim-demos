@@ -45,22 +45,33 @@ def work(args: tuple[str, int, str]) -> dict:
     t0 = time.time()
     try:
         actions, res = plan(env, seed, _planner(task_id))
-        row.update(plan_s=round(time.time() - t0, 2), plan_success=bool(res.success), plan_steps=len(actions))
+        plan_protective_stop = env.protective_stop
+        plan_success = bool(res.success and plan_protective_stop is None)
+        row.update(plan_s=round(time.time() - t0, 2), plan_success=plan_success,
+                   plan_steps=len(actions), plan_protective_stop=plan_protective_stop)
         meta = _part_meta(env)
-        if res.success:
+        if plan_success:
             t1 = time.time()
             ep, res2 = record(env, seed, actions)
             row.update(record_s=round(time.time() - t1, 1))
-            ok = bool(res2 is not None and res2.success and res2.done)
-            ep.meta = {**meta, "room": env.episode.room, "variant": env.variant, "steps": len(ep.action),
-                       "quality": float(res2.quality), "quality_limit": res2.quality_limit}
-            row.update(success=ok, steps=len(ep.action), quality=float(res2.quality),
-                       quality_limit=res2.quality_limit, room=env.episode.room, **meta)
+            safe = (
+                ep.meta["max_tool0_speed_mps"] <= 0.5
+                and ep.meta["min_safety_box_margin_m"] >= 0.0
+                and ep.meta["joint_violation"] is None
+                and ep.meta["protective_stop"] is None
+            )
+            ok = bool(res2 is not None and res2.success and res2.done and safe)
+            ep.meta = {**meta, **ep.meta, "room": env.episode.room, "variant": env.variant,
+                       "steps": len(ep.action), "quality": float(res2.quality),
+                       "quality_limit": res2.quality_limit}
+            row.update({**ep.meta, "success": ok})
+            if not safe:
+                row["rejection"] = "protective stop or tool0/safety-box/joint limit"
             if ok:
                 with open(Path(out) / f"{task_id}_{seed:06d}.pkl", "wb") as f:
                     pickle.dump(ep, f)
         else:
-            row.update(success=False, room=env.episode.room, **meta)
+            row.update(success=False, protective_stop=plan_protective_stop, room=env.episode.room, **meta)
     except Exception as exc:  # keep going; the attempt log records it
         row.update(success=False, error=f"{type(exc).__name__}: {exc}")
     return row

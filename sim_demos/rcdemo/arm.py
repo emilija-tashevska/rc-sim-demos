@@ -19,6 +19,7 @@ STEP_LIMIT = 0.05
 TCP_SPEED = 0.6  # m/s for planned Cartesian moves
 JOINT_SPEED_STEP = 0.035  # rad per step for joint-space moves
 DT = 0.05
+TOOL0_STEP_LIMIT = 0.45 * DT
 PAD_OFFSET = 0.082  # gripperframe -> finger pad centre along the approach (+z), measured at open
 
 
@@ -66,6 +67,7 @@ class Arm:
         self.m = env.model
         self.ik_data = mujoco.MjData(self.m)
         self.site = env.tip
+        self.tool0_body = self.m.body("tool0").id
         self.gripper = 1.0
         self.on_step = on_step  # callback(action[7], StepResult) after every applied step
         self.last = None
@@ -85,6 +87,13 @@ class Arm:
         mujoco.mj_kinematics(self.m, d)
         mujoco.mj_comPos(self.m, d)
         return d.site_xpos[self.site].copy(), d.site_xmat[self.site].reshape(3, 3).copy()
+
+    def fk_tool0(self, q: np.ndarray) -> np.ndarray:
+        d = self.ik_data
+        d.qpos[:] = self.env.data.qpos
+        d.qpos[:NJ] = q
+        mujoco.mj_kinematics(self.m, d)
+        return d.xpos[self.tool0_body].copy()
 
     def ik(self, pos: np.ndarray, rot: np.ndarray, q0: np.ndarray, iters: int = 200, tol: float = 1e-4) -> np.ndarray | None:
         """Damped least squares on the arm joints (position + orientation of gripperframe)."""
@@ -141,6 +150,17 @@ class Arm:
         if gripper is not None:
             self.gripper = float(np.clip(gripper, 0.0, 1.0))
         delta = np.clip(np.asarray(delta, dtype=float), -STEP_LIMIT, STEP_LIMIT)
+        start = self.target
+        start_pos = self.fk_tool0(start)
+        if np.linalg.norm(self.fk_tool0(start + delta) - start_pos) > TOOL0_STEP_LIMIT:
+            lo, hi = 0.0, 1.0
+            for _ in range(20):
+                scale = 0.5 * (lo + hi)
+                if np.linalg.norm(self.fk_tool0(start + scale * delta) - start_pos) <= TOOL0_STEP_LIMIT:
+                    lo = scale
+                else:
+                    hi = scale
+            delta *= lo
         result = self.env.step(JointDelta(values=tuple(float(v) for v in delta), gripper=self.gripper))
         self.last = result
         if self.on_step is not None:
