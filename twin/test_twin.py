@@ -13,7 +13,8 @@ from twin import EMPTY_GRIPPER, plan_in_twin
 from twin.planner import _EmptyGrasp, _TwinArm, _initialise
 from twin.rc_engine.tasks import make_env
 from twin.rc_engine.tasks.fixture import FixturePose
-from twin.validate import SURVEY_Q
+from twin.rcdemo.arm import Arm
+from twin.validate import SURVEY_Q, _perceive, _replay
 
 
 class PolicyDispatchTest(unittest.TestCase):
@@ -120,6 +121,21 @@ class TwinTest(unittest.TestCase):
         self.assertEqual(env.task.part("large_bolt").part.part_id, "bolt_m30x100")
         self.assertEqual({goal.part: goal.seat for goal in env.task.goals},
                          {"small_bolt": "bore_m16", "nut": "hex_m30"})
+
+    def test_fixture_realigns_bolt_after_transfer(self):
+        env = make_env("bolt_and_nut_to_fixture")
+        self.addCleanup(env.close)
+        env.reset(11)
+        arm = Arm(env)
+        arm.joint_move(np.array(SURVEY_Q))
+        arm.hold(20)
+        obs = arm.last.obs
+        pose, parts = _perceive(env, np.random.default_rng(11), noisy=False)
+        actions = plan_in_twin(env.task.task_id, pose, parts, obs.joint_pos, obs.gripper)
+        self.assertTrue(actions)
+        state, peak = _replay(env, actions)
+        self.assertEqual(state, "success")
+        self.assertLessEqual(peak, 0.45)
 
 
 if __name__ == "__main__":

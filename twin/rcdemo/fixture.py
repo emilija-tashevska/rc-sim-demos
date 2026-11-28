@@ -25,8 +25,8 @@ def _pose(R: np.ndarray, p: np.ndarray) -> np.ndarray:
 
 
 def _grip_pose(arm: Arm) -> np.ndarray:
-    p, R = arm.fk(arm.target)
-    return _pose(R, p)
+    data, site = arm.env.data, arm.site
+    return _pose(data.site_xmat[site].reshape(3, 3), data.site_xpos[site])
 
 
 def _rot_between(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -314,42 +314,16 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     move = arm.cart_transfer if arm.v3 else arm.cart_move
     if not move(high[:3, 3], high[:3, :3], speed=0.5, turn=0.5):
         return False
-    seat_tcp_xy = high[:2, 3].copy()
-    if arm.v3:
-        for _ in range(2):
-            arm.hold(3)
-            pb, Rbm = env.part_pose(name)
-            T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rbm, pb)
-            Rt = _rot_between(Rbm[:, 0], np.array([0, 0, 1.0])) @ Rbm
-            tip = env.bolt_points(name)["tip"]
-            if np.linalg.norm(tip[:2] - seat.xy) <= 0.001:
-                seat_tcp_xy = arm.fk(arm.target)[0][:2]
-                break
-            tip_z = max(float(tip[2]), seat.top_z + 0.10)
-            for _ in range(2):
-                pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - Rt @ tip_local[:3]
-                aligned = _pose(Rt, pos) @ np.linalg.inv(T_gb)
-                required_z = arm.required_transfer_z(Rt, name, 0.10)
-                if aligned[2, 3] >= required_z:
-                    break
-                tip_z += required_z - aligned[2, 3]
-            if not arm.cart_transfer(aligned[:3, 3], aligned[:3, :3], speed=0.3, turn=0.5):
-                return False
-            seat_tcp_xy = aligned[:2, 3].copy()
-    # The bolt can pivot in the fingers while the tool turns: re-measure it (planning only) before each stage.
-    for tip_z, speed in ((seat.top_z + 0.06, 0.4), (seat.top_z + 0.01, 0.15), (seat.top_z + 0.01, 0.1),
-                         (seat.top_z - 0.012, 0.05)):
-        arm.hold(3)
+    for offset, speed in ((0.06, 0.3), (0.03, 0.15), (0.01, 0.10), (0.01, 0.08), (-0.012, 0.04)):
+        arm.hold(4)
         pb, Rbm = env.part_pose(name)
-        if name not in env._contact_parts() or Rbm[2, 0] < math.cos(math.radians(15)):
-            return False  # dropped or pivoted too far in the fingers
+        if name not in env._contact_parts() or Rbm[2, 0] < 0.5:
+            return False
         T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rbm, pb)
         Rt = _rot_between(Rbm[:, 0], np.array([0, 0, 1.0])) @ Rbm
-        pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - Rt @ tip_local[:3]
+        pos = np.array([*seat.xy, seat.top_z + offset]) - Rt @ tip_local[:3]
         T = _pose(Rt, pos) @ np.linalg.inv(T_gb)
-        if arm.v3:
-            T[:2, 3] = seat_tcp_xy
-        if not arm.cart_move(T[:3, 3], T[:3, :3], speed=speed, turn=0.5):
+        if not arm.cart_move(T[:3, 3], T[:3, :3], speed=speed, turn=0.5, check=True):
             return False
     arm.hold(10, gripper=1.0)
     arm.held_part = None
