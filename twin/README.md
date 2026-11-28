@@ -112,3 +112,14 @@ PYTHONPATH=/path/to/reality-check-practice/engine python -m twin.validate --offi
 The benchmark uses Pillow only if replaying against the unmodified pack. Omit `--official-engine`
 to replay in a second headless instance of the vendored engine. Use
 `--task bolt_and_nut_to_fixture` for the fixture task and `--exact` to omit pose noise.
+
+For randomized explicit goals, use the unmodified engine's public profile (random fixture pose
+and clutter) and exact simulated detections:
+
+```sh
+PYTHONPATH=/path/to/reality-check-practice/engine python -m twin.validate_random --seeds 36
+```
+
+Each seed changes the flat part kinds, spawn poses, and one to three matching-seat or tray
+goals, with at least one non-goal decoy. The report counts goals met on independent replay,
+including placements from partial episodes, and breaks tray results down by part kind.
