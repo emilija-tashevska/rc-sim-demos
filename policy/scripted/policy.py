@@ -21,7 +21,7 @@ from PIL import Image
 
 from rc_sdk.policy import Policy
 
-from . import geom, ik, motion, perception, planner, skill_hole, skill_pocket
+from . import geom, ik, motion, perception, planner, skill_hole, skill_pocket, twin_fallback
 
 try:
     from twin import EMPTY_GRIPPER, plan_in_twin
@@ -85,27 +85,6 @@ def _is_nut(d):
 
 def _is_bolt(d):
     return d["hole"] <= 0.05 and (d["length"] > 0.05 or d["length"] > 1.5 * d["width"])
-
-
-def fixture_parts(dets: list[dict]) -> list[dict] | None:
-    """Label survey detections for the twin: shorter bolt = M16x50 target, longer = decoy, hex with a hole = M30 nut."""
-    bolts = sorted([d for d in dets if _is_bolt(d)], key=lambda d: d["length"])
-    nuts = sorted([d for d in dets if _is_nut(d) or (d["hole"] < 0.03 and 0.03 < d["length"] < 0.07 and d not in bolts)],
-                  key=lambda d: d["length"])
-    if not bolts or not nuts:
-        return None
-    small, nut = bolts[0], nuts[-1]
-    parts = [{"kind": "bolt_m16x50", "xy": small["xy"], "yaw": small["head_yaw"], "state": "unknown"},
-             {"kind": "nut_m30", "xy": nut["xy"], "yaw": nut["flat_yaw"] if nut["hole"] >= 0.03 else nut["axis_yaw"],
-              "state": "lying" if nut["hole"] >= 0.03 else "standing"}]
-    if len(bolts) > 1:
-        big = bolts[-1]
-        parts.append({"kind": "bolt_m30x100" if big["length"] > 0.10 else "bolt_m24x70", "xy": big["xy"], "yaw": big["head_yaw"], "state": "unknown"})
-    else:   # the twin needs a decoy: put a stand-in far from everything (it only has to avoid it)
-        parts.append({"kind": "bolt_m24x70", "xy": [0.42, -0.50], "yaw": 0.0, "state": "lying"})
-    used = {id(small), id(nut), id(bolts[-1])}
-    parts += [{"kind": "clutter", "xy": d["xy"], "yaw": d["axis_yaw"], "state": "lying"} for d in dets if id(d) not in used][:3]
-    return parts
 
 
 SIZE_WORDS = ("smaller", "shorter", "smallest", "shortest", "small ", "larger", "longer", "largest", "longest",
@@ -176,6 +155,8 @@ class ScriptedTray(Policy):
         self.measured = None
         self.memo = None
         self.skill = None
+        self.flips, self.twin_parts = [], None   # twin fallback: bolts seen head-reversed, last plan's parts
+        self.gave_up = set()                     # seats whose skill ran out of tries: the twin takes over
         self.log: list[str] = []
         self.evidence = None       # planner.GoalEvidence from the step-0 vs goal images
         self.n_goals = None        # goals planned at the first survey
@@ -309,28 +290,31 @@ class ScriptedTray(Policy):
     # seat name -> skill(policy, goal, obs, joints); teammates register hole / pocket skills here
     SEAT_SKILLS: dict = {**skill_pocket.SEAT_SKILLS, **{b: skill_hole.run for b in ("bore_m16", "bore_m24", "bore_m30")}}
 
-    TWIN_GOALS = {("bolt", "bore_m16"), ("nut", "hex_m30")}   # what the twin's fixture plan does (public task 2)
-
     def _plan_seat(self, goal, obs, joints, text, goals=()) -> None:
-        """A hole / pocket goal: a registered skill for the seat, else the twin's fixture path - only when the plan is
-        the public fixture task's (the twin always inserts the shorter bolt and the M30 nut: elsewhere a decoy)."""
-        skill = self.SEAT_SKILLS.get(goal["seat"])
+        """A hole / pocket goal: a registered skill for the seat; if none, it declines or it runs out of tries, the
+        twin plans every goal."""
+        skill = None if goal["seat"] in self.gave_up else self.SEAT_SKILLS.get(goal["seat"])
         if skill is not None:
-            if skill(self, goal, obs, joints) is not False:
+            if skill(self, goal, obs, joints) is False:
+                self._say(f"{goal['seat']} skill declined")
+            elif self.phase != "done" or plan_in_twin is None:
                 return
-            self._say(f"{goal['seat']} skill declined")
-        if plan_in_twin is not None and {(g["kind"], g["seat"]) for g in goals} <= self.TWIN_GOALS:
-            self._plan_fixture(obs, joints); return
+            else:
+                self.gave_up.add(goal["seat"]); self._say(f"{goal['seat']} skill gave up; twin fallback")
+        if plan_in_twin is not None:
+            self._plan_fixture(obs, joints, goals); return
         self._say(f"no skill for {goal['seat']}; holding still"); self.phase = "done"
 
-    def _plan_fixture(self, obs, joints) -> None:
+    def _plan_fixture(self, obs, joints, goals=()) -> None:
         dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
-        parts = fixture_parts(dets)
-        self._say(f"fixture task: {len(dets)} parts -> {[(p['kind'], [round(v, 3) for v in p['xy']], p['state']) for p in parts] if parts else None}")
-        if not parts:
+        parts, tgoals = (twin_fallback.twin_inputs(goals, dets, self.fixture, self.flips) if goals else
+                         twin_fallback.goals_for(obs.get("instruction") or "", dets, self.fixture, self.flips, self._tray_xy()))
+        self._say(f"twin: {len(dets)} parts -> {[(p['kind'], [round(v, 3) for v in p['xy']], round(p['yaw'], 2), p['state']) for p in parts] if parts else None}, goals {tgoals}")
+        if not tgoals:
             self.phase = "done"; return
         t0 = time.time()
-        plan = plan_in_twin("bolt_and_nut_to_fixture", self.fixture, parts, [float(v) for v in self.cmd], float(obs["proprio"]["gripper"]))
+        self.twin_parts = parts
+        plan = plan_in_twin(None, self.fixture, parts, [float(v) for v in self.cmd], float(obs["proprio"]["gripper"]), goals=tgoals)
         self._say(f"twin plan: {None if plan is None else len(plan)} steps in {time.time() - t0:.1f}s")
         self.attempts += 1
         if not plan:
@@ -462,6 +446,8 @@ class ScriptedTray(Policy):
         elif self.phase == "skill":
             if hasattr(self.skill, "step"):     # hole skill: an object with step()
                 self.skill.step(obs, joints, grip)
+                if self.phase == "done" and plan_in_twin is not None and self.placed < (self.n_goals or 0):
+                    self.phase = "survey"           # out of tries: the next survey hands the seat to the twin
             else:                               # pocket skill: a function(policy, obs, joints)
                 self.skill(self, obs, joints)
         elif self.phase == "twin":
@@ -470,6 +456,11 @@ class ScriptedTray(Policy):
                 self.segments = []
                 self._push(motion.joint_path(self._last_q(), perception.SURVEY_Q), 1.0); self._hold(6, 1.0)
                 self.phase = "survey" if self.attempts < 2 else "done"
+            elif self.gripper < 0.5 and (xy := twin_fallback.wrong_head(_rgb(obs["images"]["wrist"]), joints, self.twin_parts, self.flips)):
+                self._say(f"bolt head at the other end {[round(v, 3) for v in xy]}; re-planning with yaw + pi")
+                self.flips.append(xy); self.segments = []
+                self._hold(8, 1.0); self._push(motion.joint_path(self._last_q(), perception.SURVEY_Q), 1.0); self._hold(6, 1.0)
+                self.phase = "survey" if self.attempts < 3 else "done"
             elif self.segments:
                 self._next_segment()
             else:
