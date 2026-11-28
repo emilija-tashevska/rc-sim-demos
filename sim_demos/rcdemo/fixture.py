@@ -57,12 +57,18 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     return arm.cart_move(np.array([*xy, FIX_CARRY_Z]), rot, speed=0.3) and name in env._contact_parts()
 
 
-def topple(env, arm: Arm, name: str, height: float) -> bool:
-    """Knock a standing bolt or an on-edge nut flat: closed fingers sweep through its top, preferably away from
-    the fixture, along the first heading whose start pose is collision-free."""
+def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None,
+           prefer: np.ndarray | None = None) -> bool:
+    """Knock a standing bolt or an on-edge nut flat: closed fingers sweep through its top (at `at`, default its
+    centre), preferably along `prefer` (default away from the fixture), along the first heading whose start pose
+    is collision-free."""
     p, _ = env.part_pose(name)
-    block = np.mean([st.xy for k, st in env.seats.items() if k != "tray"], axis=0)
-    away = p[:2] - block
+    if at is not None:
+        p = np.array([at[0], at[1], p[2]])
+    if prefer is None:
+        block = np.mean([st.xy for k, st in env.seats.items() if k != "tray"], axis=0)
+        prefer = p[:2] - block
+    away = np.asarray(prefer[:2], dtype=float)
     away = away / (np.linalg.norm(away) + 1e-9)
     _, r0 = arm.fk(arm.target)
     head0 = math.atan2(r0[1, 1], r0[0, 1])
@@ -192,7 +198,14 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     pts = env.bolt_points(name)
     axis = pts["axis"]
     if abs(axis[2]) > 0.5:
-        if not lay_down(env, arm, name):
+        # Standing or leaning: push its upper end over in the direction it leans; else lift and lay it down.
+        up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
+        lean = up[:2] - low[:2]
+        if np.linalg.norm(lean) < 0.005:
+            lean = None
+        topple(env, arm, name, float(up[2]), at=up[:2], prefer=lean)
+        pts = env.bolt_points(name)
+        if abs(pts["axis"][2]) > 0.5 and not lay_down(env, arm, name):
             return False
         pts = env.bolt_points(name)
         axis = pts["axis"]
@@ -254,5 +267,8 @@ def run(env, arm: Arm) -> bool:
     goals = {g.part: g.seat for g in env.task.goals}
     bolt = next(n for n in goals if env.task.part(n).part.shape == "bolt")
     nut = next(n for n in goals if env.task.part(n).part.shape == "nut")
-    ok = place_nut(env, arm, nut, goals[nut])  # the nut first: a failed bolt attempt cannot disturb it then
-    return place_bolt(env, arm, bolt, goals[bolt]) and ok
+    home = arm.target.copy()
+    if not place_bolt(env, arm, bolt, goals[bolt]):
+        return False
+    arm.joint_move(home)  # the nut planner assumes the home branch of the IK
+    return place_nut(env, arm, nut, goals[nut])
