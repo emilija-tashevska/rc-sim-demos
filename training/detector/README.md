@@ -44,8 +44,79 @@ seed have the same deterministic 80/10/10 train/validation/test assignment. Outp
 be fresh. `--native --tasks bolt_to_tray bolt_and_nut_to_fixture` preserves public reset poses for a
 separate deployment-like evaluation set.
 
-## Training and integration
+## Modal generation and training (Emilija runs these)
 
-The remaining entry points in this directory train, package, and evaluate the paired YOLO11 nano
-models. Production GPU training is run by Emilija on Modal, not by the coding agent. No changes to
-the existing perception, policy or insertion skills are required in this branch.
+```bash
+python -m pip install modal
+modal run training/detector/make_data.py --run detector-v1 --seeds 250
+modal run training/detector/train.py --run detector-v1 --epochs 100
+modal volume get rc-detector-artifacts detector-v1/detector.pt ./detector.pt
+```
+
+Generation fans out by seed, at most 16 CPU containers × 2 CPUs. Each seed gets all tasks and rooms;
+the pinned render engine is built into the image once. Independent shards commit to the
+`rc-detector-artifacts` volume, then merge into `detector-v1/data`. Completed shards can be reused by
+repeating the command. Failed partial shards deliberately require removal or a new `--run`, so a
+partial dataset cannot silently look complete. Use `--seeds 1` for a remote smoke only; training
+requires nonempty train/val/test splits. The laptop should only render a small smoke set.
+
+Training consumes the same volume by default. Alternatively pass `--dataset /local/detector-data`
+to upload a complete dataset, or `--run another-name` to keep runs separate. Training uses one A10G,
+Ultralytics **8.4.216** and torch **2.14.0**, with YOLO11n-seg (13 classes) followed by YOLO11n-pose
+(39 kind/posture classes, 2 keypoints). Generic Ultralytics COCO pretraining is the default; use
+`--no-pretrained` for random initialization. No organisers' or other teams' policy weights are used.
+The models train sequentially, persist checkpoints after each save, and export fixed 384×640 FP32
+ONNX graphs. Nut labels are camera-canonical, so geometric flip/rotation/mosaic augmentations are
+disabled. `--resume` resumes an interrupted training checkpoint. The GPU is released before the
+held-out CPU evaluation runs. A CPU p95 above 100 ms fails the deployment gate and preserves reports.
+
+The `.pt` deployment filename is a **ZIP bundle** with `segment.onnx`, `pose.onnx`, and
+`metadata.json` (class names, dimensions, hashes). It is not directly loadable with `YOLO('detector.pt')`.
+Put the single bundle at `/weights/detector.pt` in the Hugging Face weights snapshot. The optional
+PyTorch packaging backend is for debugging; default policy inference uses onnxruntime directly,
+two CPU threads, and no torch/Ultralytics import. Models load lazily and are cached. RGB stays RGB
+through the direct ONNX path; the optional Ultralytics path explicitly converts numpy inputs to BGR.
+
+Integration for the teammate editing perception/policy:
+
+```python
+from . import detector, perception
+
+parts = detector.detect(rgb, joint_pos)
+if parts is None:
+    parts = perception.detect_parts(rgb, joint_pos)
+```
+
+Test `is None`, not truthiness: `[]` is a successful empty detection. Missing, corrupt, incompatible,
+or failed models return `None`; unpairable or uncertain keypoints also request fallback. No existing
+perception, policy, planner or skill files are changed in this branch. `detect()` accepts wrist RGB
+only, 640×360 uint8, six radians. All legacy keys are present, including `cut`; extra keys are `kind`
+(exact catalogue size), `pose` (`lying`, `standing`, `leaning`) and `confidence`. Nut on-edge poses
+map to `standing`. `hole` is the size's nominal geometric hole-area fraction for lying rings, since
+exterior YOLO polygons fill the hole. Bolt endpoint projection fits known dimensions and tabletop
+support; nuts use a posture-dependent centre plane. Elevated parts on the fixture or in the gripper
+are outside that tabletop projection assumption and require a separate height-aware caller.
+
+## Held-out evaluation
+
+```bash
+python training/detector/eval.py --data /tmp/detector-data --weights ./detector.pt --out /tmp/detector-eval
+python training/detector/eval.py --data /tmp/detector-data --baseline-only --out /tmp/baseline-eval
+python -m pytest training/detector/test_detector.py -q
+```
+
+`results.md` starts with the PR-ready table; `results.json` contains counts, denominators, hardware,
+load/warm-up timing and the latency gate; `frames.jsonl` preserves individual detections/errors.
+Test seeds are checked for overlap with train/validation across the full manifest. Position is
+measured against true **body origin** XY, with one-to-one matching within 50 mm. Exact-size kind
+accuracy is N/A for the scripted baseline, which has no kind output. Head-direction accuracy means
+the correct half-plane (<90° error) for nonvertical bolts; nut yaw MAE is modulo 60° for flat nuts.
+Missed/false detections and failed frames accompany accuracy to expose recall loss. Survey and
+close-up results are separate: the baseline has a fixed survey gripper mask. Optional
+`--include-sides` evaluates the learned detector using recorded true camera calibration, explicitly
+separate from the wrist-only drop-in and without a scripted side-camera comparison.
+
+For a second, deployment-like set use `make_data.py --native --tasks bolt_to_tray
+bolt_and_nut_to_fixture` with fresh held-out seeds and a fresh output directory. The trained-model
+accuracy table and production latency can only be filled after Emilija runs training; random-weight
+contract tests are not evidence of detection quality.

@@ -1,0 +1,9 @@
+{
+  "status": "untrained network plumbing only, NOT accuracy or production latency",
+  "hardware": "macOS-26.5.1-arm64-arm-64bit",
+  "load_ms": 52.02591698616743,
+  "median_ms": 23.315833881497383,
+  "p95_ms": 24.02053768746555,
+  "n": 15,
+  "threads": 2
+}
