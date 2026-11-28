@@ -162,10 +162,25 @@ class TwinTest(unittest.TestCase):
         pose, detections = _perceive(env, np.random.default_rng(8), noisy=False)
         obs = arm.last.obs
         self.assertEqual(detections[0]["state"], "unknown")
-        actions = plan_in_twin(env.task.task_id, pose, detections, obs.joint_pos, obs.gripper)
+        with patch("twin.rcdemo.fixture._sweep_leaning_bolt", return_value=False):
+            actions = plan_in_twin(env.task.task_id, pose, detections, obs.joint_pos, obs.gripper)
         self.assertTrue(actions)
         self.assertEqual(_replay(env, actions)[0], "partial")
         self.assertEqual([g.goal.seat for g in env.last_eval.goals if g.met], ["hex_m30"])
+
+    def test_fixture_sweeps_and_seats_leaning_bolt(self):
+        env = make_env("bolt_and_nut_to_fixture")
+        self.addCleanup(env.close)
+        env.reset(8)
+        arm = Arm(env)
+        arm.joint_move(np.array(SURVEY_Q))
+        arm.hold(20)
+        pose, detections = _perceive(env, np.random.default_rng(8), noisy=False)
+        obs = arm.last.obs
+        self.assertEqual(detections[0]["state"], "unknown")
+        actions = plan_in_twin(env.task.task_id, pose, detections, obs.joint_pos, obs.gripper)
+        self.assertTrue(actions)
+        self.assertEqual(_replay(env, actions)[0], "success")
 
     def test_explicit_goals_match_stock_seats_and_leave_decoys(self):
         matches = [("bolt_m16x50", "bore_m16"), ("bolt_m24x70", "bore_m24"), ("bolt_m30x100", "bore_m30"),

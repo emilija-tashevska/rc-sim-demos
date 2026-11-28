@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..rc_engine.tasks.fixture import lean_face
+from ..rc_engine.tasks.tabletop import FIXTURE_SPEC
 from . import tray
 from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
@@ -46,15 +48,18 @@ def _yaw_R(yaw: float) -> np.ndarray:
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
 
 
-def _pick(env, arm: Arm, name: str, rot: np.ndarray, xy: np.ndarray) -> bool:
+def _pick(env, arm: Arm, name: str, rot: np.ndarray, xy: np.ndarray, *,
+          opening: float = 1.0, pad_clear: float = GRASP_PAD_CLEAR) -> bool:
+    if opening < 1.0:
+        arm.hold(12, gripper=opening)
     zmin = lowest_tip_z(arm, xy, rot)
     if zmin is None:
         return False
     ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
-    if arm.gripper < 1.0:
+    if opening == 1.0 and arm.gripper < 1.0:
         arm.hold(8, gripper=1.0)
-    ok = ok and arm.recovery_miss(xy, zmin + GRASP_PAD_CLEAR, rot)
-    ok = ok and arm.cart_move(np.array([*xy, zmin + GRASP_PAD_CLEAR]), rot, speed=0.3)
+    ok = ok and arm.recovery_miss(xy, zmin + pad_clear, rot)
+    ok = ok and arm.cart_move(np.array([*xy, zmin + pad_clear]), rot, speed=0.3)
     if not ok:
         return False
     arm.hold(3)
@@ -160,6 +165,44 @@ def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None
         ok = ok and arm.cart_move(np.array([*end, CARRY_Z]), rot, speed=0.4)
         arm.hold(15, gripper=1.0)
         return ok
+    return False
+
+
+def _sweep_leaning_bolt(env, arm: Arm, name: str, up: np.ndarray, low: np.ndarray) -> bool:
+    face, inward, _ = lean_face(env.task.fixture_spec or FIXTURE_SPEC, env.fixture_pose)
+    axis = (up - low) / np.linalg.norm(up - low)
+    if axis[:2] @ inward < 0.2 or abs((up[:2] - face) @ inward) > 0.025:
+        return False
+    contact = up - 0.020 * axis
+    contact[:2] -= 0.004 * inward
+    tangent = np.array([-inward[1], inward[0]])
+    p0, r0 = arm.fk(arm.target)
+    arm.hold(20, gripper=0.02)
+    grip = _grip_pose(arm)
+    pads = [arm.m.geom(f"gripper/{side}_pad1").id for side in ("left", "right")]
+    pad_offset = grip[:3, :3].T @ (env.data.geom_xpos[pads].mean(axis=0) - grip[:3, 3])
+    directions = sorted((tangent, -tangent), key=lambda d: np.linalg.norm(p0[:2] - (contact[:2] - 0.06 * d)))
+    for direction in directions:
+        yaw = _yaw_choice(math.atan2(direction[1], direction[0]), math.atan2(r0[1, 1], r0[0, 1]))
+        rot = rot_topdown(yaw)
+        start = contact - rot @ pad_offset - np.array([*(0.06 * direction), 0.0])
+        end = start + np.array([*(0.13 * direction), 0.0])
+        high = start + np.array([0.0, 0.0, 0.15])
+        q = arm.ik(high, rot, arm.target)
+        if q is None:
+            continue
+        approach = arm.cart_waypoints(start, rot, q_start=q, check=True, speed=0.25, clearance=0.002)
+        if approach is None:
+            continue
+        sweep = arm.cart_waypoints(end, rot, q_start=approach[-1], check=True, speed=0.13, clearance=0.002)
+        if sweep is None or not arm.cart_move(high, rot, speed=0.45, check=True):
+            continue
+        for waypoint in (*approach, *sweep):
+            arm.joint_move(waypoint, per_step=0.045)
+        retreat = arm.cart_move(end + np.array([0.0, 0.0, 0.16]), rot, speed=0.25)
+        arm.hold(20, gripper=1.0)
+        return retreat and abs(env.bolt_points(name)["axis"][2]) < 0.5
+    arm.hold(10, gripper=1.0)
     return False
 
 
@@ -277,13 +320,16 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     seat = env.seats[seat_id]
     pts = env.bolt_points(name)
     axis = pts["axis"]
+    swept = False
     if abs(axis[2]) > 0.5:
         # Standing or leaning: push its upper end over in the direction it leans; else lift and lay it down.
         up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
         lean = up[:2] - low[:2]
         if np.linalg.norm(lean) < 0.005:
             lean = None
-        topple(env, arm, name, float(up[2]), at=up[:2], prefer=lean)
+        swept = _sweep_leaning_bolt(env, arm, name, up, low)
+        if not swept:
+            topple(env, arm, name, float(up[2]), at=up[:2], prefer=lean)
         pts = env.bolt_points(name)
         if abs(pts["axis"][2]) > 0.5 and not lay_down(env, arm, name):
             return False
@@ -292,7 +338,13 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         if abs(axis[2]) > 0.5:
             return False
     rot, grasp_xy = _lying_bolt_grasp(arm, env.task.part(name).part, pts)
-    if not _pick(env, arm, name, rot, grasp_xy):
+    if swept:
+        rot = _yaw_R(math.pi / 2) @ rot
+        grasp_xy = pts["centre"][:2] + 0.008 * axis[:2]
+        picked = _pick(env, arm, name, rot, grasp_xy, opening=0.55, pad_clear=0.005)
+    else:
+        picked = _pick(env, arm, name, rot, grasp_xy)
+    if not picked:
         return False
     pb, Rb0 = env.part_pose(name)
     T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rb0, pb)

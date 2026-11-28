@@ -94,6 +94,8 @@ class Arm:
         self.env = env
         self.m = env.model
         self.ik_data = mujoco.MjData(self.m)
+        self.ik_data.mocap_pos[:] = env.data.mocap_pos
+        self.ik_data.mocap_quat[:] = env.data.mocap_quat
         self.site = env.tip
         self.tool0_body = self.m.body("tool0").id
         self.gripper = 1.0
