@@ -260,7 +260,7 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, default=REPO, help="policy checkout (manifest.json at its root)")
     ap.add_argument("--ref", default="", help="git ref of this repo to evaluate (checked out as a worktree)")
     ap.add_argument("--engine-dir", default="", help="dir holding a render-capable rc_engine (e.g. <pack>/engine)")
-    ap.add_argument("--pack", type=Path, default=SUITE)
+    ap.add_argument("--pack", type=Path, default=None, help="default: eval/hidden_suite of the evaluated checkout")
     ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "rc_scripted_eval")
@@ -271,6 +271,8 @@ def main() -> None:
     args.cache.mkdir(parents=True, exist_ok=True)
     repo = checkout(args.ref, args.cache) if args.ref else args.repo.resolve()
     engine = Path(args.engine_dir).resolve() if args.engine_dir else default_engine(repo, args.cache)
+    if args.pack is None:
+        args.pack = repo / "eval" / "hidden_suite" if (repo / "eval" / "hidden_suite").is_dir() else SUITE
     jobs = build_jobs(args.tasks, parse_seeds(args.seeds), args.pack.resolve(), args.profile)
     out = args.out or REPO / "eval" / "runs" / time.strftime("%Y%m%d-%H%M%S")
     meta = {"repo": str(repo), "commit": git_desc(repo), "engine": str(engine), "jobs": len(jobs),
