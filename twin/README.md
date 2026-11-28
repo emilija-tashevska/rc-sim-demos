@@ -71,6 +71,32 @@ Insertion still needs the signed direction of a lying bolt. Reversing its head d
 can produce a valid simulated grasp and plan but fail on replay. The returned actions do
 not incorporate any new camera measurements during insertion.
 
+**Policy-side head check and regrasp.** Before streaming a bore plan, use the settled
+overhead wrist image to compare the two ends of the bolt silhouette along its detected
+axis. Compare widths just inside the end caps, not at the extreme endpoints. Use the
+wider hex head to sign the axis only when both ends are visible and the width difference
+is clear; if uncertain, take another view or defer the bore goal. The gripper opening
+can detect a missed grasp, but a normal shank-width reading does not distinguish the ends.
+
+If the live image contradicts the yaw used for a plan, discard that plan. When a lying
+bolt has just been gripped and is still supported by the table, stop before lifting, open
+at the current target, and use the policy's safe retreat to the survey pose. If the bolt
+is already lifted, use a validated set-down before releasing, not a drop or the stale
+insertion path. Re-perceive after settling, use the newly signed yaw, and replan from fresh
+proprio so the new plan carries out the regrasp. If the detector still returns the
+opposite sign for the **fresh** detection, flip it by π (in radians):
+
+```python
+import math
+
+flipped = bolt["yaw"] + math.pi
+bolt["yaw"] = (flipped + math.pi) % math.tau - math.pi
+```
+
+A simulated correction of a π error recovered the tested standalone M24 bore placement
+and the M24 bore + M36 pocket + tray scene. The live image check and retreat are policy
+responsibilities and were not exercised by that replay.
+
 Run `python -m unittest discover -s twin` for the headless checks. For an open-loop benchmark at
 the policy's survey pose, with fixture noise and 1–2 cm bolt XY error:
 
