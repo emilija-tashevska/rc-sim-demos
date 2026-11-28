@@ -264,6 +264,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "rc_scripted_eval")
+    ap.add_argument("--resume", action="store_true", help="reuse finished episodes already in --out")
     ap.add_argument("--full-render", action="store_true", help="render every substep (slow; as the judged engine)")
     ap.add_argument("--enforce-act-budget", action="store_true", help="end an episode after 90 s of policy time")
     args = ap.parse_args()
@@ -278,6 +279,17 @@ def main() -> None:
     os.environ.setdefault("LP_NUM_THREADS", str(max(1, (os.cpu_count() or 2) // max(1, args.workers))))
     t0 = time.monotonic()
     results = []
+    if args.resume:
+        todo = []
+        for j in jobs:
+            f = out / "journals" / f"{j['task']}__s{j['seed']}.result.json"
+            r = json.loads(f.read_text()) if f.exists() else None
+            if r and not r.get("error") and r.get("profile") == j["profile"]:
+                results.append(r)
+            else:
+                todo.append(j)
+        print(f"[eval] resume: {len(results)} done, {len(todo)} to run", flush=True)
+        jobs = todo
     ctx = mp.get_context("spawn")
     with ctx.Pool(args.workers, maxtasksperchild=1) as pool:
         futs = [pool.apply_async(run_episode, (j, str(repo), str(engine), str(args.pack.resolve()), str(out),
