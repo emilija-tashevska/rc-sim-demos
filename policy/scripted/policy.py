@@ -156,6 +156,7 @@ class ScriptedTray(Policy):
         self.memo = None
         self.skill = None
         self.flips, self.twin_parts = [], None   # twin fallback: bolts seen head-reversed, last plan's parts
+        self.gave_up = set()                     # seats whose skill ran out of tries: the twin takes over
         self.log: list[str] = []
         self.evidence = None       # planner.GoalEvidence from the step-0 vs goal images
         self.n_goals = None        # goals planned at the first survey
@@ -290,12 +291,16 @@ class ScriptedTray(Policy):
     SEAT_SKILLS: dict = {**skill_pocket.SEAT_SKILLS, **{b: skill_hole.run for b in ("bore_m16", "bore_m24", "bore_m30")}}
 
     def _plan_seat(self, goal, obs, joints, text, goals=()) -> None:
-        """A hole / pocket goal: a registered skill for the seat; if none or it declines, the twin plans every goal."""
-        skill = self.SEAT_SKILLS.get(goal["seat"])
+        """A hole / pocket goal: a registered skill for the seat; if none, it declines or it runs out of tries, the
+        twin plans every goal."""
+        skill = None if goal["seat"] in self.gave_up else self.SEAT_SKILLS.get(goal["seat"])
         if skill is not None:
-            if skill(self, goal, obs, joints) is not False:
+            if skill(self, goal, obs, joints) is False:
+                self._say(f"{goal['seat']} skill declined")
+            elif self.phase != "done" or plan_in_twin is None:
                 return
-            self._say(f"{goal['seat']} skill declined")
+            else:
+                self.gave_up.add(goal["seat"]); self._say(f"{goal['seat']} skill gave up; twin fallback")
         if plan_in_twin is not None:
             self._plan_fixture(obs, joints, goals); return
         self._say(f"no skill for {goal['seat']}; holding still"); self.phase = "done"
@@ -441,6 +446,8 @@ class ScriptedTray(Policy):
         elif self.phase == "skill":
             if hasattr(self.skill, "step"):     # hole skill: an object with step()
                 self.skill.step(obs, joints, grip)
+                if self.phase == "done" and plan_in_twin is not None and self.placed < (self.n_goals or 0):
+                    self.phase = "survey"           # out of tries: the next survey hands the seat to the twin
             else:                               # pocket skill: a function(policy, obs, joints)
                 self.skill(self, obs, joints)
         elif self.phase == "twin":

@@ -51,6 +51,17 @@ class PolicyDispatchTest(unittest.TestCase):
         skill.assert_called_once()
         fixture.assert_not_called()
 
+    def test_seat_skill_out_of_tries_hands_the_seat_to_the_twin(self):
+        goals = [{"part": {"xy": [0.7, -0.2]}, "seat": "bore_m24", "kind": "bolt", "size": 24}]
+        def gives_up(policy, *_):
+            policy.phase = "done"; return True
+        skill = unittest.mock.Mock(side_effect=gives_up)
+        with patch.dict(scripted.ScriptedTray.SEAT_SKILLS, {"bore_m24": skill}):
+            policy, obs, fixture = self.run_survey("Insert the bolt into its hole.", goals)
+        skill.assert_called_once()
+        fixture.assert_called_once_with(obs, policy.cmd, goals)
+        self.assertEqual(policy.gave_up, {"bore_m24"})
+
     def test_tray_destination_still_uses_tray_policy(self):
         policy, _, fixture = self.run_survey("Place the bolt in the tray.", [{"part": {"xy": [0.7, -0.2]}, "seat": "tray", "kind": "bolt", "size": 30}])
         self.assertEqual(policy.phase, "check")
