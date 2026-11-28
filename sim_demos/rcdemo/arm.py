@@ -30,6 +30,23 @@ def rot_topdown(yaw: float) -> np.ndarray:
     return np.column_stack([x, y, z])
 
 
+def rotvec(R: np.ndarray) -> np.ndarray:
+    q = np.zeros(4)
+    mujoco.mju_mat2Quat(q, np.ascontiguousarray(R).ravel())
+    v = np.zeros(3)
+    mujoco.mju_quat2Vel(v, q, 1.0)
+    return v
+
+
+def expmap(v: np.ndarray) -> np.ndarray:
+    q = np.zeros(4)
+    ang = float(np.linalg.norm(v))
+    mujoco.mju_axisAngle2Quat(q, v / ang if ang > 1e-12 else np.array([1.0, 0, 0]), ang)
+    R = np.zeros(9)
+    mujoco.mju_quat2Mat(R, q)
+    return R.reshape(3, 3)
+
+
 def wrap(a: float) -> float:
     return (a + math.pi) % (2 * math.pi) - math.pi
 
@@ -142,16 +159,21 @@ class Arm:
             n = max(1, math.ceil(np.max(np.abs(diff)) / per_step))
             self.step(diff / n)
 
-    def cart_move(self, pos: np.ndarray, rot: np.ndarray, speed: float = TCP_SPEED) -> bool:
-        """Straight-line TCP move with IK at each 20 Hz waypoint. Returns False if IK fails."""
-        p0, _ = self.fk(self.target)
+    def cart_move(self, pos: np.ndarray, rot: np.ndarray, speed: float = TCP_SPEED, turn: float = 1.0,
+                  check: bool = False) -> bool:
+        """Straight-line TCP move with the orientation slerped, IK at each 20 Hz waypoint (`turn` rad/s cap).
+        With `check`, refuse a path whose arm touches the table or fixture. Returns False if infeasible."""
+        p0, r0 = self.fk(self.target)
         dist = float(np.linalg.norm(pos - p0))
-        n = max(1, math.ceil(dist / (speed * DT)))
+        rv = rotvec(r0.T @ rot)
+        ang = float(np.linalg.norm(rv))
+        n = max(1, math.ceil(dist / (speed * DT)), math.ceil(ang / (turn * DT)))
         q = self.target
         waypoints = []
         for i in range(1, n + 1):
-            qi = self.ik(p0 + (pos - p0) * i / n, rot, q)
-            if qi is None:
+            s = i / n
+            qi = self.ik(p0 + (pos - p0) * s, r0 @ expmap(rv * s), q)
+            if qi is None or (check and self.collisions(qi)):
                 return False
             waypoints.append(qi)
             q = qi

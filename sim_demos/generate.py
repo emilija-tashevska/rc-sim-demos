@@ -18,18 +18,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-PLANNERS = {}
-
-
 def _planner(task_id: str):
-    from rcdemo import tray
-    return {"bolt_to_tray": tray.run}[task_id]
+    from rcdemo import fixture, tray
+    return {"bolt_to_tray": tray.run, "bolt_and_nut_to_fixture": fixture.run}[task_id]
 
 
 def _part_meta(env) -> dict:
-    tp = env.task.parts[0]
+    goal_parts = [g.part for g in env.task.goals]
+    tp = env.task.part(goal_parts[0])
     p, _ = env.part_pose(tp.name)
-    meta = {"part": tp.name, "part_id": tp.part.part_id, "shape": tp.part.shape, "part_xy": [float(p[0]), float(p[1])]}
+    meta = {"part": tp.name, "part_id": tp.part.part_id, "shape": tp.part.shape, "part_xy": [float(p[0]), float(p[1])],
+            "goals": [{"part": g.part, "part_id": env.task.part(g.part).part.part_id, "seat": g.seat}
+                      for g in env.task.goals]}
     if "tray" in env.seats:
         meta["tray_xy"] = [float(v) for v in env.seats["tray"].world((0.0, 0.0))[:2]]
     return meta
