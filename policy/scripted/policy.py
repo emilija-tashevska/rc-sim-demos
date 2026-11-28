@@ -487,6 +487,7 @@ class ScriptedTray(Policy):
                     self._say(f"survey: {len(dets)} parts, {len(bolts)} bolt candidates; measuring close up")
                     if self._next_look():
                         self.phase = "measure"; return
+            fallback.check_placed(self, obs, joints, dets)                     # seat still empty: re-plan that goal
             while self.goal is not None and self.placed > len(self.done_goals):   # a skill / the tray path placed it
                 self.done_goals.append({"kind": self.goal["kind"], "seat": self.goal["seat"]})
             try:   # a planner crash must not end the episode: no goals -> the VLM / fallback / retry loop takes over
