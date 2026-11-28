@@ -1,10 +1,16 @@
 # Public fixture reconstructions
 
-| Rep | Judged run 158 | Reconstruction on `2f51e4f` |
-|---|---|---|
-| 2 | 7.50; only the bolt planned; timeout at 1200 | Physics reset validated; rendered end-to-end run pending |
-| 3 | 7.50; leaning bolt laid down, empty grasp, then lost; timeout at 1200 | Physics reset validated; rendered end-to-end run pending |
-| 4 | 7.69; close-up classified the M30 nut as M24 and changed the pocket; timeout at 1200 | Physics reset validated; rendered end-to-end run pending |
+| Rep | Result on `2f51e4f` | Points / steps | Exact observed failure point | Original failure reproduced? |
+|---|---|---|---|---|
+| 2 | FAIL; bolt seated, nut not seated | 9.54 / 1200 | Nut released on edge at step 754; review falsely calls hex_m30 filled at 863 | One-goal planning failure did not repeat; both goals planned at 80 |
+| 3 | FAIL; nut seated, bolt left on table | 7.50 / 1200 | Step 237 reacquires the nut as the laid bolt, 121.57 mm from the actual bolt; empty grasp at 312; recovery rejects the 23.4 mm fragment at 418 | Yes: lay-down, empty grasp, then lost bolt |
+| 4 | FAIL; bolt seated, nut not seated | 9.51 / 1200 | Size error at 647; correct pocket retained; nut released on edge at 777; false filled verdict at 903 | Size error repeats; wrong-pocket retargeting is prevented |
+
+All three completed end to end with `RC_SAFETY_STOP=enforce`, no protective stops, no exceptions,
+and no act-budget overruns. Run in workshop, public visual seed 0, MuJoCo 4.0.1, CGL on macOS.
+Policy source was frozen at `2f51e4f6287592d864ed6ccd1150ed4f7c81c6d3`; VLM unavailable (no weights/GPU).
+See [the measured diagnosis](DIAGNOSIS.md), [recorded measurements](results/measured.json)
+and [policy logs](results/rep2.log). These results concern the reconstructed scenes below.
 
 These are **approximate, deterministic scene recipes**, not recovered judged simulator states.
 The public logs expose perception estimates, not ground truth, and omit the seed,
@@ -64,12 +70,23 @@ can occur in a successful episode. Report pass/fail for the reconstructed scene,
 the historical failure sequence actually appeared. A passing approximate scene does not prove the
 original repetition is fixed.
 
+To inspect the recorded rep 3 failure without re-running the episode:
+
+```sh
+MUJOCO_GL=cgl RC_SAFETY_STOP=enforce python training/scripts/inspect_fixture_repro.py \
+  /tmp/fixture-repros --rep 3 --steps 237,418 --out /tmp/repro-frames
+```
+
+This renders the recorded states, repeats JPEG-quality-90 perception, and measures per-body
+visibility with MuJoCo segmentation. Use `--local-steps` to specify which selected steps were
+close-ups; the default is 237. It produces labelled frames and `visibility.json`.
+
 ## What the logs establish
 
 Rep 2: both bore_m16 and hex_m30 changed in the goal image, but the first plan contained one goal.
 The failure began before the first grasp, with the nut missing from the plan. The logs do not identify
-the exact detector/planner filter. The new retry-bookkeeping fix only helps goals that were tracked;
-whether the current planner now retains this nut obligation must be measured.
+the exact detector/planner filter. The reconstruction now plans both goals, but fails on nut orientation
+and the occupancy check; see the measured diagnosis above.
 
 Rep 3: the first reported loss in run 158 followed laying the bolt down: the next grip was empty,
 then the local search failed. The original landing position and contacts are not logged, so the precise
@@ -77,5 +94,5 @@ physical reason for that empty grasp cannot be recovered from the text alone.
 
 Rep 4: run 158's close-up returned `nut_m24` at IoU 0.652 for the planned M30 nut, and the skill changed
 the destination to hex_m24. This is direct evidence of destination retargeting; the source does not
-prove which image feature caused the size error. The integration branch contains newer fixed-seat
-and retry behavior, which the end-to-end run must evaluate.
+prove which image feature caused the size error. The reconstruction confirms that the newer fixed-seat
+behavior keeps hex_m30 despite the size error, but the edge-standing nut still does not seat.
