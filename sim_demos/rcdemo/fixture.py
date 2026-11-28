@@ -65,6 +65,39 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     return arm.cart_move(np.array([*xy, carry_z]), rot, speed=0.3) and name in env._contact_parts()
 
 
+def _pick_topdown_candidates(env, arm: Arm, name: str, candidates) -> bool:
+    for yaw, xy in candidates:
+        if _pick_topdown(env, arm, name, yaw, xy):
+            return True
+        contacts = env._contact_parts()
+        if arm.held_part == name or name in contacts or "large_bolt" in contacts or env.protective_stop is not None:
+            return False
+        if arm.gripper < 1.0:
+            arm.hold(8, gripper=1.0)
+        p, rot = arm.fk(arm.target)
+        if p[2] < CARRY_Z - 0.01:
+            if not arm.cart_move(np.array([p[0], p[1], CARRY_Z]), rot, speed=0.3):
+                return False
+    return False
+
+
+def _pick_bolt_topdown(env, arm: Arm, name: str) -> bool:
+    pts = env.bolt_points(name)
+    axis = pts["axis"]
+    if abs(axis[2]) > 0.5:
+        return False
+    _, r0 = arm.fk(arm.target)
+    head0 = math.atan2(r0[1, 1], r0[0, 1])
+    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
+    part = env.task.part(name).part
+    com = pts["centre"] + axis * float(part.com[0])
+    candidates = []
+    for fraction in (GRASP_TOWARD_HEAD, 0.25, 0.75):
+        grasp = com + (pts["under_head"] - com) * fraction
+        candidates.extend(((yaw, grasp[:2]), (yaw + math.pi, grasp[:2])))
+    return _pick_topdown_candidates(env, arm, name, candidates)
+
+
 def grasp_reachable(env, arm: Arm, name: str) -> bool:
     part = env.task.part(name).part
     p, R = env.part_pose(name)
@@ -236,7 +269,7 @@ def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
     head0 = math.atan2(r0[1, 1], r0[0, 1])
     body_yaw = math.atan2(R[1, 0], R[0, 0])  # flats face body ±x: close the fingers along it
     yaw = _yaw_choice(body_yaw, head0)
-    if not _pick_topdown(env, arm, name, yaw, p[:2]):
+    if not _pick_topdown_candidates(env, arm, name, ((yaw, p[:2]), (yaw + math.pi, p[:2]))):
         return False
     # Rigid in hand: carry so that the nut's pose matches the seated pose, up to the hex's 60° symmetry.
     pn, Rn = env.part_pose(name)
@@ -278,12 +311,7 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         axis = pts["axis"]
         if abs(axis[2]) > 0.5:
             return False
-    _, r0 = arm.fk(arm.target)
-    head0 = math.atan2(r0[1, 1], r0[0, 1])
-    yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
-    com = pts["centre"] + axis * float(env.task.part(name).part.com[0])
-    grasp = com + (pts["under_head"] - com) * GRASP_TOWARD_HEAD
-    if not _pick_topdown(env, arm, name, yaw, grasp[:2]) or name not in env._contact_parts():
+    if not _pick_bolt_topdown(env, arm, name) or name not in env._contact_parts():
         return False
     pb, Rb0 = env.part_pose(name)
     T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rb0, pb)
