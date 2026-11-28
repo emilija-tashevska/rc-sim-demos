@@ -21,6 +21,12 @@ import cv2
 import numpy as np
 
 from . import geom, ik, motion
+from .perception import SURVEY_Q
+
+try:
+    from ..safety import inside
+except ImportError:  # pragma: no cover
+    from policy.safety import inside
 from .seat_refine import refine_seat
 from .skill_pocket import _queue, _rgb, _to_survey, look_target, part_mask, plan_look, seat_pose, tool_yaw
 
@@ -40,7 +46,8 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
-MAX_TRIES = 5             # parts looked at close up before giving up on finding the washer
+MAX_TRIES = 5
+SEARCH_PIXELS = ((460, 255), (180, 255))     # survey-image pixels hidden by the gripper fingers             # parts looked at close up before giving up on finding the washer
 CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
 ON_BOLT = re.compile(r"\bwashers?\b.*\b(onto|on to|on top of|over|on|down)\s+(?:the\s+|a\s+)?(?:standing\s+|upright\s+)?(bolt|screw)")
 
@@ -246,14 +253,25 @@ def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003):
     return out
 
 
+def _safe(steps) -> bool:
+    return steps is not None and all(inside(q) for q, _ in steps)
+
+
+LOOK_VARIANTS = ((0.0, 1.0), (0.0, 0.8), (math.pi / 2, 1.0), (-math.pi / 2, 1.0), (math.pi, 1.0))  # (yaw, dist scale)
+
+
 def plan_bolt_look(q0, xy, bolt):
+    """Close-up of a standing bolt's head; turns the wrist / comes closer when the first view leaves the safety box."""
     tip = TABLE_Z + bolt[1] + bolt[0]
-    p, R = look_target(xy, tool_yaw(q0), tip, dist=BOLT_LOOK_DIST)
-    a = motion.move_to(q0, p, R)
-    if a is None:
-        return None
-    out = _steps(a, 1.0)
-    return out + _hold(out, 6)
+    for dyaw, k in LOOK_VARIANTS:
+        p, R = look_target(xy, tool_yaw(q0) + dyaw, tip, dist=BOLT_LOOK_DIST * k)
+        a = motion.move_to(q0, p, R)
+        if a is None:
+            continue
+        out = _steps(a, 1.0)
+        if _safe(out):
+            return out + _hold(out, 6)
+    return None
 
 
 # ------------------------------------------------------------------ the skill (policy.phase = "skill")
@@ -262,7 +280,7 @@ class _State:
         self.episode, self.attempts = episode, 0
         self.goal, self.washer, self.bolt, self.bolt_xy, self.look_q, self.size = None, None, None, None, None, 33
         self.alts, self.tried = [], []
-        self.seat_xy = {}
+        self.seat_xy, self.searched = {}, 0
 
 
 def _state(policy) -> _State:
@@ -331,6 +349,7 @@ def _measure_seat(policy, obs, joints):
         m = None
     ok = m is not None and math.hypot(m[0] - sx, m[1] - sy) < MAX_SEAT_FIX
     st.seat_xy[seat] = [float(m[0]), float(m[1])] if ok else [sx, sy]
+    st.alts = _seen_here(obs, joints, st) + st.alts
     policy._say(f"washer: {seat} close-up {None if m is None else [round(float(v), 4) for v in m[:2]]} "
                 f"(fixture fit {[round(sx, 4), round(sy, 4)]}){'' if ok else ' - using the fit'}")
     if _look_washer(policy) is False:
@@ -370,6 +389,7 @@ def _measure_bolt(policy, obs, joints):
             policy.phase = "done"
         return
     st.bolt_xy = m["xy"]
+    st.alts = _seen_here(obs, joints, st) + st.alts
     if _look_washer(policy) is False:
         policy.phase = "done"
 
@@ -384,8 +404,12 @@ def _fits(st) -> set:
 
 def _look_washer(policy):
     st = _state(policy)
+    while _near_bolt(st, st.washer) and st.alts:      # the survey's "washer" was the standing bolt's head
+        st.tried.append(st.washer); st.washer = dict(st.alts.pop(0))
     xy = st.washer["xy"]
-    steps = plan_look(policy._last_q(), xy)
+    q0 = policy._last_q()
+    steps = next((s_ for s_ in (plan_look(q0, xy, None if not d else tool_yaw(q0) + d) for d, _k in LOOK_VARIANTS)
+                  if _safe(s_)), None)
     policy._say(f"washer: at {[round(v, 3) for v in xy]} -> {st.goal.get('seat') or 'standing bolt'}; look "
                 f"{None if steps is None else len(steps)} steps")
     if steps is None:
@@ -396,6 +420,10 @@ def _look_washer(policy):
     return None
 
 
+def _near_bolt(st, d) -> bool:
+    return st.bolt_xy is not None and math.hypot(d["xy"][0] - st.bolt_xy[0], d["xy"][1] - st.bolt_xy[1]) < 0.04
+
+
 def _seen_here(obs, joints, st) -> list[dict]:
     """Washer-sized parts in this close-up that the survey missed (near the arm's shadow / the image edge)."""
     from .perception import detect_parts
@@ -403,9 +431,10 @@ def _seen_here(obs, joints, st) -> list[dict]:
         dets = detect_parts(_rgb(obs), joints, local=True)
     except Exception:
         return []
-    old = st.tried + st.alts + [st.washer]
+    old = [o for o in st.tried + st.alts + [st.washer] if not o.get("search")] + ([{"xy": st.bolt_xy}] if st.bolt_xy is not None else [])
     lo = min(WASHERS[s_][0] for s_ in _fits(st)) - 0.012
-    new = [d for d in dets if d["length"] > lo and d["length"] < 0.075 and not any(_same(d, o) for o in old)]
+    new = [d for d in dets if d["length"] > lo and d["length"] < 0.075 and not any(_same(d, o) for o in old)
+           and not _near_bolt(st, d)]
     return sorted(new, key=_ringness, reverse=True)
 
 
@@ -422,6 +451,16 @@ def _measure_and_pick(policy, obs, joints):
         st.tried.append(st.washer)
         st.washer = dict(st.alts.pop(0))
         policy._say("washer: not the washer close up; trying the next part")
+        if _look_washer(policy) is False:
+            policy.phase = "done"
+        return
+    if not ok and st.searched < len(SEARCH_PIXELS):     # the survey's blind spots: under the two fingers
+        T, f = geom.wrist_camera(SURVEY_Q), geom.focal("wrist")
+        xy = geom.to_plane(T, f, np.array([SEARCH_PIXELS[st.searched]], float), TABLE_Z)[0, :2]
+        st.searched += 1
+        st.tried.append(st.washer)
+        st.washer = {"xy": [float(xy[0]), float(xy[1])], "length": 0.0, "search": True}
+        policy._say(f"washer: searching the survey blind spot at {[round(float(v), 3) for v in xy]}")
         if _look_washer(policy) is False:
             policy.phase = "done"
         return
