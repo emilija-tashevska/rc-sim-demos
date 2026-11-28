@@ -33,7 +33,7 @@ import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
-REPO = HERE.parents[2]
+REPO = HERE.parents[2] if len(HERE.parents) > 2 else HERE.parent   # /eval in a Modal container
 SUITE = REPO / "eval" / "hidden_suite"
 PUBLIC_TASKS = ("bolt_to_tray", "bolt_and_nut_to_fixture")
 REGRESSION = [("bolt_to_tray", s) for s in range(4)]
