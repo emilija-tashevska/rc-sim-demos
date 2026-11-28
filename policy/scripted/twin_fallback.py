@@ -125,8 +125,7 @@ def goals_for(instruction: str, dets: list[dict], fixture, flips=(), tray_xy=Non
             continue
         goals.append((c[0], seat))
     first = [c[1] for c in chosen]
-    rest = [c[1] for c in labelled if c not in chosen]
-    parts = first + rest
+    parts = first + obstacles([c[2] for c in labelled if c not in chosen], first)
     parts += [{"kind": kind, "xy": list(seats[s]), "yaw": 0.0, "state": "seated", "seat": s}
               for s, kind in seated.items() if SEAT_OF.get(kind) == s]
     for xy in flips:
@@ -148,6 +147,21 @@ def _seated(dets, fixture):
         else:
             free.append(d)
     return free, seated, seats
+
+
+def obstacles(dets, parts, merge: float = 0.03) -> list[dict]:
+    """Twin obstacles for the detections not already in `parts`: a piece within `merge` of a listed part is a
+    fragment of it (dropped); a kit kind already in the scene becomes generic clutter (the twin has one of each)."""
+    out, kinds = [], {p["kind"] for p in parts}
+    for d in dets:
+        if any(math.dist(d["xy"], p["xy"]) < merge for p in parts + out):
+            continue
+        part = label(d)[1]
+        if part["kind"] in kinds:
+            part = {"kind": "clutter", "xy": d["xy"], "yaw": d["axis_yaw"], "state": "lying"}
+        kinds.add(part["kind"])
+        out.append(part)
+    return out
 
 
 def twin_inputs(goals: list[dict], dets: list[dict], fixture, flips=()):
@@ -185,8 +199,7 @@ def twin_inputs(goals: list[dict], dets: list[dict], fixture, flips=()):
         out.append((kind, seat))
     if not out:
         return None, []
-    picked = [p["xy"] for p in parts]
-    parts += [label(d)[1] for d in free if all(math.dist(d["xy"], xy) > 1e-3 for xy in picked)]
+    parts += obstacles(free, parts)
     parts += [{"kind": kind, "xy": list(seats[s]), "yaw": 0.0, "state": "seated", "seat": s} for s, kind in seated.items()]
     for xy in flips:
         flip(parts, xy)

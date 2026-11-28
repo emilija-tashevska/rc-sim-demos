@@ -75,6 +75,13 @@ class PlannerGoalsTest(unittest.TestCase):
         self.assertEqual(goals, [("bolt_m30x100", "bore_m30")])
         self.assertEqual([p["kind"] for p in parts], ["bolt_m30x100", "bolt_m16x50"])
 
+    def test_fragments_dropped_and_repeated_kinds_become_clutter(self):
+        dets = [det((0.615, -0.304), 0.060, 0.03, 0.0), det((0.613, -0.306), 0.058, 0.03, 0.0),
+                det((0.783, -0.247), 0.056, 0.03, 0.0), det((0.601, -0.479), 0.094, 0.04, 0.0)]
+        parts, goals = fb.twin_inputs([{"part": dets[0], "seat": "bore_m16", "kind": "bolt", "size": 16}], dets, FIXTURE)
+        self.assertEqual(goals, [("bolt_m16x50", "bore_m16")])
+        self.assertEqual([p["kind"] for p in parts], ["bolt_m16x50", "clutter", "bolt_m24x70"])
+
     def test_seated_seat_is_skipped(self):
         bore = seat_positions(FIXTURE)["bore_m16"]
         dets = [det(bore, 0.035, 0.03, 0.0), det((0.87, -0.07), 0.052, 0.05, 0.12)]
