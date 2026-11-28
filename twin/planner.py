@@ -10,7 +10,7 @@ import numpy as np
 from .rc_engine.tasks import make_env
 from .rc_engine.tasks.fixture import FixturePose, lean_face, seats_for
 from .rc_engine.tasks.tabletop import (
-    KIT, SEATS, Decoy, FIXTURE_SPEC, Goal, LEAN_OVER_DEG, Spawn, TableTask, TabletopEnv, TaskPart,
+    KIT, SEATS, TASKS, Decoy, FIXTURE_SPEC, Goal, LEAN_OVER_DEG, Spawn, TableTask, TabletopEnv, TaskPart,
     lean_pose, tip_over_angle,
 )
 from .rcdemo import fixture as fixture_planner, tray
@@ -242,10 +242,14 @@ def plan_in_twin(task_id, fixture_pose, parts, start_q, start_gripper, *, goals=
         orders = (None,)
     else:
         decoys = _FIXTURE_DECOYS & detections.keys()
-        if not _FIXTURE_GOALS <= detections.keys() or len(decoys) != 1:
+        if not _FIXTURE_GOALS <= detections.keys() or len(decoys) > 1:
             return None
-        decoy = next(iter(decoys))
-        env = make_env(task_id, decoy_kind=decoy if decoy == "bolt_m30x100" else None)
+        if decoys:
+            env = make_env(task_id, decoy_kind="bolt_m30x100" if "bolt_m30x100" in decoys else None)
+        else:
+            preset = TASKS[task_id]
+            present = tuple(tp for tp in preset.parts if tp.part.part_id in detections)
+            env = TabletopEnv(replace(preset, parts=present, decoys=(), spawn_swap=False))
         poses = [detections[tp.part.part_id] for tp in env.task.parts]
         seed = 0
         orders = (None, "reverse")

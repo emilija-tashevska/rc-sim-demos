@@ -25,7 +25,7 @@ actions = plan_in_twin(
   (up to four). A standing bolt is initialized head-down. An unknown bolt state defaults to
   lying unless its detection fits the engine's leaning geometry near the fixture.
 - For `bolt_and_nut_to_fixture`, pass `bolt_m16x50` (target `bore_m16`), `nut_m30`
-  (target `hex_m30`), the larger decoy bolt, and up to three `clutter` detections. The
+  (target `hex_m30`), the larger decoy bolt if detected, and up to three `clutter` detections. The
   decoy can be `bolt_m30x100` or `bolt_m24x70` (the decoy in the official public pack).
   Use a **signed** bolt yaw pointing toward the head for insertion. For a flat nut, use
   a flat's outward normal as yaw; for an on-edge nut, use its hole axis and state `standing`.

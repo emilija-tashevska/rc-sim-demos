@@ -138,6 +138,20 @@ class TwinTest(unittest.TestCase):
         self.assertEqual(state, "success")
         self.assertLessEqual(peak, 0.45)
 
+    def test_fixture_preset_replays_without_a_decoy_detection(self):
+        env = make_env("bolt_and_nut_to_fixture")
+        self.addCleanup(env.close)
+        env.reset(11)
+        arm = Arm(env)
+        arm.joint_move(np.array(SURVEY_Q))
+        arm.hold(20)
+        obs = arm.last.obs
+        pose, detections = _perceive(env, np.random.default_rng(11), noisy=False)
+        detections = [part for part in detections if part["kind"] != "bolt_m24x70"]
+        actions = plan_in_twin(env.task.task_id, pose, detections, obs.joint_pos, obs.gripper)
+        self.assertTrue(actions)
+        self.assertEqual(_replay(env, actions)[0], "success")
+
     def test_explicit_goals_match_stock_seats_and_leave_decoys(self):
         matches = [("bolt_m16x50", "bore_m16"), ("bolt_m24x70", "bore_m24"), ("bolt_m30x100", "bore_m30"),
                    ("nut_m24", "hex_m24"), ("nut_m30", "hex_m30"), ("nut_m36", "hex_m36"),
