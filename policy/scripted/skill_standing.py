@@ -6,12 +6,16 @@ lean face (fixture +x side). The top-down survey only gives a table-plane footpr
 1. look:     from the survey view plus two wrist close-ups (offset along the lean face) intersect the camera rays
              through the bolt's pixel centroid: a 3D point on the bolt. Its height says lying vs upright; its distance
              from the lean face says leaning vs standing.
-2. knock:    an upright bolt is swept over with the closed gripper: along the lean face (leaning) or sideways at its
-             upper shank (standing), away from the fixture centre. Joint waypoints from `plan_knock`.
+2. knock:    a leaning bolt is swept along the lean face with the closed gripper; a standing one (bore goals only:
+             the tray path grasps it from above) at its upper shank. Directions avoid other parts and the robot base;
+             plans the safety layer would refuse are skipped. Joint waypoints from `plan_knock`.
 3. hand over: back to the survey. A bolt seen lying (or already checked) goes on to the tray path or the seat skill.
+             The goal images match parts by where they started, so `relink` puts the knocked bolt back in the plan.
+             Not for "stand it upright in the tray" instructions.
 
-Hook (policy._step "survey", before the goal branches): `if goals and skill_standing.prestep(self, goals[0], obs,
-joints): return`. It runs itself through policy.phase = "skill" / policy.skill like the seat skills.
+Hooks (policy survey phase): `goals = skill_standing.relink(self, goals, dets)` after planning, and
+`if ... skill_standing.prestep(self, goals[0], obs, joints): return` before the goal branches. It runs itself through
+policy.phase = "skill" / policy.skill like the seat skills.
 """
 from __future__ import annotations
 
@@ -34,10 +38,12 @@ PAD_DROP = 0.131          # gripperframe -> bottom of the closed pads
 HOVER_Z = 0.15
 LEAD, FOLLOW = 0.08, 0.09  # sweep starts this far before the bolt and ends this far past it
 SWEEP_STEP = 0.004        # m per 20 Hz step while pushing (0.08 m/s)
+UPRIGHT_WORDS = ("upright", "stand", "on its head", "head down")
+NEAR_BASE = 0.48          # a bolt landing this close to the robot base is hard to grasp safely
 CLEAR_R = 0.10            # landing this far from every other part counts as clear
 RELINK_R = 0.20           # a knocked bolt lands within this of where it stood
 CHECKED_R = 0.04          # a survey footprint this near a checked lying bolt is not looked at again
-MAX_LOOKS, MAX_KNOCKS = 3, 1
+MAX_LOOKS, MAX_KNOCKS = 3, 2
 SETTLE = 6
 
 
@@ -105,29 +111,36 @@ def plan_looks(q0, xy, fixture):
     return out
 
 
-def knock_signs(p, size: int, fixture, avoid=()) -> list:
-    """Sweep directions along the face (+1 / -1), best first: away from other parts, else away from the fixture centre."""
+def knock_dirs(p, state: str, size: int, fixture, avoid=()) -> list:
+    """Unit sweep directions, best first: a landing spot clear of other parts, then the preferred order. A leaning
+    bolt goes along the face (away from the fixture centre first); a standing one may also go away from the robot."""
     _af, full = BOLTS.get(size, BOLTS[30])
     _o, _n, along = _face(fixture)
     p = np.asarray(p, float)[:2]
     away = 1.0 if float((p - np.asarray(fixture[:2])) @ along) >= 0 else -1.0
+    dirs = [away * along, -away * along]
+    if state != "leaning" and np.linalg.norm(p) > 1e-6:
+        dirs.append(p / np.linalg.norm(p))
 
-    def room(sg):
-        land = p + sg * along * full
+    def room(d):
+        land = p + d * full
         return min([float(np.linalg.norm(land - np.asarray(a, float))) for a in avoid] + [CLEAR_R])
 
-    return sorted((away, -away), key=lambda sg: (-room(sg), sg != away))
+    def near_base(d):
+        return float(np.linalg.norm(p + d * full)) < NEAR_BASE
+
+    return [d for _, d in sorted(enumerate(dirs), key=lambda e: (near_base(e[1]), -room(e[1]), e[0]))]
 
 
-def plan_knock(q0, p, state: str, size: int, fixture, sgn=None):
+def plan_knock(q0, p, state: str, size: int, fixture, d=None):
     """Joint waypoints that sweep an upright bolt over: closed gripper, horizontal push away from the fixture centre,
     along the lean face. A leaning bolt is pushed at mid height just off the face, a standing one at its upper shank."""
     _af, full = BOLTS.get(size, BOLTS[30])
     o, n, along = _face(fixture)
     p = np.asarray(p, float)
-    if sgn is None:
-        sgn = 1.0 if float((p[:2] - np.asarray(fixture[:2])) @ along) >= 0 else -1.0
-    d = sgn * along
+    if d is None:
+        d = knock_dirs(p, state, size, fixture)[0]
+    d = np.asarray(d, float)
     if state == "leaning":
         off = max(float((p[:2] - o) @ n), 0.045)
         c = o + off * n + float((p[:2] - o) @ along) * along
@@ -224,6 +237,9 @@ def prestep(policy, goal: dict, obs, joints) -> bool:
     """For a bolt goal not yet checked: start the close-ups (True: the skill has taken over the episode)."""
     if goal.get("kind") != "bolt" or policy.fixture is None:
         return False
+    text = (obs.get("instruction") or "").lower()
+    if goal.get("seat") == "tray" and any(w in text for w in UPRIGHT_WORDS):
+        return False                     # the tray should get it upright: a knocked-flat bolt can't be
     st = _state(policy)
     xy = np.asarray(goal["part"]["xy"], float)
     if st.looks >= MAX_LOOKS or any(np.linalg.norm(xy - c) < CHECKED_R for c in st.checked):
@@ -264,17 +280,20 @@ def _look(policy, obs, joints) -> None:
     state = classify(p, st.size, policy.fixture)
     policy._say(f"standing: bolt M{st.size} at {None if p is None else [round(float(v), 3) for v in p]} "
                 f"({len(st.views)} views) -> {state}")
-    if state == "lying" or st.knocks >= MAX_KNOCKS:
+    if state == "lying" or st.knocks >= MAX_KNOCKS or (state == "standing" and st.goal.get("seat") == "tray"):
+        # the tray path grasps a standing bolt from above; the knock is for leaning bolts and for the bore skill
         st.checked.append(st.xy)
         _to_survey(policy); return
-    steps = None
-    for sg in knock_signs(p, st.size, policy.fixture, st.avoid):
-        steps = plan_knock(policy._last_q(), p, state, st.size, policy.fixture, sg)
+    steps, why = None, []
+    for d in knock_dirs(p, state, st.size, policy.fixture, st.avoid):
+        steps = plan_knock(policy._last_q(), p, state, st.size, policy.fixture, d)
+        why.append("ik" if steps is None else "safety")
         if steps is not None and _passes_safety(policy._last_q(), steps):
+            policy._say(f"standing: knock {state} bolt, sweep toward {[round(float(v), 2) for v in d]} ({len(st.avoid)} other parts)")
             break
         steps = None
     if steps is None:
-        policy._say("standing: no safe knock plan; handing over"); st.checked.append(st.xy)
+        policy._say(f"standing: no safe knock plan ({'/'.join(why)}); handing over"); st.checked.append(st.xy)
         _to_survey(policy); return
     st.knocks += 1
     st.knocked = (dict(st.goal), policy.placed)
