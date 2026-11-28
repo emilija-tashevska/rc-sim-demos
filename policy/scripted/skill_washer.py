@@ -348,6 +348,11 @@ def _measure_seat(policy, obs, joints):
     except Exception:       # the measurement must never stop the skill
         m = None
     ok = m is not None and math.hypot(m[0] - sx, m[1] - sy) < MAX_SEAT_FIX
+    st.seat_retries = getattr(st, "seat_retries", 0)
+    if not ok and st.seat_retries < 2:      # an implausible fit is usually a one-frame glitch: measure again
+        st.seat_retries += 1
+        policy._hold(8); return
+    st.seat_retries = 0
     st.seat_xy[seat] = [float(m[0]), float(m[1])] if ok else [sx, sy]
     st.alts = _seen_here(obs, joints, st) + st.alts
     policy._say(f"washer: {seat} close-up {None if m is None else [round(float(v), 4) for v in m[:2]]} "
