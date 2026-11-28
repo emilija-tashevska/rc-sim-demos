@@ -182,4 +182,13 @@ class ChooseAttemptTest(unittest.TestCase):
              patch.dict(twin_check.PLANNERS, {"hex_m30": lambda q, f, g, c: [(a, a) for a in c]}):
             self.assertEqual(twin_check.choose_attempt(p, goal, None, [0, 1, 2]), 0)    # first attempt: unchanged
             self.assertEqual(twin_check.choose_attempt(p, goal, None, [1, 2, 3]), 2)
-            self.assertEqual(twin_check.choose_attempt(p, {**goal, "seat": "bore_m16"}, None, [1, 2, 3]), 1)
+            self.assertEqual(twin_check.choose_attempt(p, {**goal, "seat": "tray"}, None, [1, 2, 3]), 1)
+
+    def test_bore_plans_one_per_hole_variant(self):
+        from policy.scripted import twin_check
+        from policy.scripted.perception import SURVEY_Q
+        det = {"xy": [0.55, -0.30], "head_yaw": 0.0, "axis_yaw": 0.0, "length": 0.05}
+        plans = twin_check.bore_plans(list(SURVEY_Q), FIXTURE, {"part": det, "seat": "bore_m16"}, [1, 2, 3, 4])
+        self.assertEqual([a for a, _ in plans], [1, 2])       # attempts 3, 4 repeat variants 1, 2
+        self.assertTrue(all(len(plan) > 50 for _, plan in plans))
+

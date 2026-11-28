@@ -86,7 +86,41 @@ def pocket_plans(q0, fixture, goal: dict, attempts) -> list:
     return out
 
 
-PLANNERS = {"hex_m24": pocket_plans, "hex_m30": pocket_plans, "hex_m36": pocket_plans}
+def hole_variant(a: int) -> int:
+    """skill_hole's variant for goal["attempt"] a: 0 default, 1 the other end as the head first, 2 grasp 4 mm higher +
+    half-speed insert; further attempts alternate 1 and 2."""
+    return 0 if a <= 0 else (1 if a % 2 == 1 else 2)
+
+
+def bore_plans(q0, fixture, goal: dict, attempts) -> list:
+    """[(attempt, plan)]: skill_hole's close-up look + grasp + insert for each attempt's variant, one plan per distinct
+    variant (lowest attempt first). Built from skill_hole's public planners only. In the perceived scene the head is
+    where the detection says, so variant 1's flipped grasp closes on nothing and the skill then grasps the detected
+    head end: its plan here is variant 0's."""
+    from . import skill_hole as sh
+    det, seat = goal["part"], goal["seat"]
+    look = sh.inspect_path(q0, det["xy"])
+    q = look[-1] if look else q0
+    out, seen = [], set()
+    for a in attempts:
+        v = hole_variant(a)
+        if v in seen:
+            continue
+        seen.add(v)
+        g = sh.plan_grasp(q, det, seat, z_off=0.004 if v == 2 else 0.0)
+        if g is None:
+            continue
+        grasp, info = g
+        info["seat"] = seat
+        ins = sh.plan_insert(grasp[-1][0], info, fixture,
+                             insert_step=sh.INSERT_STEP / 2 if v == 2 else sh.INSERT_STEP)
+        if ins:
+            out.append((a, [(p, 1.0) for p in look or []] + grasp + ins))
+    return out
+
+
+PLANNERS = {"hex_m24": pocket_plans, "hex_m30": pocket_plans, "hex_m36": pocket_plans,
+            "bore_m16": bore_plans, "bore_m24": bore_plans, "bore_m30": bore_plans}
 
 
 def choose_attempt(p, goal: dict, obs, candidates) -> int:

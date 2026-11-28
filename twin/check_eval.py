@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--tasks", default="h01_m16_to_bore,h02_m24_to_bore,h03_m30_to_bore")
     ap.add_argument("--seeds", default="0-3")
     ap.add_argument("--exact", action="store_true")
+    ap.add_argument("--variants", action="store_true", help="bores: skill_hole's retry variants, not dpsi headings")
     ap.add_argument("--yaw-offset", type=float, default=0.0, help="nut flat_yaw = engine yaw + this (deg)")
     args = ap.parse_args()
     lo, hi = map(int, args.seeds.split("-"))
@@ -77,6 +78,9 @@ def main():
                 nut = next(p for p in parts if p["kind"] == ids[goal.part])
                 det = {"xy": list(nut["xy"]), "flat_yaw": nut["yaw"] + math.radians(args.yaw_offset)}
                 cands = pocket_plans(q0, fixture, {"part": det, "seat": goal.seat}, range(3))
+            elif args.variants:                 # skill_hole's retry variants (goal["attempt"] 1, 2)
+                from policy.scripted.twin_check import bore_plans
+                cands = bore_plans(q0, fixture, {"part": _bolt_det(env, goal.part), "seat": goal.seat}, (1, 2))
             else:
                 cands = candidates(q0, _bolt_det(env, goal.part), goal.seat, fixture)
             for dpsi, plan in cands:
