@@ -382,7 +382,11 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         pos = np.array([*seat.xy, seat.top_z + offset]) - Rt @ tip_local[:3]
         T = _pose(Rt, pos) @ np.linalg.inv(T_gb)
         if not arm.cart_move(T[:3, 3], T[:3, :3], speed=speed, turn=0.5, check=True):
-            return False
+            if not swept or not offset < -seat.chamfer < 0.0:
+                return False
+            chamfer_entry = T[:3, 3] + np.array([0.0, 0.0, -seat.chamfer - offset])
+            if not arm.cart_move(chamfer_entry, T[:3, :3], speed=speed, turn=0.5, check=True):
+                return False
     arm.hold(10, gripper=1.0)
     arm.held_part = None
     g = _grip_pose(arm)
