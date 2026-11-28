@@ -374,8 +374,12 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     move = arm.cart_transfer if arm.v3 else arm.cart_move
     if not move(high[:3, 3], high[:3, :3], speed=0.5, turn=0.5):
         return False
-    for offset, speed in ((0.06, 0.3), (0.03, 0.15), (0.01, 0.10), (0.01, 0.08), (-0.012, 0.04)):
-        arm.hold(4)
+    small_bore_approach = seat_id == "bore_m16" and not swept
+    stages = ((0.06, 0.3), (0.03, 0.15), (0.01, 0.10), (0.01, 0.08), (-0.012, 0.04))
+    if small_bore_approach:
+        stages = ((0.10, 0.2),) + stages
+    for offset, speed in stages:
+        arm.hold(8 if small_bore_approach else 4)
         pb, Rbm = env.part_pose(name)
         if name not in env._contact_parts() or Rbm[2, 0] < 0.5:
             return False
@@ -384,7 +388,7 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         pos = np.array([*seat.xy, seat.top_z + offset]) - Rt @ tip_local[:3]
         T = _pose(Rt, pos) @ np.linalg.inv(T_gb)
         if not arm.cart_move(T[:3, 3], T[:3, :3], speed=speed, turn=0.5, check=True):
-            if not swept or not offset < -seat.chamfer < 0.0:
+            if not (swept or small_bore_approach) or not offset < -seat.chamfer < 0.0:
                 return False
             chamfer_entry = T[:3, 3] + np.array([0.0, 0.0, -seat.chamfer - offset])
             if not arm.cart_move(chamfer_entry, T[:3, :3], speed=speed, turn=0.5, check=True):

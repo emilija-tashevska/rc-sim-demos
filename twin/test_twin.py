@@ -163,6 +163,22 @@ class TwinTest(unittest.TestCase):
         self.assertEqual(state, "success")
         self.assertLessEqual(peak, 0.45)
 
+    def test_lying_bolt_realigns_before_bore_entry(self):
+        for seed in (0, 5, 16, 17):
+            with self.subTest(seed=seed):
+                env = make_env("bolt_and_nut_to_fixture")
+                self.addCleanup(env.close)
+                env.reset(seed)
+                arm = Arm(env)
+                arm.joint_move(np.array(SURVEY_Q))
+                arm.hold(20)
+                obs = arm.last.obs
+                pose, parts = _perceive(env, np.random.default_rng(seed), noisy=False)
+                self.assertEqual(parts[0]["state"], "lying")
+                actions = plan_in_twin(env.task.task_id, pose, parts, obs.joint_pos, obs.gripper)
+                self.assertTrue(actions)
+                self.assertEqual(_replay(env, actions)[0], "success")
+
     def test_fixture_preset_replays_without_a_decoy_detection(self):
         env = make_env("bolt_and_nut_to_fixture")
         self.addCleanup(env.close)
