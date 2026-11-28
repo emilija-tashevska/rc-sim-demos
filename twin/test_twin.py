@@ -203,6 +203,25 @@ class TwinTest(unittest.TestCase):
         self.assertTrue(actions)
         self.assertEqual(_replay(env, actions)[0], "success")
 
+    def test_flat_nut_replays_with_fourteen_degrees_of_perception_error(self):
+        part = TaskPart("nut", KIT["nut_m36"], Spawn((0.79, -0.24), (0., 0.), 0., 0.))
+        task = TableTask("nut_yaw_error", "Seat the nut.", (part,), (Goal("nut", "hex_m36"),))
+        env = TabletopEnv(task)
+        self.addCleanup(env.close)
+        for error in (-14, 14):
+            with self.subTest(error=error):
+                env.reset(0, {"profile": "nominal"})
+                arm = Arm(env)
+                arm.joint_move(np.array(SURVEY_Q))
+                arm.hold(20)
+                pose, detections = _perceive(env, np.random.default_rng(0), noisy=False)
+                detections[0]["yaw"] += math.radians(error)
+                obs = arm.last.obs
+                actions = plan_in_twin(task.task_id, pose, detections, obs.joint_pos, obs.gripper,
+                                       goals=[("nut_m36", "hex_m36")])
+                self.assertTrue(actions)
+                self.assertEqual(_replay(env, actions)[0], "success")
+
 
 if __name__ == "__main__":
     unittest.main()

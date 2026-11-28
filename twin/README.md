@@ -56,6 +56,18 @@ are obstacles/decoys; `clutter` without a known kind uses a generic part. When a
 appears more than once, goals consume detections of that kind in input order. The returned
 actions may complete only a subset of the goals. This does not implement stacked goals,
 different fixture geometry, or instructions about which of two same-kind parts to choose.
+The planner accepts `bolt_m30x100` → `bore_m30`, but standalone M30 bore replays did not
+complete in the nominal scenes tested; do not rely on that placement yet.
+
+For a flat nut, replay with exact fixture/XY and a yaw error applied only to the detection
+seated all three nut sizes at both −14° and +14°, and at +20°, in one nominal scene per size.
+At +25°, only M24 seated; at +30°, none seated. These are perception-error tests, not
+guaranteed limits in cluttered scenes or with an on-edge nut. The final alignment checked
+by the engine is tighter: about 21.5° for M24, 14.8° for M30 and 11.9° for M36.
+
+Insertion still needs the signed direction of a lying bolt. Reversing its head direction
+can produce a valid simulated grasp and plan but fail on replay. The returned actions do
+not incorporate any new camera measurements during insertion.
 
 Run `python -m unittest discover -s twin` for the headless checks. For an open-loop benchmark at
 the policy's survey pose, with fixture noise and 1–2 cm bolt XY error:
