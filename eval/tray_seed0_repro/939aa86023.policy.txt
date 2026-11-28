@@ -1,0 +1,8 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] wrist mount correction: 0.0 deg
+[step 0000] [scripted] fixture at (0.555, 0.016) yaw -76.7 deg (fit 0.967, 9.1s)
+[step 0000] [scripted] goal seats changed: {'tray': 0.54}
+[step 0021] [scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': None, 'dest': 'tray'}]
+[step 0021] [scripted] plan (0/1 placed): bolt M30 @(0.498,-0.184) -> tray
+[step 0021] [scripted] survey: 1 parts; target {'xy': [0.4976673652566439, -0.18429336357787068], 'length': 0.118, 'width': 0.058, 'hole': 0.0} -> tray
+[step 0094] [scripted] grasp ok (gripper 0.26); placing

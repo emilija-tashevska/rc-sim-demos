@@ -1,0 +1,57 @@
+{
+  "schema": "logged-fixture-scene-v1",
+  "task": "bolt_and_nut_to_fixture",
+  "visual_seed": 0,
+  "room": "workshop",
+  "instruction": "Put the smaller bolt in the hole that matches its size and the nut in the hex pocket that matches its size.",
+  "source_run": 179,
+  "source_url": "https://www.aiengine.exchange/sessions/045d4495-f69a-4c4a-bd6c-91b3394e84c3/policy/179",
+  "source_commit": "5076e84c22da164b18a4d632d74fa85864bf4b5a",
+  "limitations": [
+    "Fixture and part positions are policy estimates, not original ground truth.",
+    "Original seed, room, illumination, precise instruction and clutter poses are unavailable; visual seed 0/workshop are explicit surrogates, and clutter is omitted.",
+    "Unknown bolt yaw is set to zero. Lean is the nearest legal engine contact pose, 5.5 degrees beyond tip-over."
+  ],
+  "rep": 1,
+  "fixture": {
+    "xy": [
+      0.603,
+      0.023
+    ],
+    "yaw_deg": -100.4
+  },
+  "parts": {
+    "small_bolt": {
+      "xy": [
+        0.672,
+        -0.491
+      ],
+      "yaw_deg": -7,
+      "pose": "lying"
+    },
+    "large_bolt": {
+      "xy": [
+        0.62,
+        -0.271
+      ],
+      "yaw_deg": 0,
+      "pose": "lying"
+    },
+    "nut": {
+      "xy": [
+        0.789,
+        -0.254
+      ],
+      "yaw_deg": -22.5,
+      "pose": "lying"
+    }
+  },
+  "judged": {
+    "success": true,
+    "steps": 728,
+    "score": 79.63,
+    "quality": 0.789,
+    "limit": "nut_m30 height"
+  },
+  "pose_notes": "Nut yaw from its close-up estimate; bolt head from survey."
+}
