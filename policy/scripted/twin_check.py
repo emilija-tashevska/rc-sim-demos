@@ -132,7 +132,8 @@ def choose_attempt(p, goal: dict, obs, candidates) -> int:
         return candidates[0]
     try:
         scn = scene(p.fixture, p._last_q(), p.gripper, goal, goal["part"], getattr(p, "dets", None) or ())
-        return int(rank(planner(p._last_q(), p.fixture, goal, candidates), scn, say=p._say)[0])
+        order = rank(planner(p._last_q(), p.fixture, goal, candidates), scn, say=p._say)
+        return int(order[0]) if order else candidates[0]     # no plan for any candidate: the skill's own order
     except Exception as e:                    # the twin must never stop the policy
         p._say(f"twin check failed: {e!r}")
         return candidates[0]
