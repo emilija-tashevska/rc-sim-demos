@@ -391,7 +391,7 @@ class ScriptedTray(Policy):
     def _plan_seat(self, goal, obs, joints, text, goals=()) -> None:
         """A hole / pocket goal: a registered skill for the seat, else the twin's fixture path - only when the plan is
         the public fixture task's (the twin always inserts the shorter bolt and the M30 nut: elsewhere a decoy)."""
-        if (goal := fallback.next_goal(self, goal, goals)) is None:
+        if (goal := fallback.next_goal(self, goal, goals, obs)) is None:
             return
         skill = self.SEAT_SKILLS.get(goal["seat"])
         self.fb_goal = goal
@@ -480,6 +480,7 @@ class ScriptedTray(Policy):
                     self._hold(4); return
                 fallback.watch(self, obs)
                 dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
+                fallback.check_placed(self, obs, joints, dets)                 # seat still empty: re-plan that goal
                 bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.025]
                 if len(bolts) > 1 and any(w in text + " " for w in SIZE_WORDS):
                     # survey sizes are unreliable far from the camera: measure each bolt-like part close up first
