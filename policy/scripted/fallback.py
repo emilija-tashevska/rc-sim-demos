@@ -247,7 +247,12 @@ def check_placed(p, obs, joints, dets) -> None:
         return
     if g["seat"] in fb.setdefault("rechecked", set()):    # one immediate retry per goal: a second can grab the wrong part
         return
-    if g["seat"] not in seated(p, obs, joints, [g["seat"]], dets):
+    seats = [g["seat"]]
+    if g["kind"] == "nut":                                # the pocket skill may seat the measured nut in another pocket
+        from .planner import POCKETS
+        done = {d.get("seat") for d in p.done_goals}
+        seats += [s for s in POCKETS if s not in done and s != g["seat"]]
+    if not seated(p, obs, joints, seats, dets):
         p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
         fb["rechecked"].add(g["seat"])
         p.placed -= 1
