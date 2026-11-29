@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 
 from . import geom, ik, motion
-from .perception import SURVEY_Q
+from .perception import SURVEY_Q, fixture_points
 
 try:
     from ..safety import inside
@@ -47,6 +47,7 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
+PICK_FIXTURE_GAP = 0.05    # a washer closer than this to the block: the open fingers hit it (force stop)
 CARRY_NEAR = 0.05          # over the target the pads touch the block: no drop check, the rest goes as one
 CARRY_SEG = 12              # M20 carry steps between grip checks (a drop is looked for where it happened)
 THIN_ATTEMPTS = 6           # a pinched M20 often squirts out on the lift; each retry turns the chord
@@ -557,6 +558,9 @@ def _measure_and_pick(policy, obs, joints):
     else:
         st.size = st.goal.get("size", 33) if st.goal.get("size") in WASHERS else 33
     q0 = policy._last_q()
+    if policy.fixture is not None and _fixture_gap(policy.fixture, st.washer["xy"]) < PICK_FIXTURE_GAP:
+        policy._say(f"washer: {[round(v, 3) for v in st.washer['xy']]} is against the fixture; no safe pick")
+        policy.phase = "done"; return
     y0 = tool_yaw(q0)
     if st.size <= 20:   # thin washer: finger axis along the carry, so the carry's acceleration cannot tip it in the grip
         tgt = st.bolt_xy if st.goal.get("seat") is None else st.seat_xy.get(st.goal["seat"])
@@ -696,6 +700,12 @@ def _place(policy, xy, bottom):
         return _carry_next(policy)
     _queue(policy, steps)
     policy.skill = _finish
+
+
+def _fixture_gap(fixture, xy) -> float:
+    """Table-plane distance from xy to the fixture footprint (negative inside)."""
+    hull = cv2.convexHull(fixture_points(*fixture)[:, :2].astype(np.float32))
+    return -cv2.pointPolygonTest(hull, (float(xy[0]), float(xy[1])), True)
 
 
 def _look_local(policy, xy) -> bool:
