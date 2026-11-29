@@ -1,0 +1,24 @@
+{
+  "images": 48,
+  "classes": {
+    "bolt_m16x50": 16,
+    "bolt_m30x100": 16,
+    "nut_m24": 12,
+    "nut_m36": 16,
+    "washer_m16": 13,
+    "washer_m33": 18,
+    "nut_m16": 9,
+    "bolt_m24x70": 17,
+    "nut_m12": 15,
+    "nut_m20": 11,
+    "nut_m30": 12,
+    "washer_m12": 17,
+    "washer_m20": 16
+  },
+  "poses": {
+    "leaning": 27,
+    "lying": 135,
+    "standing": 26
+  },
+  "label_errors": []
+}
