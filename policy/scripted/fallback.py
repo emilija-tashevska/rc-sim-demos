@@ -234,6 +234,7 @@ def check_placed(p, obs, joints, dets) -> None:
     it so the re-plan targets the same goal again right away (with the next goal["attempt"])."""
     g, fb, step = p.goal, p.fb, int(obs.get("step") or 0)
     if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
+            or g.get("kind") not in ("bolt", "nut") or g.get("on") is not None   # a washer over a bore reads as empty
             or p.fixture is None or step > RETRY_UNTIL
             or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
         return
