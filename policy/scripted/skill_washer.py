@@ -47,7 +47,8 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
-PICK_FIXTURE_GAP = 0.075   # a washer closer than this to the block: the open fingers hit it (force stop)
+PICK_FIXTURE_GAP = 0.10     # a washer closer than this to the block: fingers open along the block face
+PICK_FIXTURE_MIN = 0.035    # closer still, even those hit it (force stop): no pick
 CARRY_NEAR = 0.05          # over the target the pads touch the block: no drop check, the rest goes as one
 CARRY_SEG = 6              # M20 carry steps between grip checks (a drop is looked for where it happened)
 THIN_ATTEMPTS = 6           # a pinched M20 often squirts out on the lift; each retry turns the chord
@@ -558,7 +559,8 @@ def _measure_and_pick(policy, obs, joints):
     else:
         st.size = st.goal.get("size", 33) if st.goal.get("size") in WASHERS else 33
     q0 = policy._last_q()
-    if policy.fixture is not None and _fixture_gap(policy.fixture, st.washer["xy"]) < PICK_FIXTURE_GAP:
+    gap, edge = _fixture_edge(policy.fixture, st.washer["xy"]) if policy.fixture is not None else (np.inf, 0.0)
+    if gap < PICK_FIXTURE_MIN:
         policy._say(f"washer: {[round(v, 3) for v in st.washer['xy']]} is against the fixture; no safe pick")
         policy.phase = "done"; return
     y0 = tool_yaw(q0)
@@ -568,6 +570,9 @@ def _measure_and_pick(policy, obs, joints):
             a_ = math.atan2(tgt[1] - st.washer["xy"][1], tgt[0] - st.washer["xy"][0])
             y0 = min((a_, a_ + math.pi, a_ - math.pi), key=lambda v: abs(math.remainder(v - tool_yaw(q0), 2 * math.pi)))
     y0 += RETRY_YAW[min(st.attempts, len(RETRY_YAW) - 1)]   # a missed pinch repeats at the same chord: turn the rim
+    if gap < PICK_FIXTURE_GAP:      # near the block the open fingers go along its face, not into it
+        policy._say(f"washer: {gap * 1000:.0f} mm from the fixture; fingers along its face")
+        y0 = min((edge, edge + math.pi, edge - math.pi), key=lambda v: abs(math.remainder(v - tool_yaw(q0), 2 * math.pi)))
     steps = next((s_ for s_ in (plan_pick(q0, st.washer["xy"], st.size, yaw=y0 + d)
                                 for d, _k in LOOK_VARIANTS if _k == 1.0) if _safe(s_)), None)
     if steps is None:
@@ -702,10 +707,17 @@ def _place(policy, xy, bottom):
     policy.skill = _finish
 
 
-def _fixture_gap(fixture, xy) -> float:
-    """Table-plane distance from xy to the fixture footprint (negative inside)."""
-    hull = cv2.convexHull(fixture_points(*fixture)[:, :2].astype(np.float32))
-    return -cv2.pointPolygonTest(hull, (float(xy[0]), float(xy[1])), True)
+def _fixture_edge(fixture, xy):
+    """(table-plane distance from xy to the fixture footprint, direction of its nearest edge)."""
+    hull = cv2.convexHull(fixture_points(*fixture)[:, :2].astype(np.float32))[:, 0].astype(float)
+    p, best = np.asarray(xy[:2], float), (np.inf, 0.0)
+    for a, b in zip(hull, np.roll(hull, -1, axis=0)):
+        t = np.clip(np.dot(p - a, b - a) / max(np.dot(b - a, b - a), 1e-12), 0.0, 1.0)
+        d = float(np.linalg.norm(p - (a + t * (b - a))))
+        if d < best[0]:
+            best = (d, math.atan2(b[1] - a[1], b[0] - a[0]))
+    inside = cv2.pointPolygonTest(hull.astype(np.float32), (float(p[0]), float(p[1])), False) > 0
+    return (-best[0] if inside else best[0]), best[1]
 
 
 def _look_local(policy, xy) -> bool:
