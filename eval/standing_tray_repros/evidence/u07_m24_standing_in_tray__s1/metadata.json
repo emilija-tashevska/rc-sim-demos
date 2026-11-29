@@ -1,0 +1,17 @@
+{
+  "policy_commit": "1840425e2e913e6df72ceeb02453f39c25b3553b",
+  "pack_commit": "e079ed7a5bb4f14a7e71e20dec4c08690c9a937c",
+  "pack_root": "eval/hunt",
+  "profile": "eval",
+  "engine": "contestant-pack/engine",
+  "safety": "enforce",
+  "act_budget": 60.0,
+  "reconstruction": "exact pinned task pack and seed",
+  "pack_source": "../../inputs",
+  "engine_sha256": "e38a1531ba8cc9011122d2c5a7a4a6f782a8cc70541c09d467e38ff7a155af8e",
+  "profile_sha256": "fbfbca92191a13b10b2aa9aab89a19a7603fe7807c39aabeafac2d418990c9d0",
+  "task": "u07_m24_standing_in_tray",
+  "seed": 1,
+  "task_sha256": "a69aa58562e5b78db77b40c643fb3aa589790a9f7868dafaaadf1f763d28bab9",
+  "evidence": "Original recorded states and action chunks; only selected steps retained. Engine location is supplied with --engine."
+}
