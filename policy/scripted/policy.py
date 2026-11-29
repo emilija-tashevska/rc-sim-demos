@@ -480,6 +480,7 @@ class ScriptedTray(Policy):
                     self._hold(4); return
                 fallback.watch(self, obs)
                 dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
+                fallback.check_placed(self, obs, joints, dets)                 # seat still empty: re-plan that goal
                 bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.025]
                 if len(bolts) > 1 and any(w in text + " " for w in SIZE_WORDS):
                     # survey sizes are unreliable far from the camera: measure each bolt-like part close up first

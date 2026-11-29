@@ -229,6 +229,19 @@ def on_done(p, obs, joints) -> None:
     p.phase = "fb_review"
 
 
+def check_placed(p, obs, joints, dets) -> None:
+    """Back at the survey pose after a skill counted a placement: if the wrist view shows its seat still empty, un-count
+    it so the re-plan targets the same goal again right away (with the next goal["attempt"])."""
+    g, fb, step = p.goal, p.fb, int(obs.get("step") or 0)
+    if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
+            or p.fixture is None or step > RETRY_UNTIL
+            or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
+        return
+    if g["seat"] not in seated(p, obs, joints, [g["seat"]], dets):
+        p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
+        p.placed -= 1
+
+
 def _review(p, obs, joints) -> None:
     fb, step = p.fb, int(obs.get("step") or 0)
     from .planner import plan_goals, seat_world
@@ -273,7 +286,7 @@ def _review(p, obs, joints) -> None:
         if not n:                                    # the first plan found nothing: let the re-plan set the goal count
             p.n_goals = None
         fb.update(abandoned=set(), goal_tries={}, goal=None, tries=0, jobs=parse(obs.get("instruction") or ""))
-        p._say(f"retry round {fb['rounds']}: re-survey and re-plan")
+        p._say(f"retry round {fb['rounds']} at step {step}: re-survey and re-plan")
         p.phase = "survey"; return
     fb["partial"] = True                             # out of time: carry what is left for partial credit
     goal = getattr(p, "fb_goal", None)
@@ -303,6 +316,7 @@ def next_goal(p, goal, goals=(), obs=None):
         a = choose_attempt(p, nxt, obs, cands)
         nxt["attempt"] = a if a in cands else cands[0]
         tried.add(nxt["attempt"])
+        p._say(f"{nxt['seat']}: attempt {nxt['attempt']} at step {int((obs or {}).get('step') or 0)}")
     return nxt
 
 
