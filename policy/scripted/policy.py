@@ -478,7 +478,7 @@ class ScriptedTray(Policy):
     def _plan_seat(self, goal, obs, joints, goals=(), dets=()) -> None:
         """Dispatch a planner goal to its seat skill, with the fallback's retry state."""
         nuts = tuple(g["part"]["xy"] for g in (goal, *goals) if g["kind"] == "nut")
-        if (goal := fallback.next_goal(self, goal, goals)) is None:
+        if (goal := fallback.next_goal(self, goal, goals, obs)) is None:
             return
         skill = skill_hole.run if self._stand_tray(goal) else self.SEAT_SKILLS.get(goal["seat"])
         if goal["kind"] == "bolt" and (goal["seat"] in planner.BORES or self._stand_tray(goal)):
@@ -777,6 +777,7 @@ class ScriptedTray(Policy):
                 if washer_stack:
                     soft = perception.detect_parts(rgb, joints, local=True, local_contrast=20)
                     dets += [d for d in soft if all(math.dist(d["xy"], p["xy"]) > 0.028 for p in dets)]
+                fallback.check_placed(self, obs, joints, dets)                 # seat still empty: re-plan that goal
                 bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.025]
                 if len(bolts) > 1 and any(w in text + " " for w in SIZE_WORDS):
                     # survey sizes are unreliable far from the camera: measure each bolt-like part close up first

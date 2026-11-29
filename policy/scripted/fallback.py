@@ -20,10 +20,13 @@ FIXTURE_RELEASE_Z = 0.085   # gripperframe height over a hole / pocket: the held
 MIN_STEPS_LEFT = 260        # a pick, carry and release needs ~200 steps; don't start one that can't finish
 MAX_TRIES = 2               # grasp attempts per named part
 RETRY_UNTIL = 950           # last step a retry may start: a 150-250 step skill attempt ends by ~1100
+CHECK_UNTIL = 800           # last step a failed placement check re-runs that goal at once (late attempts risk stops)
+REPEAT_UNTIL = 1000         # no repeat attempt at a goal starts later than this
 MAX_ROUNDS = 8              # re-survey / re-plan / retry rounds per episode
 SEATED = 0.25               # changed fraction at a seat vs the first survey view: a part arrived there
 SEAT_R = {"tray": 0.06}     # seat check radius (m); holes / pockets 0.018
 SEAT_DET = 0.02             # a hole / pocket counts as filled only with a detected part this close to its centre
+SEAT_BESIDE = 0.06          # ... or with none detected this close (a part seated in the fixture is not detected)
 
 
 def seen_xy(joints, p3):
@@ -207,7 +210,7 @@ def goal_seats(p) -> list[str]:
     return ev.filled(list(ev.seat_change)) if ev is not None else []
 
 
-def seated(p, obs, joints, seats, dets) -> set[str]:
+def seated(p, obs, joints, seats, dets, unseen=False) -> set[str]:
     """Seats where something arrived since the first survey view (same wrist pose: an exact pixel comparison) and,
     for a hole / pocket, a part sits on its centre (a bolt dropped beside the bore changes its pixels too)."""
     from .planner import GoalEvidence, seat_world
@@ -217,8 +220,9 @@ def seated(p, obs, joints, seats, dets) -> set[str]:
     for s in seats:
         x, y, z = seat_world(p.fixture, s)
         ch = ev.change_at((x, y, z), SEAT_R.get(s, 0.018))
-        on = s == "tray" or any(math.dist(d["xy"], seen_xy(joints, (x, y, z))) < SEAT_DET for d in dets)
-        if ch > SEATED and on:                       # nan (no view of it) is not counted
+        near = [math.dist(d["xy"], seen_xy(joints, (x, y, z))) for d in dets]
+        on = s == "tray" or any(d < SEAT_DET for d in near) or all(d > SEAT_BESIDE for d in near)
+        if (ch > SEATED or (unseen and math.isnan(ch))) and on:   # nan (no view of it) counts only with unseen
             out.add(s)
     return out
 
@@ -230,6 +234,23 @@ def on_done(p, obs, joints) -> None:
         return
     p._push(motion.joint_path(p._last_q(), perception.SURVEY_Q), 1.0); p._hold(4, 1.0)
     p.phase = "fb_review"
+
+
+def check_placed(p, obs, joints, dets) -> None:
+    """Back at the survey pose after a skill counted a placement: if the wrist view shows its seat still empty, un-count
+    it so the re-plan targets the same goal again right away (with the next goal["attempt"])."""
+    g, fb, step = p.goal, p.fb, int(obs.get("step") or 0)
+    if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
+            or g.get("kind") not in ("bolt", "nut") or g.get("on") is not None   # a washer over a bore reads as empty
+            or p.fixture is None or step > CHECK_UNTIL
+            or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
+        return
+    if g["seat"] in fb.setdefault("rechecked", set()):    # one immediate retry per goal: a second can grab the wrong part
+        return
+    if not seated(p, obs, joints, [g["seat"]], dets, unseen=True):    # retry only a seat seen still empty
+        p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
+        fb["rechecked"].add(g["seat"])
+        p.placed -= 1
 
 
 def _review(p, obs, joints) -> None:
@@ -258,7 +279,8 @@ def _review(p, obs, joints) -> None:
         fb["final"] = True; p.phase = "done"; return
     text = (obs.get("instruction") or "").lower()
     left = plan_goals(text, dets, p.fixture, evidence=p.evidence)
-    left = [g for g in left if g["seat"] not in ok]
+    full = ok - {"tray"}                             # the tray holds several parts; the planner drops the ones in it
+    left = [g for g in left if g["seat"] not in full]
     if n and not left:
         p._say("check: the planner sees no part left to place; not retrying")   # never fall to word matching
     elif step <= RETRY_UNTIL and fb["rounds"] < MAX_ROUNDS:
@@ -275,24 +297,59 @@ def _review(p, obs, joints) -> None:
         if not n:                                    # the first plan found nothing: let the re-plan set the goal count
             p.n_goals = None
         fb.update(abandoned=set(), goal_tries={}, goal=None, tries=0, jobs=parse(obs.get("instruction") or ""))
-        p._say(f"retry round {fb['rounds']}: re-survey and re-plan")
+        p._say(f"retry round {fb['rounds']} at step {step}: re-survey and re-plan")
         p.phase = "survey"; return
     fb["partial"] = True                             # out of time: carry what is left for partial credit
     goal = getattr(p, "fb_goal", None)
-    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in ok else None)
+    engage(p, obs, joints, goal if goal is not None and goal["seat"] not in full else None)
 
 
-def next_goal(p, goal, goals=()):
+CANDIDATES = 3              # untried attempt numbers offered to choose_attempt per hand-off
+
+
+def choose_attempt(p, goal, obs, candidates) -> int:
+    """Which attempt number the seat skill runs next for this goal; candidates are untried attempt numbers, lowest
+    first. Default: the lowest. A ranker (e.g. the twin) may replace this function and return any candidate."""
+    return candidates[0]
+
+
+def misfit(g) -> bool:
+    """A re-planned bolt whose wide-view size cannot go in its bore (larger, or two sizes smaller: M16 -> bore_m30 was
+    a nut misread as a bolt, and grabbing it hit a force stop in h08 s1). Nuts are not judged: the pocket skill picks a
+    pocket the measured nut fits."""
+    from .planner import BOLT_SIZES, BORES
+    if g.get("kind") != "bolt" or g.get("seat") not in BORES or g.get("size") not in BOLT_SIZES:
+        return False
+    gap = BORES.index(g["seat"]) - BOLT_SIZES.index(g["size"])
+    return gap < 0 or gap > 1
+
+
+def next_goal(p, goal, goals=(), obs=None):
     """The planner's first goal the fallback has not given up on (the planner keeps listing a part left where it was)."""
-    gave_up = (p.fb or {}).get("abandoned", set()) | (p.fb or {}).get("seated", set())
-    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up), None)
+    fb = p.fb or {}
+    gave_up = fb.get("abandoned", set()) | (fb.get("seated", set()) - {"tray"})
+    retrying = bool(fb.get("rounds") or fb.get("rechecked"))
+    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up and not (retrying and misfit(g))), None)
+    if nxt is None and retrying and any(misfit(g) for g in (goal, *goals)):
+        p._say("re-plan: skipping goals whose part size does not fit the seat")
     if nxt is None:
         p.phase = "done"
         return None
+    p.goal = nxt                                 # the policy credits a placement to p.goal
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
-        tries = p.fb.setdefault("attempts", {})
-        nxt["attempt"] = tries.get(nxt["seat"], 0)
-        tries[nxt["seat"]] = nxt["attempt"] + 1
+        tried = p.fb.setdefault("attempts", {}).setdefault(nxt["seat"], set())
+        step = int((obs or {}).get("step") or 0)
+        if tried and step > REPEAT_UNTIL:
+            p._say(f"{nxt['seat']}: no repeat attempt this late (step {step})")
+            p.fb.setdefault("abandoned", set()).add(nxt["seat"])
+            p.phase = "done"
+            return None
+        free = (a for a in range(len(tried) + CANDIDATES) if a not in tried)
+        cands = [next(free) for _ in range(CANDIDATES)]
+        a = choose_attempt(p, nxt, obs, cands)
+        nxt["attempt"] = a if a in cands else cands[0]
+        tried.add(nxt["attempt"])
+        p._say(f"{nxt['seat']}: attempt {nxt['attempt']} at step {int((obs or {}).get('step') or 0)}")
     return nxt
 
 
