@@ -210,7 +210,7 @@ def goal_seats(p) -> list[str]:
     return ev.filled(list(ev.seat_change)) if ev is not None else []
 
 
-def seated(p, obs, joints, seats, dets) -> set[str]:
+def seated(p, obs, joints, seats, dets, unseen=False) -> set[str]:
     """Seats where something arrived since the first survey view (same wrist pose: an exact pixel comparison) and,
     for a hole / pocket, a part sits on its centre (a bolt dropped beside the bore changes its pixels too)."""
     from .planner import GoalEvidence, seat_world
@@ -222,7 +222,7 @@ def seated(p, obs, joints, seats, dets) -> set[str]:
         ch = ev.change_at((x, y, z), SEAT_R.get(s, 0.018))
         near = [math.dist(d["xy"], seen_xy(joints, (x, y, z))) for d in dets]
         on = s == "tray" or any(d < SEAT_DET for d in near) or all(d > SEAT_BESIDE for d in near)
-        if ch > SEATED and on:                       # nan (no view of it) is not counted
+        if (ch > SEATED or (unseen and math.isnan(ch))) and on:   # nan (no view of it) counts only with unseen
             out.add(s)
     return out
 
@@ -252,7 +252,7 @@ def check_placed(p, obs, joints, dets) -> None:
         from .planner import POCKETS
         done = {d.get("seat") for d in p.done_goals}
         seats += [s for s in POCKETS if s not in done and s != g["seat"]]
-    if not seated(p, obs, joints, seats, dets):
+    if not seated(p, obs, joints, seats, dets, unseen=True):    # retry only a seat seen still empty
         p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
         fb["rechecked"].add(g["seat"])
         p.placed -= 1
