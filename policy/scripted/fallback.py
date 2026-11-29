@@ -308,13 +308,29 @@ def choose_attempt(p, goal, obs, candidates) -> int:
     return candidates[0]
 
 
+def misfit(g) -> bool:
+    """A re-planned bolt whose wide-view size cannot go in its bore (larger, or two sizes smaller: M16 -> bore_m30 was
+    a nut misread as a bolt, and grabbing it hit a force stop in h08 s1). Nuts are not judged: the pocket skill picks a
+    pocket the measured nut fits."""
+    from .planner import BOLT_SIZES, BORES
+    if g.get("kind") != "bolt" or g.get("seat") not in BORES or g.get("size") not in BOLT_SIZES:
+        return False
+    gap = BORES.index(g["seat"]) - BOLT_SIZES.index(g["size"])
+    return gap < 0 or gap > 1
+
+
 def next_goal(p, goal, goals=(), obs=None):
     """The planner's first goal the fallback has not given up on (the planner keeps listing a part left where it was)."""
-    gave_up = (p.fb or {}).get("abandoned", set()) | ((p.fb or {}).get("seated", set()) - {"tray"})
-    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up), None)
+    fb = p.fb or {}
+    gave_up = fb.get("abandoned", set()) | (fb.get("seated", set()) - {"tray"})
+    retrying = bool(fb.get("rounds") or fb.get("rechecked"))
+    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up and not (retrying and misfit(g))), None)
+    if nxt is None and retrying and any(misfit(g) for g in (goal, *goals)):
+        p._say("re-plan: skipping goals whose part size does not fit the seat")
     if nxt is None:
         p.phase = "done"
         return None
+    p.goal = nxt                                 # the policy credits a placement to p.goal
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
         tried = p.fb.setdefault("attempts", {}).setdefault(nxt["seat"], set())
         step = int((obs or {}).get("step") or 0)
