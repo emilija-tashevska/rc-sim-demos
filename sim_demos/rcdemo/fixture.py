@@ -15,6 +15,7 @@ GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its
 _LAST_BOLT_INSERTION_Q: np.ndarray | None = None
 LAY_TILT = math.radians(65)
 LAY_PRECLOSE = 0.3  # gripper command while reaching a standing bolt (1 = fully open, 140 mm)
+NUT_PRECLOSE = 0.47
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
 NUT_TOPPLE_BELOW_TOP = -0.042  # closed fingers reach ~4 cm below the open-pad height: aim this 'above' an on-edge nut
 FIX_CARRY_Z = 0.32  # gripperframe height for transfers over the fixture block (top at ~0.115)
@@ -51,10 +52,12 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     zmin = lowest_tip_z(arm, xy, rot)
     if zmin is None:
         return False
-    ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
     if arm.v3 and name == "small_bolt":
         arm.hold(8, gripper=0.4)
-    elif arm.gripper < 1.0:
+    elif arm.v3 and env.task.part(name).part.shape == "nut":
+        arm.hold(8, gripper=NUT_PRECLOSE)
+    ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
+    if not arm.v3 and arm.gripper < 1.0:
         arm.hold(8, gripper=1.0)
     ok = ok and arm.recovery_miss(xy, zmin + TABLE_PAD_CLEAR, rot)
     ok = ok and arm.cart_move(np.array([*xy, zmin + TABLE_PAD_CLEAR]), rot, speed=0.3)
@@ -396,6 +399,7 @@ def _sweep_leaning_flat(env, arm: Arm, name: str) -> bool:
         return False
     z = max(float(up[2]) + PAD_OFFSET, float(zmin) + TABLE_PAD_CLEAR)
     start, end = xy - sweep * 0.07, xy + sweep * 0.06
+    arm.hold(8, gripper=0.4)
     fixture_body = int(env.model.body("fixture").id)
     original_on_step = arm.on_step
 
@@ -449,9 +453,9 @@ def lay_down(env, arm: Arm, name: str) -> bool:
     pad_z = float(up[2]) - 0.015
     gxy = (up + d * (0.015 / max(-d[2], 0.3)))[:2]  # the shank's xy at pad height (it may lean)
     # Such bolts usually lean on the fixture block: pre-close the fingers so they fit beside it.
+    arm.hold(12, gripper=0.4 if arm.v3 else LAY_PRECLOSE)
     if not arm.cart_move(np.array([*gxy, CARRY_Z]), rot_topdown(head0), speed=0.8):
         return False
-    arm.hold(12, gripper=LAY_PRECLOSE)
     best = None
     for yaw in np.linspace(0, math.pi, 8, endpoint=False):
         r = rot_topdown(_yaw_choice(head0 + yaw, head0))
@@ -647,6 +651,8 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str, _allow_flip: bool = True)
 
 
 def run(env, arm: Arm) -> bool:
+    global _LAST_BOLT_INSERTION_Q
+    _LAST_BOLT_INSERTION_Q = None
     goals = {g.part: g.seat for g in env.task.goals}
     bolt = next(n for n in goals if env.task.part(n).part.shape == "bolt")
     nut = next(n for n in goals if env.task.part(n).part.shape == "nut")
