@@ -37,7 +37,6 @@ LOOK_Z = 0.15
 CARRY_Z = 0.15
 RELEASE_GAP = 0.001       # washer bottom this far above the block top when we let go
 OVER_TIP = 0.008          # washer bottom this far below a standing bolt's tip when we let go
-REGRIP_LIFT = 0.02         # a released small washer is squared with a second, turned grip from this high
 BOLT_LOOK_DIST = 0.22     # camera -> bolt tip
 SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's intended view)
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
@@ -316,34 +315,10 @@ def plan_place(q0, xy, bottom_z: float, size: int, slow: float = 0.003, *, on_bo
             q = seg[-1]
         out += _steps(seg, 0.0)
     out += _hold(out, SETTLE) + _hold(out, OPEN_STEPS, 1.0)
-    if size <= 20 and not on_bolt:
-        R = _centre_regrip(out, xy, z_rel, ty, R, slow)
     r = motion.cart_path(out[-1][0], [xy[0], xy[1], CARRY_Z], R)
     if r is not None:
         out += _steps(r, 1.0)
     return carry, out
-
-
-def _centre_regrip(out, xy, z_rel, ty, R, slow):
-    """Square a released small washer on its seat: close and open across it again, turned 90 degrees, so the
-    pads push its centre onto the gripper axis along the direction the first grip could not centre it in.
-    Appends to `out`; returns the wrist rotation it ends in (R if the turn is not reachable)."""
-    R2 = ik.rot_topdown(ty + math.pi / 2)
-    up = motion.cart_path(out[-1][0], [xy[0], xy[1], z_rel + REGRIP_LIFT], R)
-    if up is None:
-        return R
-    q = up[-1] if up else out[-1][0]
-    turn = motion.move_to(q, [xy[0], xy[1], z_rel + REGRIP_LIFT], R2)
-    if turn is None or not all(inside(p) for p in turn):
-        return R
-    q = turn[-1] if turn else q
-    down = motion.cart_path(q, [xy[0], xy[1], z_rel], R2, step=slow)
-    if down is None:
-        return R
-    seg = _steps(up, 1.0) + _steps(turn, 1.0) + _steps(down, 1.0)
-    out += seg
-    out += _hold(out, SETTLE) + _hold(out, CLOSE_STEPS, 0.0) + _hold(out, OPEN_STEPS, 1.0)
-    return R2
 
 
 def plan_bolt_look(q0, xy, bolt):
