@@ -47,9 +47,9 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
-PICK_FIXTURE_GAP = 0.05    # a washer closer than this to the block: the open fingers hit it (force stop)
+PICK_FIXTURE_GAP = 0.075   # a washer closer than this to the block: the open fingers hit it (force stop)
 CARRY_NEAR = 0.05          # over the target the pads touch the block: no drop check, the rest goes as one
-CARRY_SEG = 12              # M20 carry steps between grip checks (a drop is looked for where it happened)
+CARRY_SEG = 6              # M20 carry steps between grip checks (a drop is looked for where it happened)
 THIN_ATTEMPTS = 6           # a pinched M20 often squirts out on the lift; each retry turns the chord
 THIN_CLEAR = 0.03           # washer bottom this far over the block during a thin-washer carry
 THIN_GAP = 0.003            # release height for a thin washer: a few degrees of tip in the pinch must not touch the block
@@ -339,7 +339,7 @@ class _State:
         self.seat_xy, self.searched = {}, 0
         self.fixes, self.placed_at, self.placed_seats = 0, None, set()
         self.relooks = 0
-        self.carry_rest = []
+        self.carry_rest, self.carry_from = [], None
 
 
 def _state(policy) -> _State:
@@ -735,12 +735,14 @@ def _carry_next(policy, obs=None, joints=None):
     p = geom.gripperframe(policy._last_q())[:3, 3]
     near = st.placed_at is not None and math.hypot(p[0] - st.placed_at[0], p[1] - st.placed_at[1]) < CARRY_NEAR
     if obs is not None and not near and not HELD[0] < float(obs["proprio"]["gripper"]) < HELD[1]:
-        policy._say(f"washer: dropped on the carry at {[round(float(v), 3) for v in p[:2]]}")
-        st.carry_rest, st.placed_at = [], None
-        if st.attempts < _max_attempts(st) and _look_local(policy, p[:2]):
+        at = st.carry_from if st.carry_from is not None else p[:2]   # it slipped after the last check that held
+        policy._say(f"washer: dropped on the carry between {[round(float(v), 3) for v in at]} and {[round(float(v), 3) for v in p[:2]]}")
+        st.carry_rest, st.placed_at, st.carry_from = [], None, None
+        if st.attempts < _max_attempts(st) and _look_local(policy, at):
             return
         return _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
     k = next((i for i, (_q, g) in enumerate(st.carry_rest) if g > 0.0), len(st.carry_rest))
+    st.carry_from = [float(p[0]), float(p[1])] if obs is not None else None
     if k > CARRY_SEG and not near:
         _queue(policy, st.carry_rest[:CARRY_SEG])
         st.carry_rest = st.carry_rest[CARRY_SEG:]
