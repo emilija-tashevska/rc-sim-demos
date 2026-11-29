@@ -480,6 +480,7 @@ class ScriptedTray(Policy):
                     self._hold(4); return
                 fallback.watch(self, obs)
                 dets = perception.detect_parts(_rgb(obs["images"]["wrist"]), joints)
+                fallback.check_placed(self, obs, joints, dets)                 # seat still empty: re-plan that goal
                 bolts = [d for d in dets if d["hole"] <= 0.05 and d["length"] > 0.025]
                 if len(bolts) > 1 and any(w in text + " " for w in SIZE_WORDS):
                     # survey sizes are unreliable far from the camera: measure each bolt-like part close up first
@@ -487,7 +488,6 @@ class ScriptedTray(Policy):
                     self._say(f"survey: {len(dets)} parts, {len(bolts)} bolt candidates; measuring close up")
                     if self._next_look():
                         self.phase = "measure"; return
-            fallback.check_placed(self, obs, joints, dets)                     # seat still empty: re-plan that goal
             while self.goal is not None and self.placed > len(self.done_goals):   # a skill / the tray path placed it
                 self.done_goals.append({"kind": self.goal["kind"], "seat": self.goal["seat"]})
             try:   # a planner crash must not end the episode: no goals -> the VLM / fallback / retry loop takes over
