@@ -1,0 +1,25 @@
+{
+  "base_commit": "5f1bb30497105cfdff631193563202d3453dd9d5",
+  "evaluated_policy_commit": "a6dd821f6ff0a43091a4f48ebc10337f9c946ddd",
+  "python": "3.11.15",
+  "mujoco": "4.0.1",
+  "opencv": "5.1.0",
+  "numpy": "2.4.6",
+  "gl": "cgl",
+  "safety": "enforce",
+  "act_budget_s": 90,
+  "engine_sha256": {
+    "rc_engine/score.py": "63b46987b45f570d8c520bf159e83196c4af4ef34ddc2cdd193999ab95157e9f",
+    "rc_engine/tasks/tabletop.py": "b5918ec7241f84ee1de0040b4545984ee46cc8664e31ae70bb84c11bca735231",
+    "rc_engine/tasks/fixture.py": "6a6e75733d6b9d50363b1afb5db51767ba4ff92bfdf0ee577ddc924897bd18e4",
+    "rc_engine/tasks/variation.py": "c0a06bb448065385840b6b00eb0e1cbbe3acac3a2b52f02fca71406c59bfa301"
+  },
+  "profile_sha256": "fbfbca92191a13b10b2aa9aab89a19a7603fe7807c39aabeafac2d418990c9d0",
+  "public_fixture_room_counts": {
+    "office": 3,
+    "real_cell": 5,
+    "industrial_bay": 4,
+    "workshop": 4
+  },
+  "vlm": "CPU fallback: no weights/GPU locally"
+}

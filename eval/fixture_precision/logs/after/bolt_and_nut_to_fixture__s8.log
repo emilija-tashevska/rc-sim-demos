@@ -1,0 +1,23 @@
+[scripted] vlm planner off (no weights / GPU)
+[scripted] wrist mount correction: 0.0 deg
+[scripted] fixture at (0.643, 0.037) yaw -69.0 deg (fit 0.977, 2.7s)
+[scripted] goal seats changed: {'bore_m16': 0.7, 'hex_m30': 0.97}
+[scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': 'small', 'dest': 'hole'}, {'kind': 'nut', 'size': None, 'qual': None, 'dest': 'pocket'}]
+[scripted] survey: 6 parts, 3 bolt candidates; measuring close up
+[scripted] close-up [0.665, -0.47]: length 0.087 -> 0.117
+[scripted] close-up [0.65, -0.132]: length 0.044 -> 0.039
+[scripted] plan (0/2 placed): bolt M16 @(0.643,-0.124) -> bore_m16; nut M30 @(0.799,-0.228) -> hex_m30
+[scripted] hole skill: bolt 25 mm from the fixture: checking for a leaning bolt (pads closed 6 mm up)
+[scripted] hole skill: holding an upright bolt (gripper 0.148, leaning): laying it down
+[scripted] hole skill: laid bolt found close up at [0.619, -0.273] (len 0.063, head -87 deg)
+[scripted] hole skill: bolt [0.619, -0.273] -> bore_m16; head -87 deg; grasp plan ok
+[scripted] hole skill: gripper 0.218 (~24 mm) after closing: M16 head, probes 0
+[scripted] hole skill: M16 bolt released over bore_m16
+[scripted] survey: 5 parts, 3 bolt candidates; measuring close up
+[scripted] close-up [0.663, -0.47]: length 0.091 -> 0.118
+[scripted] plan (1/2 placed): nut M30 @(0.798,-0.229) -> hex_m30
+[scripted] pocket: attempt 0: nut at [0.798, -0.229] -> hex_m30; look 28 steps
+[scripted] pocket: close-up {'xy': [0.8005763372571804, -0.2215605250775908], 'flat_yaw': -0.4625, 'kind': 'nut_m30', 'iou': 0.9628}
+[scripted] pocket: holding the nut (gripper 0.36); looking at hex_m30: 33 steps
+[scripted] pocket: hex_m30 close-up {'xy': [0.7420013201829107, -0.006822924478565213], 'flat_yaw': 0.3665, 'score': 1.1445, 'shift': 0.0015, 'model': 'visible mouth/throat/floor'} -> use
+[scripted] pocket: insert into hex_m30: 60 steps

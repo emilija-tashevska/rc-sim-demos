@@ -1,0 +1,39 @@
+[scripted] vlm planner off (no weights / GPU)
+[scripted] wrist mount correction: 0.0 deg
+[scripted] fixture at (0.603, -0.015) yaw -71.4 deg (fit 0.974, 2.8s)
+[scripted] goal seats changed: {'bore_m16': 0.65, 'hex_m30': 1.0}
+[scripted] fallback: named parts [{'kind': 'nut', 'size': None, 'qual': None, 'dest': 'pocket'}, {'kind': 'bolt', 'size': None, 'qual': 'small', 'dest': 'hole'}]
+[scripted] survey: 6 parts, 4 bolt candidates; measuring close up
+[scripted] close-up [0.821, -0.233]: length 0.039 -> 0.050
+[scripted] close-up [0.673, -0.309]: length 0.081 -> 0.064
+[scripted] close-up [0.629, -0.174]: length 0.034 -> 0.050
+[scripted] close-up [0.447, -0.47]: length 0.028 -> 0.029
+[scripted] plan (0/2 placed): nut M24 @(0.809,-0.224) -> hex_m30; bolt M16 @(0.624,-0.167) -> bore_m16
+[scripted] pocket: attempt 0: nut at [0.809, -0.224] -> hex_m30; look 26 steps
+[scripted] pocket: nut on edge {'xy': [0.8242838382720947, -0.21852916479110718], 'axis_yaw': 0.07338513489184173, 'dims': [0.02602849155664444, 0.048328425735235214], 'kind': 'nut_m30'}; knocking it over
+[scripted] pocket: close-up {'xy': [0.7862457921294397, -0.21940325782157938], 'flat_yaw': 0.0349, 'kind': 'nut_m30', 'iou': 0.9625}
+[scripted] pocket: holding the nut (gripper 0.36); looking at hex_m30: 34 steps
+[scripted] pocket: hex_m30 close-up {'xy': [0.7018947466313331, -0.061047720942093875], 'flat_yaw': 0.3251, 'score': 1.4231, 'shift': 0.0031} -> use
+[scripted] pocket: insert into hex_m30: 60 steps
+[scripted] survey: 5 parts, 3 bolt candidates; measuring close up
+[scripted] close-up [0.673, -0.309]: length 0.083 -> 0.064
+[scripted] close-up [0.628, -0.174]: length 0.035 -> 0.050
+[scripted] close-up [0.447, -0.47]: length 0.029 -> 0.029
+[scripted] plan (1/2 placed): bolt M16 @(0.625,-0.167) -> bore_m16
+[scripted] hole skill: bolt 26 mm from the fixture: checking for a leaning bolt (pads closed 6 mm up)
+[scripted] hole skill: holding an upright bolt (gripper 0.219, leaning): laying it down
+[scripted] hole skill: laid bolt not found near [0.724, -0.203]; surveying again
+[scripted] survey: 5 parts, 3 bolt candidates; measuring close up
+[scripted] close-up [0.698, -0.152]: length 0.043 -> 0.055
+[scripted] close-up [0.673, -0.309]: length 0.084 -> 0.064
+[scripted] close-up [0.446, -0.47]: length 0.029 -> 0.029
+[scripted] wide look: the goal picture is not explained by 5 survey parts; 2 extra views
+[scripted] wide look: [5, 5, 1] parts per view -> 6 merged
+[scripted] goal copy: (none)
+[scripted] plan (1/2 placed): (none)
+[scripted] no fixture goal ('place the nut in the hex pocket that matches its size and th')
+[scripted] check bore_m16: dets near (dist, len, width, hole) []
+[scripted] check hex_m30: dets near (dist, len, width, hole) [(0.076, 0.032, 0.022, 0.0)]
+[scripted] check: goal seats ['bore_m16', 'hex_m30'] filled []; placed 1/2; round 0
+[scripted] check: the planner sees no part left to place; not retrying
+[scripted] fallback: planner goal bolt at [0.625, -0.167] -> bore_m16 (try 1)
