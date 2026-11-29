@@ -308,10 +308,25 @@ def choose_attempt(p, goal, obs, candidates) -> int:
     return candidates[0]
 
 
+def misfit(g) -> bool:
+    """A re-planned bolt / nut whose wide-view size cannot go in its seat (larger, or two sizes smaller: M16 -> bore_m30
+    was a nut misread as a bolt, and grabbing it hit a force stop in h08 s1)."""
+    from .planner import BOLT_SIZES, BORES, NUT_SIZES, POCKETS
+    seats, sizes = {"bolt": (BORES, BOLT_SIZES), "nut": (POCKETS, NUT_SIZES)}.get(g.get("kind"), ((), ()))
+    if g.get("seat") not in seats or g.get("size") not in sizes:
+        return False
+    gap = seats.index(g["seat"]) - sizes.index(g["size"])
+    return gap < 0 or gap > 1
+
+
 def next_goal(p, goal, goals=(), obs=None):
     """The planner's first goal the fallback has not given up on (the planner keeps listing a part left where it was)."""
-    gave_up = (p.fb or {}).get("abandoned", set()) | ((p.fb or {}).get("seated", set()) - {"tray"})
-    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up), None)
+    fb = p.fb or {}
+    gave_up = fb.get("abandoned", set()) | (fb.get("seated", set()) - {"tray"})
+    retrying = bool(fb.get("rounds") or fb.get("rechecked"))
+    nxt = next((g for g in (goal, *goals) if g["seat"] not in gave_up and not (retrying and misfit(g))), None)
+    if nxt is None and retrying and any(misfit(g) for g in (goal, *goals)):
+        p._say("re-plan: skipping goals whose part size does not fit the seat")
     if nxt is None:
         p.phase = "done"
         return None
