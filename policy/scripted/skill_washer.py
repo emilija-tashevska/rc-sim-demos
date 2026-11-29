@@ -23,6 +23,7 @@ import numpy as np
 
 from ..safety import inside
 from . import geom, ik, motion, perception_wide, planner
+from .perception import fixture_points
 from .seat_refine import refine_seat
 from .skill_pocket import _queue, _rgb, _to_survey, look_target, part_mask, plan_look, seat_pose, tool_yaw
 
@@ -48,6 +49,11 @@ SMALL_WASHER_BOLT_CART = os.environ.get("RC_WASHER_BOLT_CART", "0") == "1"
 SMALL_WASHER_PICK_ANGLES = (math.pi / 6, 0.0, -math.pi / 6)
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
+PICK_FIXTURE_GAP = 0.10     # a washer closer than this to the block: fingers open along the block face
+PICK_FIXTURE_MIN = 0.035    # closer still, even those hit it (force stop): no pick
+CARRY_SEG = 6               # M20 carry steps between grip checks (a drop is looked for where it happened)
+BOLT_MISS = 0.02            # a washer centred farther than this from the bolt is not on it
+MAX_FIXES = 2               # post-release re-picks of a washer that missed the standing bolt
 MAX_TRIES = 5             # parts looked at close up before giving up on finding the washer
 CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
 ON_BOLT = re.compile(r"\bwashers?\b.*\b(onto|on to|on top of|over|on|down)\s+(?:the\s+|a\s+)?(?:standing\s+|upright\s+)?(bolt|screw)")
@@ -262,10 +268,11 @@ def grasp_z(size: int) -> float:
     return TABLE_Z + PAD_DROP + max(PAD_CLEAR, thick - 0.003)
 
 
-def plan_pick(q0, xy, size: int, retry: int = 0):
-    yaw = tool_yaw(q0)
-    if size <= 20:
-        yaw += SMALL_WASHER_PICK_ANGLES[retry]
+def plan_pick(q0, xy, size: int, retry: int = 0, yaw: float | None = None):
+    if yaw is None:
+        yaw = tool_yaw(q0)
+        if size <= 20:
+            yaw += SMALL_WASHER_PICK_ANGLES[retry]
     R = ik.rot_topdown(yaw)
     z = grasp_z(size)
     a = motion.move_to(q0, [xy[0], xy[1], LOOK_Z], R)
@@ -341,6 +348,7 @@ class _State:
         self.seat_looks = 0
         self.release = []
         self.carry_grip = None
+        self.carry_rest, self.carry_from, self.fixes = [], None, 0
 
 
 def _state(policy) -> _State:
@@ -525,7 +533,16 @@ def _measure_and_pick(policy, obs, joints):
     if m is None:
         policy._say("washer: no matching washer close up; holding"); policy.phase = "done"; return
     st.washer["xy"], st.size = m["xy"], m["size"]
-    steps = plan_pick(policy._last_q(), st.washer["xy"], st.size, st.attempts)
+    gap, edge = _fixture_edge(policy.fixture, st.washer["xy"]) if policy.fixture is not None else (np.inf, 0.0)
+    if gap < PICK_FIXTURE_MIN:
+        policy._say(f"washer: {[round(v, 3) for v in st.washer['xy']]} is against the fixture; no safe pick")
+        policy.phase = "done"; return
+    yaw = None
+    if gap < PICK_FIXTURE_GAP:
+        policy._say(f"washer: {gap * 1000:.0f} mm from the fixture; fingers along its face")
+        y0 = tool_yaw(policy._last_q())
+        yaw = min((edge, edge + math.pi, edge - math.pi), key=lambda v: abs(math.remainder(v - y0, 2 * math.pi)))
+    steps = plan_pick(policy._last_q(), st.washer["xy"], st.size, st.attempts, yaw=yaw)
     if steps is None:
         policy._say("washer: no pick plan"); policy.phase = "done"; return
     _queue(policy, steps)
@@ -558,6 +575,9 @@ def _check_and_place(policy, obs, joints):
     if seat is None or st.size <= 20:
         st.release = release
         st.carry_grip = grip
+        if st.size <= 20:
+            st.carry_rest = carry
+            return _carry_next(policy, obs, joints)
         _queue(policy, carry)
         policy.skill = _release
     else:
@@ -576,7 +596,105 @@ def _release(policy, obs, joints):
     policy.skill = _finish
 
 
+def _fixture_edge(fixture, xy):
+    """(table-plane distance from xy to the fixture footprint, negative inside; direction of its nearest edge)."""
+    hull = cv2.convexHull(fixture_points(*fixture)[:, :2].astype(np.float32))[:, 0].astype(float)
+    p, best = np.asarray(xy[:2], float), (np.inf, 0.0)
+    for a, b in zip(hull, np.roll(hull, -1, axis=0)):
+        t = np.clip(np.dot(p - a, b - a) / max(np.dot(b - a, b - a), 1e-12), 0.0, 1.0)
+        d = float(np.linalg.norm(p - (a + t * (b - a))))
+        if d < best[0]:
+            best = (d, math.atan2(b[1] - a[1], b[0] - a[0]))
+    inside_ = cv2.pointPolygonTest(hull.astype(np.float32), (float(p[0]), float(p[1])), False) > 0
+    return (-best[0] if inside_ else best[0]), best[1]
+
+
+def _safe(steps) -> bool:
+    return steps is not None and all(inside(q) for q, _g in steps)
+
+
+def _look_local(policy, xy) -> bool:
+    """Lift clear, then a close-up where the thin washer was dropped (it lands within a few cm)."""
+    st = _state(policy)
+    q0 = policy._last_q()
+    p = geom.gripperframe(q0)[:3, 3]
+    up = motion.cart_path(np.asarray(q0, float), [p[0], p[1], max(p[2], CARRY_Z)], ik.rot_topdown(tool_yaw(q0)))
+    if up is None or not _safe(_steps(up, 1.0)):
+        return False
+    prev = st.washer
+    st.washer = {"xy": [float(xy[0]), float(xy[1])]}
+    n = len(policy.queue)
+    _queue(policy, _steps(up, 1.0))
+    if _look_washer(policy) is False:
+        while len(policy.queue) > n:
+            policy.queue.pop()
+        st.washer = prev
+        return False
+    policy._say(f"washer: looking again at {[round(v, 3) for v in xy]}")
+    return True
+
+
+def _carry_next(policy, obs, joints):
+    """Queue the M20 carry CARRY_SEG steps at a time; if the grip opens on the way, look for it right there."""
+    st = _state(policy)
+    p = geom.gripperframe(policy._last_q())[:3, 3]
+    grip = float(obs["proprio"]["gripper"])
+    if st.carry_from is not None and (not HELD[0] < grip < HELD[1] or grip < st.carry_grip - 0.05):
+        at = st.carry_from
+        policy._say(f"washer: dropped on the carry between {[round(float(v), 3) for v in at]} and "
+                    f"{[round(float(v), 3) for v in p[:2]]}")
+        st.carry_rest, st.carry_from = [], None
+        if st.attempts < MAX_ATTEMPTS and _look_local(policy, at):
+            return
+        return _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
+    st.carry_from = [float(p[0]), float(p[1])]
+    if len(st.carry_rest) > CARRY_SEG:
+        _queue(policy, st.carry_rest[:CARRY_SEG])
+        st.carry_rest = st.carry_rest[CARRY_SEG:]
+        policy.skill = _carry_next
+        return
+    _queue(policy, st.carry_rest)
+    st.carry_rest, st.carry_from = [], None
+    policy.skill = _release
+
+
 def _finish(policy, obs, joints):
+    st = _state(policy)
+    if st.goal.get("seat") is None and st.size <= 20 and st.bolt_xy is not None and st.fixes < MAX_FIXES:
+        steps = plan_look(policy._last_q(), st.bolt_xy)
+        if _safe(steps):
+            _queue(policy, steps)
+            st.look_q, st.waits = steps[-1][0], 0
+            policy.skill = _verify_bolt
+            return
+    _done_placing(policy)
+
+
+def _verify_bolt(policy, obs, joints):
+    """Close-up of the bolt after the release: a washer lying on the table beside it slid off; pick it up again."""
+    from .perception import detect_parts
+    st = _state(policy)
+    st.waits += 1
+    if np.abs(np.asarray(joints) - st.look_q).max() > (0.002 if st.waits < 12 else 0.01):
+        policy._hold(3); return
+    try:
+        dets = detect_parts(_rgb(obs), joints, local=True)
+    except Exception:
+        dets = []
+    od = WASHERS[st.size][0]
+    off = [d for d in dets if abs(d["length"] - od) < 0.012 and math.dist(d["xy"][:2], st.bolt_xy[:2]) > BOLT_MISS]
+    policy._say(f"washer: bolt check, {len(off)} washer-sized part(s) off the bolt")
+    if not off or st.attempts >= MAX_ATTEMPTS:
+        return _done_placing(policy)
+    d = min(off, key=lambda d: math.dist(d["xy"][:2], st.bolt_xy[:2]))
+    st.fixes += 1
+    st.washer = {"xy": [float(d["xy"][0]), float(d["xy"][1])]}
+    policy._say(f"washer: slid off the bolt to {[round(v, 3) for v in st.washer['xy']]}; picking it again")
+    if _look_washer(policy) is False:
+        _done_placing(policy)
+
+
+def _done_placing(policy):
     if getattr(policy, "n_goals", None):
         policy.placed += 1
         _to_survey(policy)
