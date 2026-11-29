@@ -26,6 +26,7 @@ MAX_ROUNDS = 8              # re-survey / re-plan / retry rounds per episode
 SEATED = 0.25               # changed fraction at a seat vs the first survey view: a part arrived there
 SEAT_R = {"tray": 0.06}     # seat check radius (m); holes / pockets 0.018
 SEAT_DET = 0.02             # a hole / pocket counts as filled only with a detected part this close to its centre
+SEAT_BESIDE = 0.06          # ... or with none detected this close (a part seated in the fixture is not detected)
 
 
 def seen_xy(joints, p3):
@@ -219,7 +220,8 @@ def seated(p, obs, joints, seats, dets) -> set[str]:
     for s in seats:
         x, y, z = seat_world(p.fixture, s)
         ch = ev.change_at((x, y, z), SEAT_R.get(s, 0.018))
-        on = s == "tray" or any(math.dist(d["xy"], seen_xy(joints, (x, y, z))) < SEAT_DET for d in dets)
+        near = [math.dist(d["xy"], seen_xy(joints, (x, y, z))) for d in dets]
+        on = s == "tray" or any(d < SEAT_DET for d in near) or all(d > SEAT_BESIDE for d in near)
         if ch > SEATED and on:                       # nan (no view of it) is not counted
             out.add(s)
     return out
