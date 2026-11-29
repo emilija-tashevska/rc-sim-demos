@@ -241,7 +241,7 @@ def check_placed(p, obs, joints, dets) -> None:
     if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
             or g.get("kind") not in ("bolt", "nut") or g.get("on") is not None   # a washer over a bore reads as empty
             or p.fixture is None or step > CHECK_UNTIL
-            or not perception.view_settled(joints, perception.SURVEY_Q, after_release=True)):
+            or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
         return
     if g["seat"] in fb.setdefault("rechecked", set()):    # one immediate retry per goal: a second can grab the wrong part
         return
