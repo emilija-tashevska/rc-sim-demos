@@ -47,11 +47,12 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
+THIN_ATTEMPTS = 6           # a pinched M20 often squirts out on the lift; each retry turns the chord
 THIN_CLEAR = 0.03           # washer bottom this far over the block during a thin-washer carry
 THIN_GAP = 0.003            # release height for a thin washer: a few degrees of tip in the pinch must not touch the block
 THIN_SLOW = 0.006           # m per step for a thin washer's last descent (less time in the pinch)
 THIN_STEP = 0.004            # m per step for straight moves holding a thin (M20) washer
-RETRY_YAW = (0.0, math.radians(11.25), math.radians(-5.6))   # pick chord per attempt (the rim is a 16-sided ring)
+RETRY_YAW = (0.0, math.radians(11.25), math.radians(-5.6), math.radians(5.6), math.radians(-11.25), math.radians(16.9))   # pick chord per attempt (the rim is a 16-sided ring)
 MAX_TRIES = 5
 MAX_FIXES, FIX_TOL = 2, 0.0035
 SEARCH_PIXELS = ((460, 255), (180, 255))     # survey-image pixels hidden by the gripper fingers             # parts looked at close up before giving up on finding the washer
@@ -352,10 +353,14 @@ def _bolt_size(det, text: str = "") -> int:
     return 16 if L < 0.035 else 24 if L < 0.05 else 30
 
 
+def _max_attempts(st) -> int:
+    return THIN_ATTEMPTS if st.size <= 20 else MAX_ATTEMPTS
+
+
 def run(policy, goal: dict, obs, joints):
     """Start the washer skill for goal = {part: washer detection, seat: bore_mXX | None, kind: washer, on: ...}."""
     st = _state(policy)
-    if st.attempts >= MAX_ATTEMPTS:
+    if st.attempts >= _max_attempts(st):
         policy._say("washer: out of attempts"); policy.phase = "done"; return None
     st.goal, st.washer = goal, dict(goal["part"])
     st.alts, st.tried = [d for d in goal.get("alts", ()) if not any(_same(d, t) for t in st.tried)], []
@@ -566,8 +571,8 @@ def _check_and_place(policy, obs, joints):
     st = _state(policy)
     grip = float(obs["proprio"]["gripper"])
     if not HELD[0] < grip < HELD[1]:
-        policy._say(f"washer: grasp missed (gripper {grip:.2f}); attempt {st.attempts}/{MAX_ATTEMPTS}")
-        _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
+        policy._say(f"washer: grasp missed (gripper {grip:.2f}); attempt {st.attempts}/{_max_attempts(st)}")
+        _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
         return
     seat = st.goal.get("seat")
     if seat is None:
@@ -576,11 +581,8 @@ def _check_and_place(policy, obs, joints):
     else:
         sx, sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
         xy, bottom = st.seat_xy.get(seat, [sx, sy]), top_z + _release_gap(st.size)
-    if st.size <= 20:   # a pinched M20 slowly tips out of the pads: carry straight to the target measured before the pick
-        policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); short carry to the target")
-        return _place(policy, xy, bottom)
     policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); close-up of the target before the release")
-    look = plan_held_look(policy._last_q(), xy, seat, policy.fixture, st.bolt, st.size)
+    look = plan_held_look(policy._last_q(), xy, seat, policy.fixture, st.bolt, st.size, _carry_z(policy, bottom))
     if look is not None:
         _queue(policy, look)
         st.look_q, st.waits, st.pre_tries = look[-1][0], 0, 0
@@ -589,7 +591,7 @@ def _check_and_place(policy, obs, joints):
     _place(policy, xy, bottom)
 
 
-def plan_held_look(q0, xy, seat, fixture, bolt, size: int = 33):
+def plan_held_look(q0, xy, seat, fixture, bolt, size: int = 33, carry_z: float = CARRY_Z):
     """Holding the washer: lift, then the bore (or the standing bolt's tip) close up, so the target is re-measured
     just before the release (the first measurement was made before the pick)."""
     if seat is None:
@@ -603,7 +605,7 @@ def plan_held_look(q0, xy, seat, fixture, bolt, size: int = 33):
         if thin and dyaw:
             continue
         R = ik.rot_topdown(tool_yaw(q0) + dyaw)
-        up = motion.cart_path(np.asarray(q0, float), [p[0], p[1], CARRY_Z], ik.rot_topdown(tool_yaw(q0)))
+        up = motion.cart_path(np.asarray(q0, float), [p[0], p[1], carry_z], ik.rot_topdown(tool_yaw(q0)))
         if up is None:
             return None
         lp, R = look_target(xy, tool_yaw(q0) + dyaw, z, dist=dist * k, **({"pixel": pixel} if pixel else {}))
@@ -624,7 +626,7 @@ def _pre_release(policy, obs, joints):
     seat = st.goal.get("seat")
     if not HELD[0] < float(obs["proprio"]["gripper"]) < HELD[1]:
         policy._say("washer: dropped on the carry; surveying again")
-        return _to_survey(policy, "survey" if st.attempts < MAX_ATTEMPTS else "done")
+        return _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
     if seat is None:
         L, hh, _af, _d = BOLTS[st.bolt["size"]]
         bottom = TABLE_Z + hh + L - OVER_TIP
@@ -656,14 +658,20 @@ def _pre_release(policy, obs, joints):
     _place(policy, xy, bottom)
 
 
+def _carry_z(policy, bottom):
+    """Gripperframe carry height; a thin washer goes just over the block (or the bolt tip) so it is held for less time."""
+    st = _state(policy)
+    if st.size > 20:
+        return CARRY_Z
+    top = max(seat_pose(policy.fixture, s_)[3] for s_ in ("bore_m16", "bore_m24", "bore_m30"))
+    return min(CARRY_Z, max(bottom, top) + THIN_CLEAR + grasp_z(st.size) - TABLE_Z)
+
+
 def _place(policy, xy, bottom):
     st = _state(policy)
     st.placed_at = list(xy)
     q0 = policy._last_q()
-    carry = CARRY_Z
-    if st.size <= 20:   # low carry: just over the block (or the bolt tip) so the thin washer is held for less time
-        top = max(seat_pose(policy.fixture, s_)[3] for s_ in ("bore_m16", "bore_m24", "bore_m30"))
-        carry = min(CARRY_Z, max(bottom, top) + THIN_CLEAR + grasp_z(st.size) - TABLE_Z)
+    carry = _carry_z(policy, bottom)
     steps = next((s_ for s_ in (plan_place(q0, xy, bottom, st.size, yaw=tool_yaw(q0) + d, carry_z=carry,
                                                        slow=0.003 if st.size > 20 else THIN_SLOW)
                                 for d, _k in LOOK_VARIANTS
@@ -709,7 +717,7 @@ def _verify(policy, obs, joints):
     policy._say(f"washer: placed check {None if m is None else [round(v, 4) for v in m['xy']]} vs {[round(v, 4) for v in tgt]}"
                 f" err {None if err is None else round(1000 * math.hypot(*err), 1)} mm"
                 f" (od {None if m is None else round(m['od'], 4)}, off {None if m is None else round(m['off'], 4)})")
-    if err is None and st.attempts < MAX_ATTEMPTS:
+    if err is None and st.attempts < _max_attempts(st):
         policy._say(f"washer: not over {seat} after the place; surveying again")   # dropped on the carry
         st.placed_at = None
         return _to_survey(policy)
