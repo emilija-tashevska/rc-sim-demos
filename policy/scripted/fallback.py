@@ -240,8 +240,11 @@ def check_placed(p, obs, joints, dets) -> None:
             or p.fixture is None or step > CHECK_UNTIL
             or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
         return
+    if g["seat"] in fb.setdefault("rechecked", set()):    # one immediate retry per goal: a second can grab the wrong part
+        return
     if g["seat"] not in seated(p, obs, joints, [g["seat"]], dets):
         p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
+        fb["rechecked"].add(g["seat"])
         p.placed -= 1
 
 
