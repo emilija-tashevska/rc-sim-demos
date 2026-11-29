@@ -233,7 +233,7 @@ def check_placed(p, obs, joints, dets) -> None:
     """Back at the survey pose after a skill counted a placement: if the wrist view shows its seat still empty, un-count
     it so the re-plan targets the same goal again right away (with the next goal["attempt"])."""
     g, fb, step = p.goal, p.fb, int(obs.get("step") or 0)
-    if (g is None or p.placed <= len(p.done_goals) or g["seat"] == "tray" or fb is None or fb.get("ref") is None
+    if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
             or p.fixture is None or step > RETRY_UNTIL
             or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
         return
