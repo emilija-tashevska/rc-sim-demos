@@ -250,6 +250,10 @@ def plan_insert(q0, fixture, kind: str, seat: str | None = None, slow: float = 0
     ty = tool_yaw(q0)
     yaw = nearest_yaw(flat, ty)
     R = ik.rot_topdown(yaw)
+    if kind == "nut_m30" and seat == "hex_m30" and xy is not None:
+        # The closed pads hold an M30 nut 0.7 mm along gripperframe +y from the tool axis.
+        # Compensate in the rotated tool frame, rather than shifting the measured pocket.
+        sx, sy = np.asarray([sx, sy]) - .0007 * R[:2, 1]
     p = geom.gripperframe(q0)[:3, 3]
     q = np.asarray(q0, float)
     out = []
@@ -568,7 +572,8 @@ def _look_pocket_and_insert(policy, obs, joints) -> None:
         policy._hold(3); return
     sx, sy, flat, _, _ = seat_pose(policy.fixture, st.seat)
     m = measure_pocket(_rgb(obs), joints, (sx, sy), flat, st.seat)
-    min_shift = 0.0 if st.variant >= 2 else POCKET_MIN_SHIFT      # a retry trusts any good pocket fit
+    precise = st.target["kind"] == "nut_m30" and st.seat == "hex_m30"
+    min_shift = 0.0 if st.variant >= 2 or precise else POCKET_MIN_SHIFT
     ok = m is not None and m["score"] < POCKET_MAX_COST and min_shift < m["shift"] < POCKET_MAX_SHIFT
     policy._say(f"pocket: {st.seat} close-up {None if m is None else _fmt(m)} -> {'use' if ok else 'ignore'}")
     _insert(policy, st, m["xy"] if ok else None)
@@ -639,6 +644,11 @@ def _pocket_model(seat: str, n: int = 24) -> list[tuple[np.ndarray, float]]:
 def measure_pocket(rgb: np.ndarray, joints, xy_guess, flat_yaw: float, seat: str, span: float = 0.008):
     """Fit the pocket's hex edges (chamfer matching on Canny edges) near the expected pose. Returns
     {xy, flat_yaw, score (mean edge distance, px), shift (m)} or None."""
+    if seat == "hex_m30":
+        from .pocket_edges import measure
+        precise = measure(rgb, joints, xy_guess, flat_yaw, seat)
+        if precise is not None:
+            return precise
     T, f = geom.wrist_camera(joints), geom.focal("wrist")
     grey = cv2.GaussianBlur(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), (3, 3), 0)
     edges = cv2.Canny(grey, 30, 90)
