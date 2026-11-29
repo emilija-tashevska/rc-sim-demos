@@ -663,14 +663,17 @@ def plan_lay_down(q0, t: dict, bore: str, fixture, stationary=()):
         d = h * math.cos(LAY_ELEV) + np.array([0.0, 0.0, math.sin(LAY_ELEV)])
         Rr = _rot_between(u, d)
         R_lay = Rr @ R
-        for shift in (0.06, 0.0, 0.10):
+        # A leaning grasp can catch the head instead of the upper shank. Its landing
+        # prediction is then short by several cm; leave room for the subsequent head grasp.
+        shifts = (0.12, 0.16, 0.10) if t["mode"] == "leaning" else (0.06, 0.0, 0.10)
+        for shift in shifts:
             dest = gf0[:2] + away * shift
             head_xy = dest + (d * reach)[:2]
             land = head_xy - h[:2] * 0.5 * L                    # it pivots on the head and falls back along -h
             ends = (head_xy, head_xy - h[:2] * L)
             if not (VIEW_X[0] <= land[0] <= VIEW_X[1] and VIEW_Y[0] <= land[1] <= VIEW_Y[1]):
                 continue
-            if min(fixture_gap(fixture, e) for e in ends) < 0.04:
+            if min(fixture_gap(fixture, e) for e in ends) < (0.06 if t["mode"] == "leaning" else 0.04):
                 continue
             if any(math.dist(land, xy) < 0.10 for xy in stationary):
                 continue
@@ -719,6 +722,26 @@ def orient_by(det: dict, head_dir: float) -> dict:
     return d
 
 
+def laid_endpoints(det, joints, bore, plane_dz=.01):
+    """Undo height parallax in a laid bolt's head/tip endpoints before choosing a grasp.
+
+    The detector projects both onto one low plane. In the tilted post-lay view,
+    the head's top is much higher and its apparent endpoint can be centimetres out.
+    """
+    if det.get("head_plane_refined") or "head_end" not in det or "tail_end" not in det:
+        return det
+    b = BOLTS[bore]
+    T, f = geom.wrist_camera(joints), geom.focal("wrist")
+    points = np.array([[*det[k], TABLE_Z + plane_dz] for k in ("head_end", "tail_end")])
+    uv, _ = geom.project(T, f, points)
+    head = geom.to_plane(T, f, uv[:1], TABLE_Z + b["af"])[0, :2]
+    tail = geom.to_plane(T, f, uv[1:], TABLE_Z + b["d"])[0, :2]
+    axis = head - tail
+    yaw = float(math.atan2(axis[1], axis[0]))
+    return dict(det, head_end=head.tolist(), tail_end=tail.tolist(), xy=((head + tail) / 2).tolist(),
+                length=float(np.linalg.norm(axis)), head_yaw=yaw, axis_yaw=yaw, head_plane_refined=True)
+
+
 class HoleRun:
     """One bolt -> bore goal. States: look (close-up) -> grasp -> check (head / shank / nothing, probes) -> insert."""
 
@@ -751,6 +774,7 @@ class HoleRun:
         self.state = "start"
         self.info = None
         self.look_q = None
+        self.lay_views = 0
 
     def say(self, msg):
         self.p._say(f"hole skill: {msg}")
@@ -854,8 +878,9 @@ class HoleRun:
         self.push(lay)
         self.lay_xy = np.asarray(t.get("dest", t["xy"]), float)
         self.head_dir = t.get("head_dir")
+        self.lay_views = 0
         look = inspect_path(self.p._last_q(), self.lay_xy)
-        if look is not None:            # look where it should have landed, close up
+        if look is not None:
             self.push([(q, 1.0) for q in look]); self.p._hold(4, 1.0)
             self.look_q = look[-1]
             self.state = "laylook"
@@ -863,6 +888,48 @@ class HoleRun:
         from . import perception
         self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
         self.state = "resurvey"
+
+    def _look_laid(self, xy):
+        """Restore a top-down camera after the tilted lay-down, then vary its azimuth if needed."""
+        from .skill_pocket import look_target
+        if self.lay_views >= 3:
+            return False
+        q0 = self.p._last_q()
+        T = geom.gripperframe(q0)
+        height = max(T[2, 3], CARRY_Z + .04)
+        up = motion.cart_path(q0, [*T[:2, 3], height], T[:3, :3])
+        if up is None or not all(_safe(q) for q in up):
+            return False
+        q = up[-1] if up else q0
+        yaw = _tool_yaw(q0) + (math.pi / 2 if self.lay_views else 0.0)
+        b = BOLTS[self.bore]
+        for delta in (0.0, math.pi):
+            # Keep the open pads above even an occupied fixture while changing view.
+            p, R = look_target(xy, yaw + delta, TABLE_Z + b["af"] * .7, dist=.40)
+            turn = pose_path(q, [*T[:2, 3], height], R)
+            if turn is None:
+                continue
+            across = motion.move_to(turn[-1] if turn else q, [*p[:2], height], R)
+            if not across:
+                continue
+            down = motion.cart_path(across[-1], p, R)
+            if down is None:
+                continue
+            look = up + turn + across + down
+            if look and all(_safe(q) for q in look):
+                self.push([(q, 1.0) for q in look]); self.p._hold(4, 1.0)
+                self.look_q = look[-1]
+                self.lay_views += 1
+                self.state = "laylook"
+                return True
+        return False
+
+    def _whole_laid(self, det):
+        b = BOLTS[self.bore]
+        length = b["length"] + b["head"]
+        return (.75 * length <= det["length"] <= 1.35 * length
+                and .5 * b["af"] <= det["width"] <= 1.4 * b["af"]
+                and (not det.get("cut", False) or .85 * length <= det["length"] <= 1.2 * length))
 
     def _laylook(self, obs, joints, grip):
         """Close-up at the predicted landing spot of a laid-down bolt; the survey pose is the fallback."""
@@ -872,21 +939,30 @@ class HoleRun:
         rgb = _rgb(obs)
         dets = perception.detect_parts(rgb, joints, local=True)
         near = self._lay_candidates(dets, 0.10)
-        if not near:
-            self.say(f"laid bolt not in the close-up at {np.round(self.lay_xy, 3).tolist()}; trying the survey")
+        b = BOLTS[self.bore]
+        whole = [d for d in near if self._whole_laid(d)]
+        plane_dz = .01
+        if not whole:
+            for local, contrast in ((True, 20), (False, 20), (True, 12)):
+                soft = perception.detect_parts(rgb, joints, plane_dz=.7 * b["af"],
+                                               local=local, local_contrast=contrast)
+                whole = [d for d in self._lay_candidates(soft, .12) if self._whole_laid(d)]
+                if len(whole) == 1:
+                    plane_dz = .7 * b["af"]
+                    break
+        if len(whole) != 1:
+            # A fragment is useful for aiming another view, never for locating the bolt's head.
+            aim = min(near, key=lambda d: math.dist(d["xy"], self.lay_xy))["xy"] if near else self.lay_xy
+            if self._look_laid(aim):
+                self.say("laid bolt silhouette incomplete or ambiguous; measuring from another top-down view")
+                return
+            self.say(f"laid bolt not fully visible near {np.round(self.lay_xy, 3).tolist()}; trying the survey")
             self.p._push(motion.joint_path(self.p._last_q(), perception.SURVEY_Q), 1.0); self.p._hold(6, 1.0)
             self.state = "resurvey"; return
-        t = dict(min(near, key=lambda d: math.dist(d["xy"], self.lay_xy)))
-        b = BOLTS[self.bore]
-        if not self.reacquire and t["length"] < 0.7 * (b["length"] + b["head"]):
-            soft = self._lay_candidates(perception.detect_parts(rgb, joints, local=True, local_contrast=20), 0.10)
-            credible = [d for d in soft if 0.045 < d["length"] < 0.145 and 0.012 < d["width"] < 0.058
-                        and d["length"] > 1.5 * d["width"] and d["length"] > t["length"] * 1.25 and not d["cut"]]
-            if len(credible) == 1:
-                near = credible
-                t = dict(credible[0])
+        t = dict(whole[0])
         if getattr(self, "head_dir", None) is not None:
             t = orient_by(t, self.head_dir)
+        t = laid_endpoints(t, joints, self.bore, plane_dz)
         self.say(f"laid bolt found close up at {[round(v, 3) for v in t['xy']]} (len {t['length']:.3f}, "
                  f"head {math.degrees(t['head_yaw']):.0f} deg)")
         if len(near) == 1:
@@ -907,6 +983,9 @@ class HoleRun:
             near = self._lay_candidates(dets, 0.32)
             widened = bool(near)
         if not near:
+            if self._look_laid(self.lay_xy):
+                self.say("laid bolt missing in survey; measuring from a safe top-down view")
+                return
             self._back_to_survey(f"laid bolt not found near {np.round(self.lay_xy, 3).tolist()}; surveying again"); return
         self.det = dict(min(near, key=lambda d: math.dist(d["xy"], self.lay_xy)))
         self.say(f"laid bolt found at {[round(v, 3) for v in self.det['xy']]} (len {self.det['length']:.3f})")
@@ -998,6 +1077,7 @@ class HoleRun:
                  f"head {math.degrees(t['head_yaw']):.0f} deg (survey {math.degrees(t0['head_yaw']):.0f})")
         if getattr(self, "head_dir", None) is not None:      # we laid it down: we know which end is the head
             t = orient_by(t, self.head_dir)
+            t = laid_endpoints(t, joints, self.bore)
         if not self.trust_seat:
             self.bore = self.seat = bore_for(t)
         elif len(near) == 1 and why == "found":
@@ -1017,6 +1097,11 @@ class HoleRun:
         self.say(f"close-up measured {measured}; waiting for grip confirmation")
 
     def _grasp(self, det, head_flip: bool = False):
+        if getattr(self, "lay_xy", None) is not None and not self._whole_laid(det):
+            if not self._look_laid(det["xy"]):
+                self._count_try()
+                self._back_to_survey("refusing to grasp a partial laid-bolt silhouette")
+            return
         if self.flip_once and getattr(self, "head_dir", None) is None:   # retry 1: the other end is the head
             head_flip = not head_flip
         self.flip_once = False

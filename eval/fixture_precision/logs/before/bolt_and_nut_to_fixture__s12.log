@@ -1,0 +1,55 @@
+[scripted] vlm planner off (no weights / GPU)
+[scripted] wrist mount correction: 0.0 deg
+[scripted] fixture at (0.550, 0.015) yaw -99.7 deg (fit 0.959, 3.3s)
+[scripted] goal seats changed: {'bore_m16': 0.57, 'hex_m30': 0.83}
+[scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': 'small', 'dest': 'hole'}, {'kind': 'nut', 'size': None, 'qual': None, 'dest': 'pocket'}]
+[scripted] survey: 6 parts, 2 bolt candidates; measuring close up
+[scripted] close-up [0.606, -0.505]: length 0.087 -> 0.095
+[scripted] close-up [0.613, -0.272]: length 0.060 -> 0.065
+[scripted] plan (0/2 placed): bolt M16 @(0.804,-0.321) -> bore_m16; nut M30 @(0.812,-0.249) -> hex_m30
+[scripted] hole skill: bolt 252 mm from the fixture: checking for a standing bolt (pads closed 38 mm up)
+[scripted] hole skill: nothing 38 mm up (gripper 0.073): the bolt lies
+[scripted] hole skill: close-up disagreed with the survey on the axis; using the survey: [0.804, -0.321] len 0.023 head 118 deg (survey 118)
+[scripted] hole skill: bolt [0.804, -0.321] -> bore_m16; head 118 deg; grasp plan ok
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (1/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (2/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (3/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: no head in the grip; looking again
+[scripted] survey: 6 parts, 2 bolt candidates; measuring close up
+[scripted] close-up [0.606, -0.505]: length 0.088 -> 0.095
+[scripted] close-up [0.612, -0.272]: length 0.057 -> 0.066
+[scripted] plan (0/2 placed): bolt M16 @(0.809,-0.302) -> bore_m16; nut M30 @(0.812,-0.250) -> hex_m30
+[scripted] hole skill: bolt 241 mm from the fixture: checking for a standing bolt (pads closed 38 mm up)
+[scripted] hole skill: nothing 38 mm up (gripper 0.073): the bolt lies
+[scripted] hole skill: close-up disagreed with the survey on the axis; using the survey: [0.809, -0.302] len 0.023 head -109 deg (survey -109)
+[scripted] hole skill: bolt [0.809, -0.302] -> bore_m16; head -109 deg; grasp plan ok
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (1/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (2/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (3/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: nothing at the other end; grasping the detected head end
+[scripted] hole skill: bolt [0.809, -0.302] -> bore_m16; head -109 deg; grasp plan ok
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (1/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (2/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: closed on nothing at head end; probing inward (3/3)
+[scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 0
+[scripted] hole skill: no head in the grip; looking again
+[scripted] check bore_m16: dets near (dist, len, width, hole) []
+[scripted] check hex_m30: dets near (dist, len, width, hole) []
+[scripted] check: goal seats ['bore_m16', 'hex_m30'] filled []; placed 0/2; round 0
+[scripted] fallback: planner goal bolt at [0.811, -0.295] -> bore_m16 (try 1)
+[scripted] fallback: grasp missed (gripper 0.07)
+[scripted] fallback: planner goal bolt at [0.811, -0.295] -> bore_m16 (try 2)
+[scripted] fallback: grasp missed (gripper 0.07)
+[scripted] fallback: planner goal -> bore_m16: no more tries / no plan; on to the next goal
+[scripted] survey: 6 parts, 2 bolt candidates; measuring close up

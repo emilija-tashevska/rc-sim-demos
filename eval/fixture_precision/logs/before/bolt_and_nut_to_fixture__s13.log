@@ -1,0 +1,37 @@
+[scripted] vlm planner off (no weights / GPU)
+[scripted] wrist mount correction: 0.0 deg
+[scripted] fixture at (0.629, -0.036) yaw -109.0 deg (fit 0.976, 3.3s)
+[scripted] goal seats changed: {'bore_m16': 0.67, 'bore_m24': 0.17, 'hex_m30': 0.72}
+[scripted] fallback: named parts [{'kind': 'nut', 'size': None, 'qual': None, 'dest': 'pocket'}, {'kind': 'bolt', 'size': None, 'qual': 'small', 'dest': 'hole'}]
+[scripted] survey: 3 parts, 2 bolt candidates; measuring close up
+[scripted] close-up [0.606, -0.323]: length 0.080 -> 0.082
+[scripted] plan (0/1 placed): nut M30 @(0.809,-0.259) -> hex_m30
+[scripted] pocket: attempt 0: nut at [0.809, -0.259] -> hex_m30; look 18 steps
+[scripted] pocket: close-up {'xy': [0.8107069143593673, -0.25095265321475013], 'flat_yaw': 0.4189, 'kind': 'nut_m30', 'iou': 0.9692}
+[scripted] pocket: holding the nut (gripper 0.36); looking at hex_m30: 32 steps
+[scripted] pocket: hex_m30 close-up {'xy': [0.673094992861686, -0.13311739379303672], 'flat_yaw': -0.3316, 'score': 1.2628, 'shift': 0.0047} -> use
+[scripted] pocket: insert into hex_m30: 60 steps
+[scripted] survey: 2 parts, 2 bolt candidates; measuring close up
+[scripted] close-up [0.606, -0.324]: length 0.079 -> 0.081
+[scripted] wide look: the goal picture is not explained by 2 survey parts; 2 extra views
+[scripted] wide look: [2, 6, 1] parts per view -> 7 merged
+[scripted] goal copy: (none)
+[scripted] plan (1/1 placed): (none)
+[scripted] check bore_m16: dets near (dist, len, width, hole) []
+[scripted] check hex_m30: dets near (dist, len, width, hole) []
+[scripted] check: goal seats ['bore_m16', 'hex_m30'] filled []; placed 1/1; round 0
+[scripted] check: the planner sees no part left to place; not retrying
+[scripted] fallback: planner goal nut at [0.809, -0.259] -> hex_m30 (try 1)
+[scripted] fallback: grasp missed (gripper 0.07)
+[scripted] fallback: planner goal nut at [0.809, -0.259] -> hex_m30 (try 2)
+[scripted] fallback: grasp missed (gripper 0.07)
+[scripted] fallback: planner goal -> hex_m30: no more tries / no plan; on to the next goal
+[scripted] survey: 2 parts, 2 bolt candidates; measuring close up
+[scripted] close-up [0.606, -0.324]: length 0.077 -> 0.082
+[scripted] wide look: the goal picture is not explained by 2 survey parts; 2 extra views
+[scripted] wide look: [2, 6, 1] parts per view -> 7 merged
+[scripted] goal copy: (none)
+[scripted] plan (2/2 placed): (none)
+[scripted] check bore_m16: dets near (dist, len, width, hole) []
+[scripted] check hex_m30: dets near (dist, len, width, hole) []
+[scripted] check: goal seats ['bore_m16', 'hex_m30'] filled []; placed 2/2; round 0

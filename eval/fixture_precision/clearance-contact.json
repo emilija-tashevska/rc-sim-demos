@@ -1,0 +1,82 @@
+{
+  "purpose": "Controlled recovery-only diagnostic, before the final outward lay-down clearance change; not the final candidate.",
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 1,
+  "profile": "eval",
+  "protective_stop": {
+    "limit": "tcp_force_n",
+    "value": 167.2,
+    "step": 931
+  },
+  "contacts": [
+    {
+      "geoms": [
+        "fixture_box_113",
+        ""
+      ],
+      "bodies": [
+        "fixture",
+        "gripper/left_coupler"
+      ],
+      "pos": [
+        0.7113302680894069,
+        -0.10806902116920976,
+        0.11485841087899776
+      ],
+      "force": [
+        39.17305976992943,
+        -4.41776505902305,
+        15.027109604829286,
+        -0.022017418438402065,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "geoms": [
+        "fixture_box_113",
+        ""
+      ],
+      "bodies": [
+        "fixture",
+        "gripper/left_coupler"
+      ],
+      "pos": [
+        0.7130837234571812,
+        -0.1074872221032387,
+        0.1149118925166266
+      ],
+      "force": [
+        27.754659754001214,
+        -3.1422344906601793,
+        10.64332962968107,
+        -0.015594781925256164,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "geoms": [
+        "fixture_box_113",
+        ""
+      ],
+      "bodies": [
+        "fixture",
+        "gripper/left_coupler"
+      ],
+      "pos": [
+        0.7115245874121454,
+        -0.10715221446363246,
+        0.11489928870102663
+      ],
+      "force": [
+        30.486227716126354,
+        -3.4419913550075045,
+        11.693623014388862,
+        -0.01713834639999263,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
