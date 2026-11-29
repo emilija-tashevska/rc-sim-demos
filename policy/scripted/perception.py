@@ -143,6 +143,15 @@ def table_mask(T_cam, f, margin: float = 0.01) -> np.ndarray:
 
 
 SURVEY_Q = (-2.907, -1.663, -1.732, -1.318, 1.571, 0.627)   # gripperframe (0.75, 0, 0.40) top-down: sees the whole spawn area
+
+
+def view_settled(joints, target, after_release: bool = False) -> bool:
+    """The unloaded wrist can settle with a small roll error after a fixture release.
+
+    Projection uses measured joints for the resulting image.
+    """
+    error = np.abs(np.asarray(joints) - target)
+    return error[:5].max() <= 0.01 and error[5] <= (0.25 if after_release else 0.01)
 _ROBOT = None
 
 
@@ -154,27 +163,33 @@ def _robot_mask() -> np.ndarray:
     return _ROBOT
 
 
-def detect_parts(rgb: np.ndarray, joint_pos, fixture_pose=None, plane_dz: float = 0.01, local: bool = False):
+def detect_parts(rgb: np.ndarray, joint_pos, fixture_pose=None, plane_dz: float = 0.01, local: bool = False,
+                 near_fixture: bool = False, local_contrast: int = 35):
     """Grey parts on the table in a top-down wrist image. Returns a list of dicts in base frame:
     xy (centroid), axis_yaw (long axis), length, width, area (m^2), ring (has a hole), pixels."""
     T, f = geom.wrist_camera(joint_pos), geom.focal("wrist")
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     s, v = hsv[..., 1].astype(int), hsv[..., 2].astype(int)
-    excl = _robot_mask().copy() | cv2.dilate(cyan_mask(rgb), np.ones((9, 9), np.uint8)).astype(bool)
+    cyan = cyan_mask(rgb)
+    if not near_fixture:
+        cyan = cv2.dilate(cyan, np.ones((9, 9), np.uint8))
+    excl = _robot_mask().copy() | cyan.astype(bool)
     excl |= ~table_mask(T, f)
     table_v = np.median(v[~excl])
     if local:   # close-up: brighter than the table around it (the arm's shadow can cover the part)
         vb = v.astype(np.uint8).copy(); vb[excl] = int(table_v)
         bg = cv2.medianBlur(vb, 61).astype(int)
-        cand = ((v > bg + 35) & (s < 75) & ~excl).astype(np.uint8)
+        cand = ((v > bg + local_contrast) & (s < 75) & ~excl).astype(np.uint8)
     else:
         cand = ((v > table_v + 45) & (s < 75) & ~excl).astype(np.uint8)
     cand = cv2.morphologyEx(cand, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     cand = cv2.morphologyEx(cand, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(cand, 8)
     border = cv2.dilate(excl.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-    border[:3, :] = border[-3:, :] = True
-    border[:, :3] = border[:, -3:] = True
+    edge = np.zeros_like(border)
+    edge[:3, :] = edge[-3:, :] = True
+    edge[:, :3] = edge[:, -3:] = True
+    border |= edge
     out = []
     for k in range(1, n):
         if stats[k, cv2.CC_STAT_AREA] < 25:
@@ -207,5 +222,6 @@ def detect_parts(rgb: np.ndarray, joint_pos, fixture_pose=None, plane_dz: float 
                     "length": float(proj.max() - proj.min()),
                     "width": float(perp.max() - perp.min()), "hole": hole, "pixels": int(len(xs)),
                     "uv": [float(xs.mean()), float(ys.mean())],
+                    "edge_cut": bool(edge[ys, xs].any()),
                     "cut": bool(border[ys, xs].any())})   # touches the view edge / robot / fixture: may be partly hidden
     return out

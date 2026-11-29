@@ -18,7 +18,7 @@ The organisers' zip of it may be newer.
 | `policy/example.py` | The organisers' tiny example policy, kept for reference |
 | `rc_sdk/` | The organisers' SDK. It serves `/healthz`, `/readyz`, `/act` around the class (judging uses the image's own copy) |
 | `scripts/pre_submit.py` | Runs the organisers' static checks and offline `scripts/selftest.py` |
-| `training/scripts/modal_train.py` | Fine-tunes `lerobot/smolvla_base` on `w3joe/reality-check-dataset` (90 real-arm episodes) on Modal, with LeRobot 0.7.0 = the judging image's version |
+| `training/scripts/modal_train.py` | Fine-tunes `lerobot/smolvla_base` on the dataset named by `--dataset` (HF Hub) or `--mix` (merged on the Modal Volume), with LeRobot 0.7.0 = the judging image's version |
 | `training/scripts/modal_eval.py` | `evaluate`: their sim + our policy (offline) + their runner on one Modal GPU, with scores and videos. `upload`: the selftest, then a public Hugging Face upload |
 | `STATUS.md` | Where we are, the plan, who's doing what |
 | `docs/` | The team briefing (also written to be handed to coding agents such as Devin) |
@@ -31,9 +31,9 @@ See [`STATUS.md`](STATUS.md): results so far, what's training, the plan, and wha
 pip install modal && modal setup                          # once
 modal secret create huggingface HF_TOKEN=...              # once; a read token is enough for training
 cd training/scripts
-modal run modal_train.py::inspect_data                    # no GPU: prints the dataset's features
-modal run modal_train.py::train --tag smoke --steps 20 --save-freq 20
-modal run --detach modal_train.py::train --tag rc-smolvla-v1 --steps 6000
+modal run modal_train.py::inspect_data --dataset digital-twins-rc/rc-real-002-clean-tray@main  # no GPU: prints the dataset's features
+modal run modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag smoke --steps 20 --save-freq 20
+modal run --detach modal_train.py::train --dataset digital-twins-rc/rc-real-002-clean-tray@main --tag rc-smolvla-v1 --steps 6000
 ```
 
 ## Submitting
@@ -41,7 +41,9 @@ The judged repo must be **public**, Python only, with `manifest.json` at the roo
 This repo is private, so either make it public at submit time, or push the submitted commit to a fresh public repo:
 `git push <public-remote> HEAD:main`. The weights go in a **public, ungated** Hugging Face model repo, never in git.
 
-1. Pin the policy commit and HF revision. Download the exact model revision into a local directory outside this repo.
+1. Pin the policy commit and the full HF commit SHA, not `main` or a timestamp alone.
+   See [publishing weights](docs/04-work-packages.md#e-packaging-the-weights-for-weights) for tags and provenance.
+   Download the exact model revision into a local directory outside this repo.
    Keep the `policy/` and `smolvlm2/` safetensors and processor/tokenizer files, but omit unused `smolvlm2/onnx/`
    exports. If already present on HF, delete the ONNX files in the **next** model revision; excluding them from a
    local download or upload alone doesn't clean the remote snapshot. The judged policy does not use ONNX Runtime.
