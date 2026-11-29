@@ -330,6 +330,7 @@ def next_goal(p, goal, goals=(), obs=None):
     if nxt is None:
         p.phase = "done"
         return None
+    p.goal = nxt                                 # the policy credits a placement to p.goal
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
         tried = p.fb.setdefault("attempts", {}).setdefault(nxt["seat"], set())
         step = int((obs or {}).get("step") or 0)
