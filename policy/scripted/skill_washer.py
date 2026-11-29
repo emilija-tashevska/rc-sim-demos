@@ -581,6 +581,9 @@ def _check_and_place(policy, obs, joints):
     else:
         sx, sy, _yaw, top_z, _floor = seat_pose(policy.fixture, seat)
         xy, bottom = st.seat_xy.get(seat, [sx, sy]), top_z + _release_gap(st.size)
+    if st.size <= 20:   # the held close-up move hits the block (tcp force stop) or tips the M20 out: carry straight
+        policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); short carry to the target")
+        return _place(policy, xy, bottom)
     policy._say(f"washer: holding M{st.size} (gripper {grip:.2f}); close-up of the target before the release")
     look = plan_held_look(policy._last_q(), xy, seat, policy.fixture, st.bolt, st.size, _carry_z(policy, bottom))
     if look is not None:
