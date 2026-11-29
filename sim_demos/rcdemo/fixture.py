@@ -5,11 +5,14 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from rc_engine.embodiment import HOME_Q
+from rc_engine.tasks.tabletop import SPAWN_X, SPAWN_Y
 
 from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
 GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its bearing face (0..1)
+_LAST_BOLT_INSERTION_Q: np.ndarray | None = None
 LAY_TILT = math.radians(65)
 LAY_PRECLOSE = 0.3  # gripper command while reaching a standing bolt (1 = fully open, 140 mm)
 TOPPLE_BELOW_TOP = 0.004  # sweep this far below the top, so a squat part tips instead of sliding
@@ -49,7 +52,9 @@ def _pick_topdown(env, arm: Arm, name: str, yaw: float, xy: np.ndarray) -> bool:
     if zmin is None:
         return False
     ok = arm.cart_move(np.array([*xy, CARRY_Z]), rot, speed=0.8)
-    if arm.gripper < 1.0:
+    if arm.v3 and name == "small_bolt":
+        arm.hold(8, gripper=0.4)
+    elif arm.gripper < 1.0:
         arm.hold(8, gripper=1.0)
     ok = ok and arm.recovery_miss(xy, zmin + TABLE_PAD_CLEAR, rot)
     ok = ok and arm.cart_move(np.array([*xy, zmin + TABLE_PAD_CLEAR]), rot, speed=0.3)
@@ -81,21 +86,201 @@ def _pick_topdown_candidates(env, arm: Arm, name: str, candidates) -> bool:
     return False
 
 
-def _pick_bolt_topdown(env, arm: Arm, name: str) -> bool:
+def _bolt_head_up_plan(arm: Arm, seat, T_gb: np.ndarray, Rb0: np.ndarray,
+                       tip_local: np.ndarray, previous_q: np.ndarray | None = None):
+    Rb = _rot_between(Rb0[:, 0], np.array([0, 0, 1.0])) @ Rb0
+    current_q = arm.target
+    home_q = np.asarray(HOME_Q, dtype=float)
+    last_q = previous_q if previous_q is not None else _LAST_BOLT_INSERTION_Q
+    best = None
+
+    def unique_seeds(seeds):
+        result = []
+        for seed in seeds:
+            if seed is None:
+                continue
+            q = np.asarray(seed, dtype=float)
+            if not any(np.allclose(q, old, atol=1e-5) for old in result):
+                result.append(q)
+        return result
+
+    def valid_ik(pos, rot, seeds):
+        found = []
+        for seed in unique_seeds(seeds):
+            q = arm.ik(pos, rot, seed, iters=400)
+            if q is None or arm.collisions(q):
+                continue
+            if not any(np.allclose(q, old, atol=1e-5) for old in found):
+                found.append(q)
+        return found
+
+    for turn in np.linspace(-math.pi, math.pi, 24, endpoint=False):
+        Rbt = _yaw_R(turn) @ Rb
+        tip_off = Rbt @ tip_local[:3]
+        poses = []
+        for tip_z in (seat.top_z + 0.06, seat.top_z + 0.01, seat.top_z - 0.012):
+            pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - tip_off
+            poses.append(_pose(Rbt, pos) @ np.linalg.inv(T_gb))
+        high = poses[0].copy()
+        high[2, 3] = max(high[2, 3], FIX_CARRY_Z)
+        insertion_qs = valid_ik(
+            poses[-1][:3, 3], poses[-1][:3, :3], (current_q, home_q, last_q)
+        )
+        for q in insertion_qs:
+            high_qs = valid_ik(
+                high[:3, 3], high[:3, :3], (q, current_q, home_q, last_q)
+            )
+            if not high_qs:
+                continue
+            cost = float(np.abs(q - current_q).sum())
+            if best is None or cost < best[0]:
+                best = (cost, poses, q)
+            last_q = q
+    return best
+
+
+def _pick_bolt_topdown(env, arm: Arm, name: str, seat, allow_unreachable: bool = False) -> tuple[bool, bool]:
     pts = env.bolt_points(name)
     axis = pts["axis"]
     if abs(axis[2]) > 0.5:
-        return False
+        return False, False
     _, r0 = arm.fk(arm.target)
     head0 = math.atan2(r0[1, 1], r0[0, 1])
     yaw = _yaw_choice(math.atan2(axis[1], axis[0]) + math.pi / 2, head0)
     part = env.task.part(name).part
     com = pts["centre"] + axis * float(part.com[0])
+    pb, Rb0 = env.part_pose(name)
+    T_b = _pose(Rb0, pb)
+    tip_local = np.linalg.inv(T_b) @ np.array([*pts["tip"], 1.0])
     candidates = []
     for fraction in (GRASP_TOWARD_HEAD, 0.25, 0.75):
         grasp = com + (pts["under_head"] - com) * fraction
         candidates.extend(((yaw, grasp[:2]), (yaw + math.pi, grasp[:2])))
-    return _pick_topdown_candidates(env, arm, name, candidates)
+    reachable, physical = [], []
+    for index, (candidate_yaw, xy) in enumerate(candidates):
+        rot = rot_topdown(candidate_yaw)
+        zmin = lowest_tip_z(arm, xy, rot)
+        if zmin is None:
+            continue
+        grasp_pose = _pose(rot, np.array([xy[0], xy[1], zmin + TABLE_PAD_CLEAR]))
+        grasp_qs = []
+        for seed in (arm.target, np.asarray(HOME_Q, dtype=float)):
+            q = arm.ik(grasp_pose[:3, 3], rot, seed, iters=400)
+            if q is not None and not arm.collisions(q):
+                grasp_qs.append(q)
+        if not grasp_qs:
+            continue
+        grasp_cost = min(float(np.abs(q - arm.target).sum()) for q in grasp_qs)
+        physical.append((grasp_cost, index, candidate_yaw, xy))
+        T_gb = np.linalg.inv(grasp_pose) @ T_b
+        plan = _bolt_head_up_plan(arm, seat, T_gb, Rb0, tip_local)
+        if plan is not None:
+            reachable.append((plan[0], index, candidate_yaw, xy))
+    if reachable:
+        reachable.sort(key=lambda item: item[1])
+        return _pick_topdown_candidates(
+            env, arm, name, [(candidate_yaw, xy) for _, _, candidate_yaw, xy in reachable]
+        ), False
+    if allow_unreachable and physical:
+        physical.sort(key=lambda item: (item[0], item[1]))
+        picked = _pick_topdown_candidates(
+            env, arm, name, [(candidate_yaw, xy) for _, _, candidate_yaw, xy in physical]
+        )
+        return picked, picked
+    return False, False
+
+
+def _parts_touch(env, first: str, second: str) -> bool:
+    bodies = {int(env.part_body[first]), int(env.part_body[second])}
+    body_ids = env.model.geom_bodyid
+    return any(
+        {int(body_ids[int(c.geom1)]), int(body_ids[int(c.geom2)])} == bodies
+        for c in env.data.contact[:env.data.ncon]
+    )
+
+
+def _free_bolt_drop_xy(env, arm: Arm, name: str) -> np.ndarray | None:
+    home_xy = arm.fk(np.asarray(HOME_Q, dtype=float))[0][:2]
+    obstacles = []
+    for other in env.part_body:
+        if other == name:
+            continue
+        pos, _ = env.part_pose(other)
+        clearance = 0.12 if other == "large_bolt" else 0.09
+        obstacles.append((pos[:2], clearance))
+    candidates = []
+    for x in np.arange(SPAWN_X[0] + 0.05, SPAWN_X[1] - 0.05, 0.04):
+        for y in np.arange(SPAWN_Y[0] + 0.05, SPAWN_Y[1] - 0.05, 0.04):
+            xy = np.array([x, y])
+            if env.fixture_pose.distance(xy) < 0.10:
+                continue
+            if any(float(np.linalg.norm(xy - pos)) < clearance for pos, clearance in obstacles):
+                continue
+            candidates.append(xy)
+    if not candidates:
+        return None
+    return min(candidates, key=lambda xy: (float(np.linalg.norm(xy - home_xy)), tuple(xy)))
+
+
+def _flip_bolt_for_regrasp(env, arm: Arm, name: str, flat_pose: tuple[np.ndarray, np.ndarray]) -> bool:
+    if not arm.v3 or "large_bolt" in env._contact_parts():
+        return False
+    flat_pos, flat_rot = flat_pose
+    drop_xy = _free_bolt_drop_xy(env, arm, name)
+    if drop_xy is None:
+        return False
+    current_pos, current_rot = env.part_pose(name)
+    grip = _grip_pose(arm)
+    T_gb = np.linalg.inv(grip) @ _pose(current_rot, current_pos)
+    drop_rot = _yaw_R(math.pi) @ flat_rot
+    drop_part = _pose(drop_rot, np.array([drop_xy[0], drop_xy[1], flat_pos[2]]))
+    drop_grip = drop_part @ np.linalg.inv(T_gb)
+    high = drop_grip.copy()
+    high[2, 3] = max(
+        float(drop_grip[2, 3]) + 0.10,
+        FIX_CARRY_Z,
+        arm.required_transfer_z(drop_rot, name, 0.10),
+    )
+    original_on_step = arm.on_step
+
+    class UnsafeFlip(Exception):
+        pass
+
+    def monitor(action, result):
+        if original_on_step is not None:
+            original_on_step(action, result)
+        if "large_bolt" in env._contact_parts() or _parts_touch(env, name, "large_bolt"):
+            raise UnsafeFlip
+
+    arm.on_step = monitor
+    try:
+        if not arm.cart_transfer(high[:3, 3], high[:3, :3], speed=0.3, turn=0.5, clearance=0.10):
+            return False
+        if not arm.cart_move(drop_grip[:3, 3], drop_grip[:3, :3], speed=0.15, turn=0.5, check=True):
+            return False
+        arm.hold(12, gripper=1.0)
+        arm.held_part = None
+        arm.hold(8)
+        landed_pos, _ = env.part_pose(name)
+        axis = env.bolt_points(name)["axis"]
+        if (
+            env.protective_stop is not None
+            or np.linalg.norm(landed_pos[:2] - drop_xy) > 0.04
+            or abs(float(landed_pos[2]) - float(flat_pos[2])) > 0.02
+            or abs(float(axis[2])) > 0.20
+            or env.fixture_pose.distance(landed_pos[:2]) < 0.10
+            or _parts_touch(env, name, "large_bolt")
+        ):
+            return False
+        retreat = drop_grip[:3, 3].copy()
+        retreat[2] = high[2, 3]
+        if not arm.cart_move(retreat, drop_grip[:3, :3], speed=0.15, turn=0.5, check=True):
+            return False
+        return env.protective_stop is None
+    except UnsafeFlip:
+        return False
+    finally:
+        arm.on_step = original_on_step
 
 
 def grasp_reachable(env, arm: Arm, name: str) -> bool:
@@ -182,6 +367,75 @@ def topple(env, arm: Arm, name: str, height: float, at: np.ndarray | None = None
         arm.hold(15, gripper=1.0)
         return ok
     return False
+
+
+def _sweep_leaning_flat(env, arm: Arm, name: str) -> bool:
+    pts = env.bolt_points(name)
+    up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
+    centre, _ = env.part_pose(name)
+    lean = up[:2] - low[:2]
+    lean /= np.linalg.norm(lean) + 1e-9
+    perp = np.array([-lean[1], lean[0]])
+    obstacles = []
+    for other in env.part_body:
+        if other != name:
+            p, _ = env.part_pose(other)
+            obstacles.append(p[:2])
+
+    def clearance(d):
+        target = centre[:2] + d * 0.08
+        block = env.fixture_pose.distance(target)
+        parts = min((float(np.linalg.norm(target - p)) - 0.05 for p in obstacles), default=1.0)
+        return min(block, parts)
+
+    sweep = max((perp, -perp), key=clearance)
+    xy = centre[:2]
+    rot = rot_topdown(math.atan2(sweep[1], sweep[0]))
+    zmin = lowest_tip_z(arm, xy, rot)
+    if zmin is None:
+        return False
+    z = max(float(up[2]) + PAD_OFFSET, float(zmin) + TABLE_PAD_CLEAR)
+    start, end = xy - sweep * 0.07, xy + sweep * 0.06
+    fixture_body = int(env.model.body("fixture").id)
+    original_on_step = arm.on_step
+
+    class UnsafeSweep(Exception):
+        pass
+
+    def touches_fixture():
+        robot_geoms = env._robot_geom
+        body_ids = env.model.geom_bodyid
+        return any(
+            (robot_geoms[int(c.geom1)] and int(body_ids[int(c.geom2)]) == fixture_body)
+            or (robot_geoms[int(c.geom2)] and int(body_ids[int(c.geom1)]) == fixture_body)
+            for c in env.data.contact[:env.data.ncon]
+        )
+
+    def monitor(action, result):
+        if original_on_step is not None:
+            original_on_step(action, result)
+        if "large_bolt" in env._contact_parts() or touches_fixture():
+            raise UnsafeSweep
+
+    arm.on_step = monitor
+    try:
+        if not arm.cart_move(np.array([*start, max(0.24, z)]), rot, speed=0.15):
+            return False
+        arm.hold(6, gripper=0.0)
+        if not arm.cart_move(np.array([*start, z]), rot, speed=0.10):
+            return False
+        if not arm.cart_move(np.array([*end, z]), rot, speed=0.10):
+            return False
+        if not arm.cart_move(np.array([*end, max(0.24, z)]), rot, speed=0.15):
+            return False
+    except UnsafeSweep:
+        return False
+    finally:
+        arm.on_step = original_on_step
+    if env.protective_stop is not None:
+        return False
+    arm.hold(8, gripper=1.0)
+    return True
 
 
 def lay_down(env, arm: Arm, name: str) -> bool:
@@ -291,12 +545,19 @@ def place_nut(env, arm: Arm, name: str, seat_id: str) -> bool:
     return arm.cart_move(g[:3, 3] + np.array([0, 0, 0.12]), g[:3, :3], speed=0.3)
 
 
-def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
+def place_bolt(env, arm: Arm, name: str, seat_id: str, _allow_flip: bool = True) -> bool:
     """Grasp the lying bolt across its shank near the head, turn the tool so the bolt hangs head-up,
     put its tip ~1 cm into the bore and let it slide down until the head seats."""
+    global _LAST_BOLT_INSERTION_Q
     seat = env.seats[seat_id]
     pts = env.bolt_points(name)
     axis = pts["axis"]
+    if abs(axis[2]) > 0.5:
+        if arm.v3 and abs(axis[2]) < math.cos(math.radians(10)):
+            if not _sweep_leaning_flat(env, arm, name):
+                return False
+            pts = env.bolt_points(name)
+            axis = pts["axis"]
     if abs(axis[2]) > 0.5:
         # Standing or leaning: push its upper end over in the direction it leans; else lift and lay it down.
         up, low = (pts["tip"], pts["head"]) if pts["tip"][2] > pts["head"][2] else (pts["head"], pts["tip"])
@@ -311,27 +572,23 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
         axis = pts["axis"]
         if abs(axis[2]) > 0.5:
             return False
-    if not _pick_bolt_topdown(env, arm, name) or name not in env._contact_parts():
+    flat_pose = env.part_pose(name)
+    picked, flip_required = _pick_bolt_topdown(
+        env, arm, name, seat, allow_unreachable=_allow_flip
+    )
+    if not picked or name not in env._contact_parts():
         return False
+    if flip_required:
+        if not _flip_bolt_for_regrasp(env, arm, name, flat_pose):
+            return False
+        return place_bolt(env, arm, name, seat_id, _allow_flip=False)
     pb, Rb0 = env.part_pose(name)
     T_gb = np.linalg.inv(_grip_pose(arm)) @ _pose(Rb0, pb)
     tip_local = np.linalg.inv(_pose(Rb0, pb)) @ np.array([*env.bolt_points(name)["tip"], 1.0])
-    Rb = _rot_between(Rb0[:, 0], np.array([0, 0, 1.0])) @ Rb0  # head straight up
-    best = None
-    for turn in np.linspace(-math.pi, math.pi, 13)[:-1]:  # free yaw about the vertical bolt: pick a reachable one
-        Rbt = _yaw_R(turn) @ Rb
-        tip_off = Rbt @ tip_local[:3]
-        poses = []
-        for tip_z in (seat.top_z + 0.06, seat.top_z + 0.01, seat.top_z - 0.012):
-            pos = np.array([seat.xy[0], seat.xy[1], tip_z]) - tip_off
-            poses.append(_pose(Rbt, pos) @ np.linalg.inv(T_gb))
-        q = arm.ik(poses[-1][:3, 3], poses[-1][:3, :3], arm.target, iters=400)
-        if q is None or arm.collisions(q):
-            continue
-        cost = float(np.abs(q - arm.target).sum())
-        if best is None or cost < best[0]:
-            best = (cost, poses)
+    best = _bolt_head_up_plan(arm, seat, T_gb, Rb0, tip_local)
     if best is None:
+        if _allow_flip and _flip_bolt_for_regrasp(env, arm, name, flat_pose):
+            return place_bolt(env, arm, name, seat_id, _allow_flip=False)
         return False
     poses = best[1]
     high = poses[0].copy()
@@ -380,7 +637,10 @@ def place_bolt(env, arm: Arm, name: str, seat_id: str) -> bool:
     arm.held_part = None
     g = _grip_pose(arm)
     if arm.v3:
-        return arm.cart_move(g[:3, 3] + np.array([0, 0, 0.15]), g[:3, :3], speed=0.3)
+        ok = arm.cart_move(g[:3, 3] + np.array([0, 0, 0.15]), g[:3, :3], speed=0.3)
+        if ok:
+            _LAST_BOLT_INSERTION_Q = best[2].copy()
+        return ok
     back = g[:3, 3] - g[:3, 2] * 0.08 + np.array([0, 0, 0.03])
     ok = arm.cart_move(back, g[:3, :3], speed=0.2)
     return ok and arm.cart_move(back + np.array([0, 0, 0.15]), g[:3, :3], speed=0.3)
