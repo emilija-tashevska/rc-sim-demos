@@ -247,7 +247,7 @@ def check_placed(p, obs, joints, dets) -> None:
         return
     if g["seat"] in fb.setdefault("rechecked", set()):    # one immediate retry per goal: a second can grab the wrong part
         return
-    if not seated(p, obs, joints, [g["seat"]], dets, unseen=True):    # retry only a seat seen still empty    # retry only a seat seen still empty
+    if not seated(p, obs, joints, [g["seat"]], dets, unseen=True):    # retry only a seat seen still empty
         p._say(f"check {g['seat']}: still empty after the placement (step {step}); retrying it")
         fb["rechecked"].add(g["seat"])
         p.placed -= 1
