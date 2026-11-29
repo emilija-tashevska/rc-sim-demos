@@ -309,13 +309,13 @@ def choose_attempt(p, goal, obs, candidates) -> int:
 
 
 def misfit(g) -> bool:
-    """A re-planned bolt / nut whose wide-view size cannot go in its seat (larger, or two sizes smaller: M16 -> bore_m30
-    was a nut misread as a bolt, and grabbing it hit a force stop in h08 s1)."""
-    from .planner import BOLT_SIZES, BORES, NUT_SIZES, POCKETS
-    seats, sizes = {"bolt": (BORES, BOLT_SIZES), "nut": (POCKETS, NUT_SIZES)}.get(g.get("kind"), ((), ()))
-    if g.get("seat") not in seats or g.get("size") not in sizes:
+    """A re-planned bolt whose wide-view size cannot go in its bore (larger, or two sizes smaller: M16 -> bore_m30 was
+    a nut misread as a bolt, and grabbing it hit a force stop in h08 s1). Nuts are not judged: the pocket skill picks a
+    pocket the measured nut fits."""
+    from .planner import BOLT_SIZES, BORES
+    if g.get("kind") != "bolt" or g.get("seat") not in BORES or g.get("size") not in BOLT_SIZES:
         return False
-    gap = seats.index(g["seat"]) - sizes.index(g["size"])
+    gap = BORES.index(g["seat"]) - BOLT_SIZES.index(g["size"])
     return gap < 0 or gap > 1
 
 
