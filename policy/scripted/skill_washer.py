@@ -59,6 +59,7 @@ THIN_STEP = 0.004            # m per step for straight moves holding a thin (M20
 RETRY_YAW = (0.0, math.radians(11.25), math.radians(-5.6), math.radians(5.6), math.radians(-11.25), math.radians(16.9))   # pick chord per attempt (the rim is a 16-sided ring)
 MAX_TRIES = 5
 MAX_FIXES, FIX_TOL = 2, 0.0035
+BOLT_MISS = 0.02            # a washer centred farther than this from the bolt is not on it
 SEARCH_PIXELS = ((460, 255), (180, 255))     # survey-image pixels hidden by the gripper fingers             # parts looked at close up before giving up on finding the washer
 CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
 ON_BOLT = re.compile(r"\bwashers?\b.*\b(onto|on to|on top of|over|on|down)\s+(?:the\s+|a\s+)?(?:standing\s+|upright\s+)?(bolt|screw)")
@@ -779,7 +780,42 @@ def _finish(policy, obs, joints):
             st.look_q, st.waits = steps[-1][0], 0
             policy.skill = _verify
             return
+    if seat is None and st.size <= 20 and st.bolt_xy is not None and st.fixes < MAX_FIXES and st.placed_at is not None:
+        q0 = policy._last_q()
+        steps = next((s_ for s_ in (plan_look(q0, st.bolt_xy, None if not d else tool_yaw(q0) + d)
+                                    for d, _k in LOOK_VARIANTS) if _safe(s_)), None)
+        if steps is not None:
+            _queue(policy, steps)
+            st.look_q, st.waits = steps[-1][0], 0
+            policy.skill = _verify_bolt
+            return
     _done_placing(policy)
+
+
+def _verify_bolt(policy, obs, joints):
+    """Close-up of the bolt after the release: a washer lying on the table beside it slid off; pick it up again."""
+    from .perception import detect_parts
+    st = _state(policy)
+    st.waits += 1
+    if np.abs(np.asarray(joints) - st.look_q).max() > (0.002 if st.waits < 12 else 0.01):
+        policy._hold(3); return
+    try:
+        dets = detect_parts(_rgb(obs), joints, local=True)
+    except Exception:
+        dets = []
+    od = WASHERS[st.size][0]
+    off = [d for d in dets if abs(d["length"] - od) < 0.012
+           and math.hypot(d["xy"][0] - st.bolt_xy[0], d["xy"][1] - st.bolt_xy[1]) > BOLT_MISS]
+    policy._say(f"washer: bolt check, {len(off)} washer-sized part(s) off the bolt")
+    if not off:
+        return _done_placing(policy)
+    d = min(off, key=lambda d: math.hypot(d["xy"][0] - st.bolt_xy[0], d["xy"][1] - st.bolt_xy[1]))
+    st.fixes += 1
+    st.placed_at, st.alts = None, []
+    st.washer = {"xy": [float(d["xy"][0]), float(d["xy"][1])], "search": True, "local": True}
+    policy._say(f"washer: slid off the bolt to {[round(v, 3) for v in st.washer['xy']]}; picking it again")
+    if _look_washer(policy) is False:
+        _done_placing(policy)
 
 
 def _verify(policy, obs, joints):
