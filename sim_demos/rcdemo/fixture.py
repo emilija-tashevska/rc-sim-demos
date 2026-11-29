@@ -8,7 +8,7 @@ import numpy as np
 from rc_engine.embodiment import HOME_Q
 from rc_engine.tasks.tabletop import SPAWN_X, SPAWN_Y
 
-from .arm import PAD_OFFSET, Arm, rot_topdown, wrap
+from .arm import DT, PAD_OFFSET, Arm, expmap, rot_topdown, rotvec, wrap
 from .tray import CARRY_Z, TABLE_PAD_CLEAR, _yaw_choice, lowest_tip_z
 
 GRASP_TOWARD_HEAD = 0.5  # grasp point from the bolt's centre of mass toward its bearing face (0..1)
@@ -95,7 +95,7 @@ def _bolt_head_up_plan(arm: Arm, seat, T_gb: np.ndarray, Rb0: np.ndarray,
     current_q = arm.target
     home_q = np.asarray(HOME_Q, dtype=float)
     last_q = previous_q if previous_q is not None else _LAST_BOLT_INSERTION_Q
-    best = None
+    candidates = []
 
     def unique_seeds(seeds):
         result = []
@@ -117,6 +117,41 @@ def _bolt_head_up_plan(arm: Arm, seat, T_gb: np.ndarray, Rb0: np.ndarray,
                 found.append(q)
         return found
 
+    def transfer_path_clear(high):
+        p0, r0 = arm.fk(arm.target)
+        q_start = arm.target
+
+        def checked_waypoints(pos, rot, seed):
+            waypoints = arm.cart_waypoints(pos, rot, speed=0.5, turn=0.5, check=True, q_start=seed)
+            if waypoints is None:
+                return None
+            for q in waypoints:
+                arm.fk(q)
+                if arm.env._box.check(arm.ik_data) is not None:
+                    return None
+            return waypoints
+
+        if (arm.held_part is None or np.linalg.norm(high[:2, 3] - p0[:2]) < 1e-5
+                or not arm._segment_over_fixture(p0[:2], high[:2, 3])):
+            return checked_waypoints(high[:3, 3], high[:3, :3], q_start) is not None
+
+        rv = rotvec(r0.T @ high[:3, :3])
+        n = max(1, math.ceil(float(np.linalg.norm(rv)) / (0.5 * DT)))
+        required_z = max(
+            arm.required_transfer_z(r0 @ expmap(rv * (i / n)), arm.held_part, 0.10)
+            for i in range(n + 1)
+        )
+        travel_z = max(float(p0[2]), float(high[2, 3]), required_z)
+        vertical = checked_waypoints(np.array([p0[0], p0[1], travel_z]), r0, q_start)
+        if vertical is None:
+            return False
+        horizontal = checked_waypoints(
+            np.array([high[0, 3], high[1, 3], travel_z]), high[:3, :3], vertical[-1]
+        )
+        if horizontal is None:
+            return False
+        return checked_waypoints(high[:3, 3], high[:3, :3], horizontal[-1]) is not None
+
     for turn in np.linspace(-math.pi, math.pi, 24, endpoint=False):
         Rbt = _yaw_R(turn) @ Rb
         tip_off = Rbt @ tip_local[:3]
@@ -136,10 +171,14 @@ def _bolt_head_up_plan(arm: Arm, seat, T_gb: np.ndarray, Rb0: np.ndarray,
             if not high_qs:
                 continue
             cost = float(np.abs(q - current_q).sum())
-            if best is None or cost < best[0]:
-                best = (cost, poses, q)
+            candidates.append((cost, len(candidates), poses, q, high))
             last_q = q
-    return best
+
+    for cost, _, poses, q, high in sorted(candidates, key=lambda candidate: (candidate[0], candidate[1])):
+        if arm.v3 and not transfer_path_clear(high):
+            continue
+        return cost, poses, q
+    return None
 
 
 def _pick_bolt_topdown(env, arm: Arm, name: str, seat, allow_unreachable: bool = False) -> tuple[bool, bool]:
