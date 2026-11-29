@@ -47,6 +47,7 @@ SEAT_LOOK_DIST, SEAT_PIXEL = 0.20, (320, 100)   # bore close-up (seat_refine's i
 MAX_SEAT_FIX = 0.008      # trust a measured bore centre this close to the fixture-fit prior
 HELD = (0.12, 0.92)
 MAX_ATTEMPTS = 3
+CARRY_SEG = 12              # M20 carry steps between grip checks (a drop is looked for where it happened)
 THIN_ATTEMPTS = 6           # a pinched M20 often squirts out on the lift; each retry turns the chord
 THIN_CLEAR = 0.03           # washer bottom this far over the block during a thin-washer carry
 THIN_GAP = 0.003            # release height for a thin washer: a few degrees of tip in the pinch must not touch the block
@@ -336,6 +337,7 @@ class _State:
         self.seat_xy, self.searched = {}, 0
         self.fixes, self.placed_at, self.placed_seats = 0, None, set()
         self.relooks = 0
+        self.carry_rest = []
 
 
 def _state(policy) -> _State:
@@ -527,6 +529,9 @@ def _measure_and_pick(policy, obs, joints):
         if _look_washer(policy) is False:
             policy.phase = "done"
         return
+    if not ok and st.washer.get("local"):     # not where it was missed / dropped: the full survey finds it
+        policy._say("washer: not where it was last seen; surveying again")
+        return _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
     if not ok and len(st.tried) < MAX_TRIES:
         st.alts = _seen_here(obs, joints, st) + st.alts
     if not ok and st.alts and len(st.tried) < MAX_TRIES:
@@ -572,6 +577,8 @@ def _check_and_place(policy, obs, joints):
     grip = float(obs["proprio"]["gripper"])
     if not HELD[0] < grip < HELD[1]:
         policy._say(f"washer: grasp missed (gripper {grip:.2f}); attempt {st.attempts}/{_max_attempts(st)}")
+        if st.size <= 20 and grip <= HELD[0] and st.attempts < _max_attempts(st) and _look_local(policy, st.washer["xy"]):
+            return
         _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
         return
     seat = st.goal.get("seat")
@@ -683,7 +690,52 @@ def _place(policy, xy, bottom):
                 f"bottom {bottom:.3f}: {None if steps is None else len(steps)} steps")
     if steps is None:
         policy.phase = "done"; return
+    if st.size <= 20:
+        st.carry_rest = steps
+        return _carry_next(policy)
     _queue(policy, steps)
+    policy.skill = _finish
+
+
+def _look_local(policy, xy) -> bool:
+    """Lift clear, then a close-up where the thin washer was missed or dropped (it lands within a few cm)."""
+    st = _state(policy)
+    q0 = policy._last_q()
+    p = geom.gripperframe(q0)[:3, 3]
+    up = motion.cart_path(np.asarray(q0, float), [p[0], p[1], max(p[2], CARRY_Z)], ik.rot_topdown(tool_yaw(q0)))
+    if up is None or not _safe(_steps(up, 1.0)):
+        return False
+    prev = st.washer
+    st.washer = {"xy": [float(xy[0]), float(xy[1])], "search": True, "local": True}
+    n = len(policy.queue)
+    _queue(policy, _steps(up, 1.0))
+    if _look_washer(policy) is False:
+        while len(policy.queue) > n:
+            policy.queue.pop()
+        st.washer = prev
+        return False
+    policy._say(f"washer: looking again at {[round(v, 3) for v in xy]}")
+    return True
+
+
+def _carry_next(policy, obs=None, joints=None):
+    """Queue the M20 carry CARRY_SEG steps at a time; if the grip opens on the way, look for it right there."""
+    st = _state(policy)
+    if obs is not None and not HELD[0] < float(obs["proprio"]["gripper"]) < HELD[1]:
+        p = geom.gripperframe(policy._last_q())[:3, 3]
+        policy._say(f"washer: dropped on the carry at {[round(float(v), 3) for v in p[:2]]}")
+        st.carry_rest, st.placed_at = [], None
+        if st.attempts < _max_attempts(st) and _look_local(policy, p[:2]):
+            return
+        return _to_survey(policy, "survey" if st.attempts < _max_attempts(st) else "done")
+    k = next((i for i, (_q, g) in enumerate(st.carry_rest) if g > 0.0), len(st.carry_rest))
+    if k > CARRY_SEG:
+        _queue(policy, st.carry_rest[:CARRY_SEG])
+        st.carry_rest = st.carry_rest[CARRY_SEG:]
+        policy.skill = _carry_next
+        return
+    _queue(policy, st.carry_rest)
+    st.carry_rest = []
     policy.skill = _finish
 
 
