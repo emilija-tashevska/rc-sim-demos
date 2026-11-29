@@ -722,6 +722,26 @@ def orient_by(det: dict, head_dir: float) -> dict:
     return d
 
 
+def laid_endpoints(det, joints, bore, plane_dz=.01):
+    """Undo height parallax in a laid bolt's head/tip endpoints before choosing a grasp.
+
+    The detector projects both onto one low plane. In the tilted post-lay view,
+    the head's top is much higher and its apparent endpoint can be centimetres out.
+    """
+    if det.get("head_plane_refined") or "head_end" not in det or "tail_end" not in det:
+        return det
+    b = BOLTS[bore]
+    T, f = geom.wrist_camera(joints), geom.focal("wrist")
+    points = np.array([[*det[k], TABLE_Z + plane_dz] for k in ("head_end", "tail_end")])
+    uv, _ = geom.project(T, f, points)
+    head = geom.to_plane(T, f, uv[:1], TABLE_Z + b["af"])[0, :2]
+    tail = geom.to_plane(T, f, uv[1:], TABLE_Z + b["d"])[0, :2]
+    axis = head - tail
+    yaw = float(math.atan2(axis[1], axis[0]))
+    return dict(det, head_end=head.tolist(), tail_end=tail.tolist(), xy=((head + tail) / 2).tolist(),
+                length=float(np.linalg.norm(axis)), head_yaw=yaw, axis_yaw=yaw, head_plane_refined=True)
+
+
 class HoleRun:
     """One bolt -> bore goal. States: look (close-up) -> grasp -> check (head / shank / nothing, probes) -> insert."""
 
@@ -921,12 +941,14 @@ class HoleRun:
         near = self._lay_candidates(dets, 0.10)
         b = BOLTS[self.bore]
         whole = [d for d in near if self._whole_laid(d)]
+        plane_dz = .01
         if not whole:
             for local, contrast in ((True, 20), (False, 20), (True, 12)):
                 soft = perception.detect_parts(rgb, joints, plane_dz=.7 * b["af"],
                                                local=local, local_contrast=contrast)
                 whole = [d for d in self._lay_candidates(soft, .12) if self._whole_laid(d)]
                 if len(whole) == 1:
+                    plane_dz = .7 * b["af"]
                     break
         if len(whole) != 1:
             # A fragment is useful for aiming another view, never for locating the bolt's head.
@@ -940,6 +962,7 @@ class HoleRun:
         t = dict(whole[0])
         if getattr(self, "head_dir", None) is not None:
             t = orient_by(t, self.head_dir)
+        t = laid_endpoints(t, joints, self.bore, plane_dz)
         self.say(f"laid bolt found close up at {[round(v, 3) for v in t['xy']]} (len {t['length']:.3f}, "
                  f"head {math.degrees(t['head_yaw']):.0f} deg)")
         if len(near) == 1:
@@ -1054,6 +1077,7 @@ class HoleRun:
                  f"head {math.degrees(t['head_yaw']):.0f} deg (survey {math.degrees(t0['head_yaw']):.0f})")
         if getattr(self, "head_dir", None) is not None:      # we laid it down: we know which end is the head
             t = orient_by(t, self.head_dir)
+            t = laid_endpoints(t, joints, self.bore)
         if not self.trust_seat:
             self.bore = self.seat = bore_for(t)
         elif len(near) == 1 and why == "found":

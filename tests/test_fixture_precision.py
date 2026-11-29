@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from policy.scripted import pocket_edges, skill_pocket
-from policy.scripted.skill_hole import HoleRun
+from policy.scripted import geom, pocket_edges, skill_pocket
+from policy.scripted.skill_hole import BOLTS, TABLE_Z, HoleRun, laid_endpoints
 
 
 SCENES = Path(__file__).with_name("fixture_precision_scenes")
@@ -47,6 +47,23 @@ def test_laid_bolt_length_bounds_follow_its_known_size(seat, length, width):
     run = HoleRun(Mock(), dict(part={"length": length}, seat=seat))
     assert run._whole_laid(dict(length=length, width=width, cut=False))
     assert not run._whole_laid(dict(length=.4 * length, width=width, cut=False))
+
+
+@pytest.mark.parametrize("seat", ["bore_m16", "bore_m24", "bore_m30"])
+def test_laid_endpoints_remove_height_parallax_once(seat):
+    scene = json.loads((SCENES / "scenes.json").read_text())[0]
+    joints = scene["joints"]
+    T, f = geom.wrist_camera(joints), geom.focal("wrist")
+    b = BOLTS[seat]
+    head = np.array([.65, -.25, TABLE_Z + b["af"]])
+    tail = head + [-(b["length"] + b["head"]), 0, b["d"] - b["af"]]
+    uv, _ = geom.project(T, f, np.array([head, tail]))
+    wrong = geom.to_plane(T, f, uv, TABLE_Z + .01)
+    detection = dict(head_end=wrong[0, :2], tail_end=wrong[1, :2])
+    fixed = laid_endpoints(detection, joints, seat)
+    np.testing.assert_allclose(fixed["head_end"], head[:2], atol=1e-9)
+    np.testing.assert_allclose(fixed["tail_end"], tail[:2], atol=1e-9)
+    assert laid_endpoints(fixed, joints, seat) is fixed
 
 
 def test_small_m30_pocket_correction_is_used():
