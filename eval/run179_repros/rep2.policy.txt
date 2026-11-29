@@ -1,0 +1,25 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] fixture at (0.587, -0.016) yaw -106.2 deg (fit 0.961, 10.6s)
+[step 0000] [scripted] goal seats changed: {'bore_m16': 0.66, 'hex_m30': 0.93}
+[step 0021] [scripted] fallback: named parts [{'kind': 'bolt', 'size': None, 'qual': 'small', 'dest': 'hole'}, {'kind': 'nut', 'size': None, 'qual': None, 'dest': 'pocket'}]
+[step 0021] [scripted] survey: 3 parts, 3 bolt candidates; measuring close up
+[step 0044] [scripted] close-up [0.8, -0.238]: length 0.049 -> 0.057
+[step 0066] [scripted] close-up [0.623, -0.465]: length 0.063 -> 0.065
+[step 0081] [scripted] close-up [0.585, -0.328]: length 0.093 -> 0.095
+[step 0082] [scripted] plan (0/2 placed): bolt M16 @(0.622,-0.462) -> bore_m16; nut M30 @(0.795,-0.226) -> hex_m30
+[step 0082] [scripted] hole skill: bolt 296 mm from the fixture: checking for a standing bolt (pads closed 38 mm up)
+[step 0156] [scripted] hole skill: nothing 38 mm up (gripper 0.073): the bolt lies
+[step 0191] [scripted] hole skill: close-up found: [0.621, -0.463] len 0.065 head -9 deg (survey -5)
+[step 0191] [scripted] hole skill: bolt [0.621, -0.463] -> bore_m16; head -9 deg; grasp plan ok
+[step 0265] [scripted] hole skill: gripper 0.218 (~24 mm) after closing: M16 head, probes 0
+[step 0563] [scripted] hole skill: M16 bolt released over bore_m16
+[step 0564] [scripted] survey: 2 parts, 2 bolt candidates; measuring close up
+[step 0587] [scripted] close-up [0.8, -0.238]: length 0.051 -> 0.057
+[step 0607] [scripted] close-up [0.585, -0.328]: length 0.093 -> 0.094
+[step 0608] [scripted] plan (1/2 placed): nut M30 @(0.795,-0.226) -> hex_m30
+[step 0608] [scripted] pocket: attempt 0: nut at [0.795, -0.226] -> hex_m30; look 19 steps
+[step 0627] [scripted] pocket: nut on edge {'xy': [0.8015848398208618, -0.2217888981103897], 'axis_yaw': 0.138062531967452, 'dims': [0.025300905108451843, 0.04858674854040146], 'kind': 'nut_m30'}; knocking it over
+[step 0757] [scripted] pocket: close-up {'xy': [0.8383722650786773, -0.2164031506400859], 'flat_yaw': 0.1309, 'kind': 'nut_m30', 'iou': 0.9668}
+[step 0811] [scripted] pocket: holding the nut (gripper 0.36); looking at hex_m30: 36 steps
+[step 0847] [scripted] pocket: hex_m30 close-up {'xy': [0.6387590894796119, -0.11169660482415339], 'flat_yaw': -0.2836, 'score': 1.1817, 'shift': 0.0017} -> ignore
+[step 0847] [scripted] pocket: insert into hex_m30: 59 steps

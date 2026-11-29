@@ -1,0 +1,1758 @@
+{
+  "step": 70,
+  "protective_stop": {
+    "limit": "tcp_force_n",
+    "value": 186.7,
+    "step": 70
+  },
+  "mean_tcp_force_n": 186.67487516806676,
+  "samples": [
+    {
+      "tcp_force_n": 128.04013441454055,
+      "tcp_vector_n": [
+        -45.479452305460875,
+        -40.51483409654173,
+        112.62523543601858
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.34046785962691417,
+          "position_world": [
+            0.506917885854339,
+            -0.11758197863026847,
+            0.11482976785985755
+          ],
+          "force_norm_n": 20.132854649698153,
+          "tcp_vector_n": [
+            -7.683297546465442,
+            -5.544560876171878,
+            17.763913415933292
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.35052552557910394,
+          "position_world": [
+            0.5112181072249335,
+            -0.12107538907516195,
+            0.11482473723721046
+          ],
+          "force_norm_n": 19.369933363128478,
+          "tcp_vector_n": [
+            -7.728180071735005,
+            -6.047722526069674,
+            16.70013782932779
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.34781668009289785,
+          "position_world": [
+            0.506297813383029,
+            -0.1193759789744481,
+            0.11482609165995356
+          ],
+          "force_norm_n": 18.98758164381411,
+          "tcp_vector_n": [
+            -7.784453659641257,
+            -5.254999310250494,
+            16.501985339669623
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.34047143900646515,
+          "position_world": [
+            0.5069171022705287,
+            -0.11758296656318781,
+            0.11482976428049677
+          ],
+          "force_norm_n": 20.163637840170743,
+          "tcp_vector_n": [
+            -7.660161977401613,
+            -5.643064812671105,
+            17.77779595308511
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3233724072657065,
+          "position_world": [
+            0.5170953347186665,
+            -0.1151706242825684,
+            0.11483831379636715
+          ],
+          "force_norm_n": 24.28906097668719,
+          "tcp_vector_n": [
+            -6.977507649690701,
+            -8.069640371454572,
+            21.8209480638016
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.32763745195946675,
+          "position_world": [
+            0.5248422782962965,
+            -0.11784632508185007,
+            0.11483618127402026
+          ],
+          "force_norm_n": 25.38152229467156,
+          "tcp_vector_n": [
+            -7.64585140052685,
+            -9.954846199924008,
+            22.060454834201167
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 127.71209150849738,
+      "tcp_vector_n": [
+        -50.86022403972649,
+        -41.79049192447471,
+        109.44026093177067
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.34765093900316246,
+          "position_world": [
+            0.5069501189176228,
+            -0.11757514128958015,
+            0.11482617453049843
+          ],
+          "force_norm_n": 14.05246042820217,
+          "tcp_vector_n": [
+            -6.02787728066949,
+            -3.9186312239560506,
+            12.073966577144946
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3581942107716795,
+          "position_world": [
+            0.5087964832469178,
+            -0.11222801034542183,
+            0.11482090289461416
+          ],
+          "force_norm_n": 17.9320526374928,
+          "tcp_vector_n": [
+            -7.023018164073812,
+            -5.673762702514389,
+            15.49335807552573
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3620556138699516,
+          "position_world": [
+            0.5172275888365109,
+            -0.11513927874178938,
+            0.11481897219306503
+          ],
+          "force_norm_n": 18.501657495057287,
+          "tcp_vector_n": [
+            -6.897440990966967,
+            -6.724071200146273,
+            15.796312998161993
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3465064163177741,
+          "position_world": [
+            0.5113497704072306,
+            -0.12104418359198257,
+            0.11482674679184111
+          ],
+          "force_norm_n": 13.057419159728846,
+          "tcp_vector_n": [
+            -5.583413406685673,
+            -3.9139631209512853,
+            11.135644684109222
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.344215889634762,
+          "position_world": [
+            0.5063485644132496,
+            -0.11931726263253295,
+            0.11482789205518262
+          ],
+          "force_norm_n": 12.801864161752453,
+          "tcp_vector_n": [
+            -5.625392753181909,
+            -3.4185904108540828,
+            10.979796081495632
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3476509390031625,
+          "position_world": [
+            0.5069501189176229,
+            -0.1175751412895801,
+            0.11482617453049843
+          ],
+          "force_norm_n": 14.052460428202254,
+          "tcp_vector_n": [
+            -6.0278772806694745,
+            -3.9186312239561776,
+            12.073966577145008
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3620556138699516,
+          "position_world": [
+            0.5172275888365108,
+            -0.11513927874178935,
+            0.11481897219306503
+          ],
+          "force_norm_n": 18.50165749505731,
+          "tcp_vector_n": [
+            -6.897440990966985,
+            -6.724071200146269,
+            15.796312998162014
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3656042045168907,
+          "position_world": [
+            0.5249756901554259,
+            -0.11781470514487635,
+            0.11481719789774156
+          ],
+          "force_norm_n": 19.002283946622985,
+          "tcp_vector_n": [
+            -6.7777631725121825,
+            -7.498770841950179,
+            16.090902940026112
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 122.405237831695,
+      "tcp_vector_n": [
+        -49.077733326912295,
+        -32.75809319915713,
+        107.24423373814386
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3309103872300918,
+          "position_world": [
+            0.5069834308489526,
+            -0.11756724603067292,
+            0.11483454480638496
+          ],
+          "force_norm_n": 13.379698435528372,
+          "tcp_vector_n": [
+            -5.798381162069774,
+            -2.6770292218524694,
+            11.757066839581322
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3595135011583022,
+          "position_world": [
+            0.5088434093071704,
+            -0.11217769430036699,
+            0.11482024324942085
+          ],
+          "force_norm_n": 17.37822996265158,
+          "tcp_vector_n": [
+            -6.77091327045417,
+            -4.198231592291823,
+            15.444496159353069
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.36227794425101995,
+          "position_world": [
+            0.517344611000393,
+            -0.11511154332553307,
+            0.11481886102787449
+          ],
+          "force_norm_n": 17.887076484770834,
+          "tcp_vector_n": [
+            -6.689846111785075,
+            -5.665241885504825,
+            15.591616290538886
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3235363955813272,
+          "position_world": [
+            0.5114658149037223,
+            -0.12101667989261763,
+            0.11483823180220934
+          ],
+          "force_norm_n": 12.33593939959705,
+          "tcp_vector_n": [
+            -5.3719172002786175,
+            -2.9250471054218488,
+            10.712703015343273
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3218880179064174,
+          "position_world": [
+            0.5063967320501351,
+            -0.119267289121153,
+            0.1148390559910468
+          ],
+          "force_norm_n": 12.157025319014597,
+          "tcp_vector_n": [
+            -5.406570610154952,
+            -2.283589657763366,
+            10.646477216409513
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.330910387230092,
+          "position_world": [
+            0.5069834308489526,
+            -0.11756724603067288,
+            0.11483454480638496
+          ],
+          "force_norm_n": 13.379698435528402,
+          "tcp_vector_n": [
+            -5.798381162069794,
+            -2.6770292218524707,
+            11.757066839581345
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.36227794425101995,
+          "position_world": [
+            0.517344611000393,
+            -0.11511154332553306,
+            0.11481886102787449
+          ],
+          "force_norm_n": 17.887076484770848,
+          "tcp_vector_n": [
+            -6.689846111785095,
+            -5.66524188550482,
+            15.591616290538898
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3647983188217705,
+          "position_world": [
+            0.5250952543849003,
+            -0.11778636723380186,
+            0.11481760084058912
+          ],
+          "force_norm_n": 18.309009373651207,
+          "tcp_vector_n": [
+            -6.551877698314816,
+            -6.666682628965511,
+            15.743191086797562
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 145.48959714997665,
+      "tcp_vector_n": [
+        -55.30591075616758,
+        -29.562181279887383,
+        131.28045000025097
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3271914048094589,
+          "position_world": [
+            0.5070062169243671,
+            -0.11756184550426405,
+            0.11483640429759527
+          ],
+          "force_norm_n": 16.300991038310347,
+          "tcp_vector_n": [
+            -7.08278133338575,
+            -2.295922259024001,
+            14.501215755757679
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3695080413888557,
+          "position_world": [
+            0.5088640580781505,
+            -0.11217545621941108,
+            0.11481524597930558
+          ],
+          "force_norm_n": 20.21187175118052,
+          "tcp_vector_n": [
+            -6.199545774725483,
+            -2.8786673784464414,
+            19.021005914449447
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.37110543499420584,
+          "position_world": [
+            0.5173635361537026,
+            -0.11510705787604775,
+            0.1148144472825029
+          ],
+          "force_norm_n": 20.82593234672697,
+          "tcp_vector_n": [
+            -6.973019338024998,
+            -5.093306975174691,
+            18.95137682276976
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.31476010047937963,
+          "position_world": [
+            0.5114837975677866,
+            -0.12101241782245352,
+            0.1148426199497603
+          ],
+          "force_norm_n": 15.078915491586526,
+          "tcp_vector_n": [
+            -6.645757193681684,
+            -2.850151404094754,
+            13.231940171372186
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.313808155209077,
+          "position_world": [
+            0.5064186477343562,
+            -0.11926536917890099,
+            0.11484309592239546
+          ],
+          "force_norm_n": 14.945091903168787,
+          "tcp_vector_n": [
+            -6.667921785476139,
+            -1.9343331874661926,
+            13.234536114907874
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3271914048094592,
+          "position_world": [
+            0.5070062169243671,
+            -0.117561845504264,
+            0.11483640429759527
+          ],
+          "force_norm_n": 16.300991038310407,
+          "tcp_vector_n": [
+            -7.0827813333858165,
+            -2.2959222590239916,
+            14.501215755757716
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.37110543499420584,
+          "position_world": [
+            0.5173635361537026,
+            -0.11510705787604772,
+            0.1148144472825029
+          ],
+          "force_norm_n": 20.825932346726983,
+          "tcp_vector_n": [
+            -6.973019338025015,
+            -5.093306975174691,
+            18.95137682276977
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3725625791427403,
+          "position_world": [
+            0.5251167691088781,
+            -0.1177812680303231,
+            0.11481371871042863
+          ],
+          "force_norm_n": 21.597451789585413,
+          "tcp_vector_n": [
+            -7.681084659462697,
+            -7.120570841482623,
+            18.887782642466544
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 192.0946091307055,
+      "tcp_vector_n": [
+        -69.40379042928623,
+        -29.53456850141649,
+        176.66681067637288
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3529787727853378,
+          "position_world": [
+            0.5070313971050756,
+            -0.11755587755109867,
+            0.11482351061360734
+          ],
+          "force_norm_n": 21.6732232854124,
+          "tcp_vector_n": [
+            -8.707176634246833,
+            -1.910635102578021,
+            19.755079249250432
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.40689652933805703,
+          "position_world": [
+            0.5088761427445267,
+            -0.11220470116051162,
+            0.11479655173533097
+          ],
+          "force_norm_n": 26.67291853940543,
+          "tcp_vector_n": [
+            -7.516229213702106,
+            -2.5430680482863206,
+            25.465342854920177
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4070867401291895,
+          "position_world": [
+            0.517323038760561,
+            -0.11511665616084113,
+            0.1147964566299354
+          ],
+          "force_norm_n": 27.15943267535352,
+          "tcp_vector_n": [
+            -8.463469601802089,
+            -5.285965290608231,
+            25.259909669136142
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.33556968195535053,
+          "position_world": [
+            0.5114424870525371,
+            -0.1210222088252704,
+            0.11483221515902232
+          ],
+          "force_norm_n": 20.43031953067731,
+          "tcp_vector_n": [
+            -9.13347976169228,
+            -3.068166945217139,
+            18.015655834984447
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.33545685144984644,
+          "position_world": [
+            0.5064319009456453,
+            -0.11929487593981179,
+            0.11483227157427507
+          ],
+          "force_norm_n": 20.309102048545856,
+          "tcp_vector_n": [
+            -9.079186980961262,
+            -1.7245514434598146,
+            18.084631931611263
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.3529787727853382,
+          "position_world": [
+            0.5070313971050756,
+            -0.11755587755109864,
+            0.11482351061360734
+          ],
+          "force_norm_n": 21.673223285412476,
+          "tcp_vector_n": [
+            -8.70717663424695,
+            -1.910635102578021,
+            19.755079249250464
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4070867401291895,
+          "position_world": [
+            0.517323038760561,
+            -0.11511665616084112,
+            0.1147964566299354
+          ],
+          "force_norm_n": 27.159432675353525,
+          "tcp_vector_n": [
+            -8.463469601802098,
+            -5.285965290608231,
+            25.259909669136142
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4072613843808966,
+          "position_world": [
+            0.5250786546495676,
+            -0.11779030153610773,
+            0.11479636930780955
+          ],
+          "force_norm_n": 27.86769466710016,
+          "tcp_vector_n": [
+            -9.333602000832613,
+            -7.8055812780807114,
+            25.07120221808384
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 219.16188551496342,
+      "tcp_vector_n": [
+        -81.75731553895753,
+        -34.55224544634212,
+        200.38417041511286
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.41210120804032063,
+          "position_world": [
+            0.5070710632445744,
+            -0.11754647628168283,
+            0.11479394939597984
+          ],
+          "force_norm_n": 24.52902163336188,
+          "tcp_vector_n": [
+            -10.264538619130546,
+            -2.170145480796299,
+            22.172113517174946
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.47614360034328157,
+          "position_world": [
+            0.5088939584090804,
+            -0.11225567193225723,
+            0.11476192819982836
+          ],
+          "force_norm_n": 30.96040115284642,
+          "tcp_vector_n": [
+            -9.151502307677669,
+            -3.0139962369440805,
+            29.422988830868814
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.47450831537448146,
+          "position_world": [
+            0.5172488343238437,
+            -0.11513424335007212,
+            0.11476274584231276
+          ],
+          "force_norm_n": 31.3972597189993,
+          "tcp_vector_n": [
+            -10.27371584180928,
+            -6.335602398021471,
+            28.984458299548013
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.38935504559699835,
+          "position_world": [
+            0.5113673821080261,
+            -0.12104000944380125,
+            0.1148053224772015
+          ],
+          "force_norm_n": 22.608604445541665,
+          "tcp_vector_n": [
+            -10.097602235229939,
+            -3.292077907929078,
+            19.9586985327744
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.390317318509705,
+          "position_world": [
+            0.5064510091606852,
+            -0.11934613262385635,
+            0.11480484134074515
+          ],
+          "force_norm_n": 22.587430117681876,
+          "tcp_vector_n": [
+            -10.121242587581085,
+            -1.830629628552429,
+            20.109730057053557
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.41210120804032113,
+          "position_world": [
+            0.5070710632445745,
+            -0.1175464762816828,
+            0.11479394939597984
+          ],
+          "force_norm_n": 24.529021633361936,
+          "tcp_vector_n": [
+            -10.26453861913061,
+            -2.1701454807962204,
+            22.17211351717499
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.47450831537448146,
+          "position_world": [
+            0.5172488343238437,
+            -0.11513424335007211,
+            0.11476274584231276
+          ],
+          "force_norm_n": 31.397259718999308,
+          "tcp_vector_n": [
+            -10.27371584180935,
+            -6.335602398021471,
+            28.984458299547995
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4729898036045051,
+          "position_world": [
+            0.5250071013264258,
+            -0.11780726038506437,
+            0.11476350509819774
+          ],
+          "force_norm_n": 32.14275415393242,
+          "tcp_vector_n": [
+            -11.31045948658905,
+            -9.404045915281076,
+            28.579609360970156
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 228.30330645339743,
+      "tcp_vector_n": [
+        -88.69281741836835,
+        -38.250030818332974,
+        206.8644943395131
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.45639556667113573,
+          "position_world": [
+            0.5071137056815571,
+            -0.11753636960017344,
+            0.11477180221666443
+          ],
+          "force_norm_n": 25.329471752911616,
+          "tcp_vector_n": [
+            -11.138755343363526,
+            -2.469755229085857,
+            22.61438873351745
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5285816666452655,
+          "position_world": [
+            0.5089203869061482,
+            -0.11228940690030284,
+            0.11473570916667737
+          ],
+          "force_norm_n": 32.93420738324399,
+          "tcp_vector_n": [
+            -10.327399133259519,
+            -3.4953934810966563,
+            31.077147029886454
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5249284045806374,
+          "position_world": [
+            0.5172095475134719,
+            -0.11514355471471364,
+            0.11473753579770968
+          ],
+          "force_norm_n": 33.19377931460876,
+          "tcp_vector_n": [
+            -11.495735093132932,
+            -7.063247411627997,
+            30.327967222641064
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.42889204366642103,
+          "position_world": [
+            0.5113270841667665,
+            -0.12104956045651566,
+            0.1147855539781668
+          ],
+          "force_norm_n": 22.707625433625047,
+          "tcp_vector_n": [
+            -10.210728781220942,
+            -3.366141678781326,
+            20.001158986132094
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.43102880596176724,
+          "position_world": [
+            0.5064788237538905,
+            -0.11938019337381267,
+            0.11478448559701912
+          ],
+          "force_norm_n": 22.823772393013645,
+          "tcp_vector_n": [
+            -10.310387077466414,
+            -1.9610325940934816,
+            20.267581398030906
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4563955666711363,
+          "position_world": [
+            0.5071137056815571,
+            -0.1175363696001734,
+            0.11477180221666443
+          ],
+          "force_norm_n": 25.329471752911655,
+          "tcp_vector_n": [
+            -11.13875534336355,
+            -2.4697552290858584,
+            22.614388733517483
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5249284045806374,
+          "position_world": [
+            0.5172095475134718,
+            -0.11514355471471363,
+            0.11473753579770968
+          ],
+          "force_norm_n": 33.19377931460868,
+          "tcp_vector_n": [
+            -11.495735093132756,
+            -7.0632474116279536,
+            30.327967222641053
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5215078573926976,
+          "position_world": [
+            0.5249706838634446,
+            -0.11781589168584769,
+            0.11473924607130365
+          ],
+          "force_norm_n": 33.81813497533304,
+          "tcp_vector_n": [
+            -12.575321553428704,
+            -10.361457782933844,
+            29.6338950131466
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 232.12120869387078,
+      "tcp_vector_n": [
+        -92.49104821231478,
+        -39.381873974615075,
+        209.22411316179193
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.47668056157185085,
+          "position_world": [
+            0.5071493409776286,
+            -0.11752792368072387,
+            0.11476165971921408
+          ],
+          "force_norm_n": 25.76524404349687,
+          "tcp_vector_n": [
+            -11.54838959086797,
+            -2.6159061627342055,
+            22.88317140228278
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.554781561600112,
+          "position_world": [
+            0.508946325657819,
+            -0.1123059280915275,
+            0.11472260921919994
+          ],
+          "force_norm_n": 33.88286592674194,
+          "tcp_vector_n": [
+            -11.014776724257919,
+            -3.7218926282694325,
+            31.825631374537565
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5490650897450254,
+          "position_world": [
+            0.5171995421039911,
+            -0.11514592609623282,
+            0.11472546745512749
+          ],
+          "force_norm_n": 33.849991883214024,
+          "tcp_vector_n": [
+            -12.126060573292087,
+            -7.239047494778546,
+            30.763237749542018
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.44539389092311465,
+          "position_world": [
+            0.5113160162511172,
+            -0.12105218366256004,
+            0.11477730305453844
+          ],
+          "force_norm_n": 22.765373629417546,
+          "tcp_vector_n": [
+            -10.393452440904413,
+            -3.3995391474601644,
+            19.967010703420872
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4487253860316556,
+          "position_world": [
+            0.5065061351011407,
+            -0.11939706496333596,
+            0.11477563730698417
+          ],
+          "force_norm_n": 23.03905564756227,
+          "tcp_vector_n": [
+            -10.584233824348152,
+            -2.067890512414452,
+            20.359172584161218
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.47668056157185146,
+          "position_world": [
+            0.5071493409776286,
+            -0.11752792368072384,
+            0.11476165971921408
+          ],
+          "force_norm_n": 25.765244043496974,
+          "tcp_vector_n": [
+            -11.548389590868018,
+            -2.6159061627342166,
+            22.883171402282873
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5490650897450255,
+          "position_world": [
+            0.5171995421039911,
+            -0.1151459260962328,
+            0.11472546745512749
+          ],
+          "force_norm_n": 33.84999188321407,
+          "tcp_vector_n": [
+            -12.126060573292177,
+            -7.239047494778546,
+            30.763237749542025
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5436874623959025,
+          "position_world": [
+            0.5249635482259972,
+            -0.11781758290286413,
+            0.11472815626880205
+          ],
+          "force_norm_n": 34.199670854961795,
+          "tcp_vector_n": [
+            -13.149684894484036,
+            -10.48264437144551,
+            29.779480196022618
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 234.5715019847144,
+      "tcp_vector_n": [
+        -95.04057706216022,
+        -39.51266270816893,
+        210.78384127054645
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.48421207829145557,
+          "position_world": [
+            0.5071763358321819,
+            -0.11752152563181611,
+            0.11475789396085427
+          ],
+          "force_norm_n": 26.162945341378393,
+          "tcp_vector_n": [
+            -11.779716997940826,
+            -2.7169999017770055,
+            23.202497450018633
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5660297668955564,
+          "position_world": [
+            0.5089676113182979,
+            -0.11231306569146499,
+            0.11471698511655222
+          ],
+          "force_norm_n": 34.47192397323948,
+          "tcp_vector_n": [
+            -11.466091031753026,
+            -3.843277487634795,
+            32.281132523834955
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5582007300537121,
+          "position_world": [
+            0.5172027891423386,
+            -0.1151451565158629,
+            0.11472089963497314
+          ],
+          "force_norm_n": 34.08874726934698,
+          "tcp_vector_n": [
+            -12.470458296260885,
+            -7.171806002509606,
+            30.904620349342533
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.45007881696897484,
+          "position_world": [
+            0.5113181804345212,
+            -0.12105167072957734,
+            0.11477496059151551
+          ],
+          "force_norm_n": 23.0025753221342,
+          "tcp_vector_n": [
+            -10.696975433764084,
+            -3.461514821969357,
+            20.067663121479576
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.45463206610168655,
+          "position_world": [
+            0.5065287258639886,
+            -0.11940456964288573,
+            0.11477268396694916
+          ],
+          "force_norm_n": 23.439625266043926,
+          "tcp_vector_n": [
+            -10.987366417213273,
+            -2.203646832753487,
+            20.587320186536036
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.48421207829145624,
+          "position_world": [
+            0.5071763358321819,
+            -0.11752152563181607,
+            0.11475789396085427
+          ],
+          "force_norm_n": 26.162945341378496,
+          "tcp_vector_n": [
+            -11.779716997940895,
+            -2.716999901777011,
+            23.20249745001871
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5582007300537121,
+          "position_world": [
+            0.5172027891423385,
+            -0.11514515651586289,
+            0.11472089963497314
+          ],
+          "force_norm_n": 34.08874726934697,
+          "tcp_vector_n": [
+            -12.470458296260889,
+            -7.17180600250962,
+            30.904620349342515
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5508170049057649,
+          "position_world": [
+            0.524969554176856,
+            -0.11781615943280037,
+            0.11472459149754712
+          ],
+          "force_norm_n": 34.08832469540535,
+          "tcp_vector_n": [
+            -13.389793591026354,
+            -10.226611757238048,
+            29.633489839973493
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    },
+    {
+      "tcp_force_n": 236.84917899830668,
+      "tcp_vector_n": [
+        -97.08468169584691,
+        -39.35881009252479,
+        212.42170849583283
+      ],
+      "contacts": [
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4863114279610877,
+          "position_world": [
+            0.507195928687061,
+            -0.11751688193042065,
+            0.11475684428601945
+          ],
+          "force_norm_n": 26.58130875118898,
+          "tcp_vector_n": [
+            -11.914709406317757,
+            -2.807644792351519,
+            23.594974155718425
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5700647013989428,
+          "position_world": [
+            0.5089838920152464,
+            -0.1123151763823279,
+            0.11471496764930053
+          ],
+          "force_norm_n": 34.957985829730625,
+          "tcp_vector_n": [
+            -11.816777799592556,
+            -3.932879361651108,
+            32.66430767111714
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 247,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_111",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5600320571353454,
+          "position_world": [
+            0.5172115539722646,
+            -0.11514307916403188,
+            0.11471998397143232
+          ],
+          "force_norm_n": 34.198346781334905,
+          "tcp_vector_n": [
+            -12.692929984363587,
+            -7.020332721075,
+            30.969846293998412
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.450049328774226,
+          "position_world": [
+            0.5113258651481591,
+            -0.12104984937604489,
+            0.11477497533561289
+          ],
+          "force_norm_n": 23.386757442110365,
+          "tcp_vector_n": [
+            -11.084233541769688,
+            -3.5585878644815883,
+            20.283408068132356
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.4558775235781775,
+          "position_world": [
+            0.5065462262606774,
+            -0.11940705532640347,
+            0.11477206123821092
+          ],
+          "force_norm_n": 23.99223437491727,
+          "tcp_vector_n": [
+            -11.480851593547177,
+            -2.376294530535862,
+            20.932524484448894
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.48631142796108834,
+          "position_world": [
+            0.507195928687061,
+            -0.1175168819304206,
+            0.11475684428601945
+          ],
+          "force_norm_n": 26.581308751189,
+          "tcp_vector_n": [
+            -11.914709406317755,
+            -2.807644792351519,
+            23.59497415571845
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5600320571353454,
+          "position_world": [
+            0.5172115539722645,
+            -0.11514307916403185,
+            0.11471998397143232
+          ],
+          "force_norm_n": 34.19834678133489,
+          "tcp_vector_n": [
+            -12.692929984363584,
+            -7.020332721074917,
+            30.969846293998412
+          ],
+          "contributes_tcp": true
+        },
+        {
+          "geom1": 122,
+          "geom2": 249,
+          "name1": "gripper/right_pad1",
+          "name2": "fixture_box_113",
+          "body1": "gripper/right_follower",
+          "body2": "fixture",
+          "distance_mm": -0.5505582431968459,
+          "position_world": [
+            0.5249809252847196,
+            -0.1178134643671869,
+            0.11472472087840158
+          ],
+          "force_norm_n": 33.81861003203674,
+          "tcp_vector_n": [
+            -13.487539979574796,
+            -9.835093309003277,
+            29.4118273727007
+          ],
+          "contributes_tcp": true
+        }
+      ]
+    }
+  ],
+  "final_joints": [
+    -3.1664046545487827,
+    -1.7399448470820456,
+    -2.463053595324321,
+    -0.5086929400214463,
+    1.5682867247927674,
+    0.6987820444317469
+  ],
+  "note": "Replayed from the saved step-69 integration state and recorded step-70 action; final joints matched within 1e-10 rad, mean force within 1e-6 N. Only TCP-contributing contacts retained here."
+}

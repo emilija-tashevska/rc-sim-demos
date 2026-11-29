@@ -1,0 +1,23 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] fixture at (0.620, -0.023) yaw -72.5 deg (fit 0.979, 9.5s)
+[step 0000] [scripted] goal seats changed: {'bore_m16': 0.27}
+[step 0021] [scripted] fallback: named parts [{'kind': 'washer', 'size': None, 'qual': None, 'dest': 'hole'}]
+[step 0021] [scripted] plan (0/1 placed): washer M33 @(0.458,-0.439) -> bore_m16
+[step 0050] [scripted] washer: bore_m16 close-up [0.6267, -0.0257] (fixture fit [0.6255, -0.0293])
+[step 0050] [scripted] washer: at [0.458, -0.439] -> bore_m16; look 31 steps
+[step 0081] [scripted] washer: close-up {'xy': [0.4568310536756828, -0.4407226471067773], 'od': 0.0597, 'size': 33, 'hole': 0.3155, 'aspect': 1.0635, 'ring': True, 'off': 0.0015}
+[step 0136] [scripted] washer: holding M33 (gripper 0.45); place at [0.6267, -0.0257] bottom -0.069: 96 steps
+[step 0255] [scripted] goal copy: (none)
+[step 0255] [scripted] plan (1/1 placed): (none)
+[step 0256] [scripted] check bore_m16: dets near (dist, len, width, hole) []
+[step 0256] [scripted] check: goal seats ['bore_m16'] filled []; placed 1/1; round 0
+[step 0256] [scripted] check: the planner sees no part left to place; not retrying
+[step 0256] [scripted] fallback: planner goal washer at [0.458, -0.439] -> bore_m16 (try 1)
+[step 0329] [scripted] fallback: grasp missed (gripper 0.07)
+[step 0371] [scripted] fallback: planner goal washer at [0.458, -0.439] -> bore_m16 (try 2)
+[step 0440] [scripted] fallback: grasp missed (gripper 0.07)
+[step 0482] [scripted] fallback: planner goal -> bore_m16: no more tries / no plan; on to the next goal
+[step 0483] [scripted] goal copy: (none)
+[step 0483] [scripted] plan (2/2 placed): (none)
+[step 0484] [scripted] check bore_m16: dets near (dist, len, width, hole) []
+[step 0484] [scripted] check: goal seats ['bore_m16'] filled []; placed 2/2; round 0

@@ -1,0 +1,26 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] fixture at (0.545, 0.019) yaw -68.5 deg (fit 0.960, 9.1s)
+[step 0000] [scripted] goal seats changed: {'bore_m30': 1.0}
+[step 0021] [scripted] fallback: named parts [{'kind': 'washer', 'size': None, 'qual': None, 'dest': 'hole'}, {'kind': 'bolt', 'size': None, 'qual': None, 'dest': 'hole'}]
+[step 0021] [scripted] wide look: the goal picture is not explained by 2 survey parts; 2 extra views
+[step 0082] [scripted] wide look: [2, 4, 1] parts per view -> 4 merged
+[step 0122] [scripted] plan (0/2 placed): washer M33 @(0.451,-0.361) -> bore_m30; bolt M16 @(0.684,-0.505) -> bore_m30 on washer
+[step 0156] [scripted] washer: bore_m30 close-up [0.4768, -0.0167] (fixture fit [0.4709, -0.0179])
+[step 0156] [scripted] washer: at [0.451, -0.361] -> bore_m30; look 28 steps
+[step 0184] [scripted] washer: close-up {'xy': [0.44915751611756843, -0.35897705594898144], 'od': 0.0597, 'size': 33, 'hole': 0.3131, 'aspect': 1.0635, 'ring': True, 'off': 0.0029}
+[step 0240] [scripted] washer: holding M33 (gripper 0.44); place at [0.4768, -0.0167] bottom -0.069: 95 steps
+[step 0362] [scripted] plan (1/2 placed): bolt M16 @(0.608,-0.474) -> bore_m30 on washer
+[step 0362] [scripted] hole skill: bolt 357 mm from the fixture: checking for a standing bolt (pads closed 60 mm up)
+[step 0425] [scripted] hole skill: nothing 60 mm up (gripper 0.073): the bolt lies
+[step 0458] [scripted] hole skill: close-up found: [0.649, -0.47] len 0.138 head 147 deg (survey 46)
+[step 0458] [scripted] hole skill: bolt [0.649, -0.47] -> bore_m30; head 147 deg; grasp plan ok
+[step 0562] [scripted] hole skill: gripper 0.255 (~28 mm) after closing: M30 shank, probes 0
+[step 0562] [scripted] hole skill: closed on the shank; probing toward the head
+[step 0597] [scripted] hole skill: gripper 0.255 (~28 mm) after closing: M30 shank, probes 1
+[step 0597] [scripted] hole skill: closed on the shank; probing toward the head
+[step 0632] [scripted] hole skill: gripper 0.255 (~28 mm) after closing: M30 shank, probes 2
+[step 0632] [scripted] hole skill: closed on the shank; probing toward the head
+[step 0667] [scripted] hole skill: gripper 0.073 (~0 mm) after closing: nothing, probes 3
+[step 0667] [scripted] hole skill: the shank ends at [0.711, -0.51]: the head is the other way; re-grasping there
+[step 0667] [scripted] hole skill: bolt [0.661, -0.478] -> bore_m30; head 147 deg; grasp plan ok
+[step 0801] [scripted] hole skill: gripper 0.405 (~46 mm) after closing: M30 head, probes 0

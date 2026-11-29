@@ -1,0 +1,25 @@
+[step 0000] [scripted] vlm planner off (no weights / GPU)
+[step 0000] [scripted] fixture at (0.603, -0.015) yaw -71.4 deg (fit 0.974, 10.4s)
+[step 0000] [scripted] goal seats changed: {'bore_m24': 1.0}
+[step 0021] [scripted] fallback: named parts [{'kind': 'washer', 'size': None, 'qual': None, 'dest': 'hole'}, {'kind': 'bolt', 'size': None, 'qual': None, 'dest': 'hole'}]
+[step 0021] [scripted] plan (0/1 placed): bolt M24 @(0.746,-0.538) -> bore_m24 on washer
+[step 0021] [scripted] hole skill: bolt 416 mm from the fixture: checking for a standing bolt (pads closed 50 mm up)
+[step 0096] [scripted] hole skill: nothing 50 mm up (gripper 0.073): the bolt lies
+[step 0130] [scripted] hole skill: close-up found: [0.73, -0.522] len 0.087 head -28 deg (survey -112)
+[step 0130] [scripted] hole skill: bolt [0.73, -0.522] -> bore_m24; head -28 deg; grasp plan ok
+[step 0204] [scripted] hole skill: gripper 0.327 (~36 mm) after closing: M24 head, probes 0
+[step 0473] [scripted] hole skill: M24 bolt released over bore_m24
+[step 0474] [scripted] goal copy: (none)
+[step 0474] [scripted] plan (1/1 placed): (none)
+[step 0475] [scripted] check bore_m24: dets near (dist, len, width, hole) []
+[step 0475] [scripted] check: goal seats ['bore_m24'] filled []; placed 1/1; round 0
+[step 0475] [scripted] check: the planner sees no part left to place; not retrying
+[step 0475] [scripted] fallback: planner goal bolt at [0.746, -0.538] -> bore_m24 (try 1)
+[step 0548] [scripted] fallback: grasp missed (gripper 0.07)
+[step 0590] [scripted] fallback: planner goal bolt at [0.746, -0.538] -> bore_m24 (try 2)
+[step 0659] [scripted] fallback: grasp missed (gripper 0.07)
+[step 0701] [scripted] fallback: planner goal -> bore_m24: no more tries / no plan; on to the next goal
+[step 0702] [scripted] goal copy: (none)
+[step 0702] [scripted] plan (2/2 placed): (none)
+[step 0703] [scripted] check bore_m24: dets near (dist, len, width, hole) []
+[step 0703] [scripted] check: goal seats ['bore_m24'] filled []; placed 2/2; round 0

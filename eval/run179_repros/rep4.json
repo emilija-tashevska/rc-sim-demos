@@ -1,0 +1,57 @@
+{
+  "schema": "logged-fixture-scene-v1",
+  "task": "bolt_and_nut_to_fixture",
+  "visual_seed": 0,
+  "room": "workshop",
+  "instruction": "Put the smaller bolt in the hole that matches its size and the nut in the hex pocket that matches its size.",
+  "source_run": 179,
+  "source_url": "https://www.aiengine.exchange/sessions/045d4495-f69a-4c4a-bd6c-91b3394e84c3/policy/179",
+  "source_commit": "5076e84c22da164b18a4d632d74fa85864bf4b5a",
+  "limitations": [
+    "Fixture and part positions are policy estimates, not original ground truth.",
+    "Original seed, room, illumination, precise instruction and clutter poses are unavailable; visual seed 0/workshop are explicit surrogates, and clutter is omitted.",
+    "Unknown bolt yaw is set to zero. Lean is the nearest legal engine contact pose, 5.5 degrees beyond tip-over."
+  ],
+  "rep": 4,
+  "fixture": {
+    "xy": [
+      0.616,
+      -0.013
+    ],
+    "yaw_deg": -89.7
+  },
+  "parts": {
+    "small_bolt": {
+      "xy": [
+        0.602,
+        -0.288
+      ],
+      "yaw_deg": 22,
+      "pose": "lying"
+    },
+    "large_bolt": {
+      "xy": [
+        0.678,
+        -0.487
+      ],
+      "yaw_deg": -24,
+      "pose": "lying"
+    },
+    "nut": {
+      "xy": [
+        0.8091115355,
+        -0.2014597803
+      ],
+      "yaw_deg": -14.366431234306422,
+      "pose": "on_edge"
+    }
+  },
+  "judged": {
+    "success": true,
+    "steps": 906,
+    "score": 79.05,
+    "quality": 1,
+    "limit": null
+  },
+  "pose_notes": "Nut xy/axis use the new standing-nut measurement. Large-bolt pose estimate comes from run 142 in the same initial scene; raw survey centroid in 179 is (0.698,-0.510)."
+}
