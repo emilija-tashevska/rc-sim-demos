@@ -508,12 +508,33 @@ def _seen_here(obs, joints, st) -> list[dict]:
     return sorted(new, key=_ringness, reverse=True)
 
 
+def _relook(policy, st) -> bool:
+    """A ring the survey saw but the close-up could not fit: look once more with the wrist turned 90 degrees
+    (the first view's finger shadow or image edge often cuts the rim)."""
+    key = (round(st.washer["xy"][0], 2), round(st.washer["xy"][1], 2))
+    done = st.__dict__.setdefault("relooked", set())
+    if key in done:
+        return False
+    done.add(key)
+    q0 = policy._last_q()
+    steps = plan_look(q0, st.washer["xy"], tool_yaw(q0) + math.pi / 2)
+    if steps is None or not all(inside(q) for q, _ in steps):
+        return False
+    policy._say("washer: no ring in the close-up; looking again with the wrist turned")
+    _queue(policy, steps)
+    st.look_q = steps[-1][0]
+    policy.skill = _measure_and_pick
+    return True
+
+
 def _measure_and_pick(policy, obs, joints):
     st = _state(policy)
     if np.abs(np.asarray(joints) - st.look_q).max() > 0.01:
         policy._hold(3); return
     m = measure_ring(_rgb(obs), joints, st.washer["xy"], _fits(st))
     policy._say(f"washer: close-up {m and {k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}}")
+    if m is None and _relook(policy, st):
+        return
     if m is None and len(st.tried) < MAX_TRIES:
         st.alts = _seen_here(obs, joints, st) + st.alts
     while m is None and st.alts and len(st.tried) < MAX_TRIES:
