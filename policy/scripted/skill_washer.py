@@ -53,6 +53,7 @@ PICK_FIXTURE_GAP = 0.10     # a washer closer than this to the block: fingers op
 PICK_FIXTURE_MIN = 0.035    # closer still, even those hit it (force stop): no pick
 CARRY_SEG = 6               # M20 carry steps between grip checks (a drop is looked for where it happened)
 BOLT_MISS = 0.02            # a washer centred farther than this from the bolt is not on it
+BOLT_SLIDE = 0.10           # a washer that slid off the bolt lies within this of it; farther parts are clutter
 MAX_FIXES = 2               # post-release re-picks of a washer that missed the standing bolt
 MAX_TRIES = 5             # parts looked at close up before giving up on finding the washer
 CLOSE_STEPS, OPEN_STEPS, SETTLE = 16, 10, 6
@@ -682,7 +683,7 @@ def _verify_bolt(policy, obs, joints):
     except Exception:
         dets = []
     od = WASHERS[st.size][0]
-    off = [d for d in dets if abs(d["length"] - od) < 0.012 and math.dist(d["xy"][:2], st.bolt_xy[:2]) > BOLT_MISS]
+    off = [d for d in dets if abs(d["length"] - od) < 0.012 and BOLT_MISS < math.dist(d["xy"][:2], st.bolt_xy[:2]) < BOLT_SLIDE]
     policy._say(f"washer: bolt check, {len(off)} washer-sized part(s) off the bolt")
     if not off or st.attempts >= MAX_ATTEMPTS:
         return _done_placing(policy)
