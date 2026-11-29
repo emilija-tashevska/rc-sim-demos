@@ -12,7 +12,7 @@ plus the policy's stdout `.log` and the final three views as JPEGs).
     python training/scripts/scripted_eval.py --tasks regression
 
 Tasks: `suite` (every eval/hidden_suite pack, eval-like profile), `regression` (bolt_to_tray seeds 0-3,
-public profile), `public` (bolt_to_tray, bolt_and_nut_to_fixture), task ids or globs, comma-separated.
+public profile), `washer-regression` (h16 seeds 2 and 3, the PR #14 washer reproductions), `public` (bolt_to_tray, bolt_and_nut_to_fixture), task ids or globs, comma-separated.
 Default `suite,regression`. The same functions back training/scripts/modal_eval_scripted.py.
 """
 from __future__ import annotations
@@ -37,6 +37,8 @@ REPO = HERE.parents[2]
 SUITE = REPO / "eval" / "hidden_suite"
 PUBLIC_TASKS = ("bolt_to_tray", "bolt_and_nut_to_fixture")
 REGRESSION = [("bolt_to_tray", s) for s in range(4)]
+# washer failures reproduced in PR #14 (eval profile): h16 s2 tilted release hits the block, h16 s3 M20 slips on the carry
+WASHER_REGRESSION = [("h16_washer_over_bore", 2), ("h16_washer_over_bore", 3)]
 ACT_BUDGET_S = 90.0  # judged cumulative /act time per repetition
 
 
@@ -64,6 +66,9 @@ def build_jobs(tasks: str, seeds: list[int], pack: Path = SUITE, profile: str = 
     for item in [t.strip() for t in tasks.split(",") if t.strip()]:
         if item == "regression":
             jobs += [{"task": t, "seed": s, "profile": "public", "regression": True} for t, s in REGRESSION]
+            continue
+        if item == "washer-regression":
+            jobs += [{"task": t, "seed": s, "profile": profile or "eval"} for t, s in WASHER_REGRESSION]
             continue
         names = known if item == "suite" else list(PUBLIC_TASKS) if item == "public" else \
             [t for t in known + list(PUBLIC_TASKS) if fnmatch.fnmatch(t, item)] or [item]
