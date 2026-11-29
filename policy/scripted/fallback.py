@@ -20,6 +20,8 @@ FIXTURE_RELEASE_Z = 0.085   # gripperframe height over a hole / pocket: the held
 MIN_STEPS_LEFT = 260        # a pick, carry and release needs ~200 steps; don't start one that can't finish
 MAX_TRIES = 2               # grasp attempts per named part
 RETRY_UNTIL = 950           # last step a retry may start: a 150-250 step skill attempt ends by ~1100
+CHECK_UNTIL = 800           # last step a failed placement check re-runs that goal at once (late attempts risk stops)
+REPEAT_UNTIL = 1000         # no repeat attempt at a goal starts later than this
 MAX_ROUNDS = 8              # re-survey / re-plan / retry rounds per episode
 SEATED = 0.25               # changed fraction at a seat vs the first survey view: a part arrived there
 SEAT_R = {"tray": 0.06}     # seat check radius (m); holes / pockets 0.018
@@ -234,7 +236,8 @@ def check_placed(p, obs, joints, dets) -> None:
     it so the re-plan targets the same goal again right away (with the next goal["attempt"])."""
     g, fb, step = p.goal, p.fb, int(obs.get("step") or 0)
     if (g is None or p.placed <= len(p.done_goals) or g.get("seat") in (None, "tray") or fb is None or fb.get("ref") is None
-            or p.fixture is None or step > RETRY_UNTIL
+            or g.get("kind") not in ("bolt", "nut") or g.get("on") is not None   # a washer over a bore reads as empty
+            or p.fixture is None or step > CHECK_UNTIL
             or np.abs(np.asarray(joints) - np.asarray(perception.SURVEY_Q)).max() > 0.01):
         return
     if g["seat"] not in seated(p, obs, joints, [g["seat"]], dets):
@@ -311,6 +314,12 @@ def next_goal(p, goal, goals=(), obs=None):
         return None
     if p.fb is not None:                         # the skill varies its approach by attempt (0 = its first approach)
         tried = p.fb.setdefault("attempts", {}).setdefault(nxt["seat"], set())
+        step = int((obs or {}).get("step") or 0)
+        if tried and step > REPEAT_UNTIL:
+            p._say(f"{nxt['seat']}: no repeat attempt this late (step {step})")
+            p.fb.setdefault("abandoned", set()).add(nxt["seat"])
+            p.phase = "done"
+            return None
         free = (a for a in range(len(tried) + CANDIDATES) if a not in tried)
         cands = [next(free) for _ in range(CANDIDATES)]
         a = choose_attempt(p, nxt, obs, cands)
